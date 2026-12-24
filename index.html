@@ -322,10 +322,10 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 
 <div style="text-align:center;margin:18px 0 4px"><button type="button" class="social-btn" id="installHomeBtn">📲 Install on Home Screen</button></div>
 <div class="social-row"><a class="social-btn" href="https://youtube.com/@TheStrikeLine?src=journal" target="_blank" rel="noopener">▶️ YouTube</a><a class="social-btn" href="https://www.facebook.com/thestrikeline" target="_blank" rel="noopener">📘 Facebook</a><a class="social-btn" href="https://www.instagram.com/thestrikeline" target="_blank" rel="noopener">📸 Instagram @thestrikeline</a><a class="social-btn" href="https://x.com/TheStrikeLine" target="_blank" rel="noopener">𝕏 X @TheStrikeLine</a></div>
-<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.4.5%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.4.5%0A%0A">💬 Feedback</a></div>
+<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.4.6%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.4.6%0A%0A">💬 Feedback</a></div>
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.4.5</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.4.6</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -357,7 +357,7 @@ Education and record-keeping only — not financial advice.<br>
 
 <div class="overlay" id="tourOverlay" role="dialog" aria-modal="true" aria-label="Help"><div class="sheet help-list">
 <button class="x" data-close="tourOverlay">✕</button><h2>❓ Help — how it works</h2>
-<div class="row"><button class="btn" id="replayIntroBtn" type="button">▶ Watch the 1-minute how-to video</button></div>
+<div class="row"><button class="btn" id="replayIntroBtn" type="button">▶ Watch the 2-minute feature tour</button></div>
 <p><b>📓 Journal.</b> Your trades. Tap <b>Log a trade</b> to add one by hand, or let sync add them. Tap a trade to open it. P&amp;L is worked out for you.</p>
 <p><b>Filters.</b> Tap filter chips to narrow the list — Buys, Sells, Deposits, Expired, Wins, Losses, Open. Tap more than one at a time; they combine. <b>All</b> clears them. Filter by setup or ticker too.</p>
 <p><b>🗓️ Calendar.</b> Green day = up, red day = down. Purple = <b>Closed</b> (NYSE holiday). Gold = <b>EOD 1 PM</b> (end of day early — market closes 1 PM ET). Blue dot = market event. 💵 = deposit or withdrawal. Tap a day to see its trades, gamma levels and notes. Market events for this month and next sit at the bottom.</p>
@@ -372,7 +372,7 @@ Education and record-keeping only — not financial advice.<br>
 </div></div>
 
 <div class="overlay" id="introOverlay" role="dialog" aria-modal="true" aria-label="How to use the journal — short video"><div class="sheet intro-sheet">
-<h2>▶ How it works</h2><p class="muted" style="margin:4px 0 12px">About a minute, with narration. Skip any time — replay it from ❓ Help.</p>
+<h2>▶ How it works</h2><p class="muted" style="margin:4px 0 12px">About two minutes, with narration — every tab, editing, and the features. Skip any time — replay it from ❓ Help.</p>
 <video id="introVideo" controls playsinline preload="none" aria-label="How to use The Strike Line MVP Trading Journal"></video>
 <div class="row"><button class="btn" id="introStartBtn" type="button">Start journaling</button></div>
 <button class="btn ghost small intro-skip" id="introSkipBtn" type="button">Skip video</button>
@@ -381,7 +381,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.4.5 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.4.6 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,introSeen:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -2125,7 +2125,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.4.5',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.4.6',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
