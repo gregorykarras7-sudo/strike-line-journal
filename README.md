@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.0.16
+# The Strike Line MVP Trading Journal — v1.0.17
 
 Trading journal + market calendar for The Strike Line audience. Single-file, local-first
 (localStorage, no account), mobile-first PWA. Separate from PopMash Games.
@@ -22,7 +22,7 @@ Domain/trademark checks still needed before public launch.
 - Economic calendar 2026–2027: FOMC decisions, CPI, jobs, monthly OPEX, NYSE holidays,
   early closes, Treasury auction note. Upcoming-events list.
 - CSV export + tolerant CSV import (header-name matching). Demo data button (labelled, one-tap clear).
-- Free vs Pro pricing section: Free $0 / Pro $12/mo planned, waitlist mailto (no fake checkout),
+- Free vs Pro pricing section: Free $0 / Pro $12/mo planned, waitlist mailto,
   advanced-analytics locked teaser.
 - Settings: USD/CAD display currency (currencies never summed), optional account size.
 - **Broker tab (v1.0.16):** top line “Tap the way you want your orders journaled — manually, or automatic through your broker / email”; each method/broker (Manual, Alpaca, Wealthsimple-email, Questrade, Tradier, tastytrade, Schwab, IBKR, Email sync any broker, CSV) is a collapsed tap-to-open section.
@@ -30,9 +30,9 @@ Domain/trademark checks still needed before public launch.
   paper/live toggle, read-only fill import (`/v2/account` + `/v2/account/activities?activity_types=FILL`,
   paginated to 500), OCC option-symbol parsing, preview + dedupe by broker activity/order ID,
   confirm before adding, auto-check-on-open prompt (never silent-add). Fills import as legs.
-  Wealthsimple = **no public API** (labelled honestly, CSV/email route). Questrade (OAuth),
+  Wealthsimple = CSV/email route. Questrade (OAuth),
   Tradier (full-access token), tastytrade (OAuth), Schwab (approved app + 7-day re-login),
-  IBKR (local Client Portal Gateway) = coming soon, never faked.
+  IBKR (local Client Portal Gateway) = coming soon.
 - **Email sync:** paste trade-confirmation text (Wealthsimple/Questrade/IBKR/Schwab/TD styles)
   → on-device parser (ticker, buy/sell, qty, price, date, option strike/expiry) → preview/dedupe/confirm.
   **Gmail auto-sync (v1.0.3):** Google Identity Services, `gmail.readonly` scope. On connect and
@@ -176,6 +176,9 @@ HTTPS or localhost; plain file:// still runs the journal.
   a **Reconnect Gmail** button + status in Broker → Email sync. The Google account
   chooser only appears when Gregory taps Connect/Reconnect. Connected flag, mailbox
   email and last-sync time persist across refreshes; token stays memory-only.
+
+## v1.0.17 — Dec 24, 2026
+- Broker copy trimmed short and simple; Coming soon labels and security warnings kept.
 
 ## v1.0.15 — Dec 24, 2026
 
