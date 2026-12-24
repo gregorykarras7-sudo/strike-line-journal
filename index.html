@@ -249,36 +249,36 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 </details>
 
 <details class="cat" id="methodWealthsimple"><summary>🇨🇦 Wealthsimple <span class="hint">Automatic · Email</span></summary>
-<div class="card"><p class="muted">Automatic by <b>email sync</b> — your fill emails journal themselves. Never enter your Wealthsimple password in a journal app.</p>
+<div class="card"><p class="muted"><b>Paste + CSV work today.</b> Gmail sync is coming soon for new users — already connected keeps working. Never enter your Wealthsimple password in a journal app.</p>
 <div class="row"><button class="btn" data-open-method="methodEmail">✉️ Open email sync</button>
 <button class="btn ghost" data-open-method="methodCsv">⬆ Open CSV import</button></div></div></details>
 
 <details class="cat"><summary>🇨🇦 Questrade <span class="hint">Coming soon</span></summary>
-<div class="card"><p class="muted"><b>Email sync and CSV work today</b> — automatic by email.</p>
+<div class="card"><p class="muted"><b>Paste + CSV work today.</b> Gmail sync coming soon for new users.</p>
 <div class="row"><button class="btn" data-open-method="methodEmail">✉️ Use email sync</button>
 <button class="btn ghost" data-open-method="methodCsv">⬆ Use CSV import</button></div></div></details>
 
 <details class="cat"><summary>📈 Tradier <span class="hint">Coming soon</span></summary>
-<div class="card"><p class="muted"><b>Email sync and CSV work today.</b></p>
+<div class="card"><p class="muted"><b>Paste + CSV work today.</b> Gmail sync coming soon for new users.</p>
 <div class="row"><button class="btn" data-open-method="methodEmail">✉️ Use email sync</button>
 <button class="btn ghost" data-open-method="methodCsv">⬆ Use CSV import</button></div></div></details>
 
 <details class="cat"><summary>🍒 tastytrade <span class="hint">Coming soon</span></summary>
-<div class="card"><p class="muted"><b>Email sync and CSV work today.</b></p>
+<div class="card"><p class="muted"><b>Paste + CSV work today.</b> Gmail sync coming soon for new users.</p>
 <div class="row"><button class="btn" data-open-method="methodEmail">✉️ Use email sync</button>
 <button class="btn ghost" data-open-method="methodCsv">⬆ Use CSV import</button></div></div></details>
 
 <details class="cat"><summary>🏦 Charles Schwab <span class="hint">Coming soon</span></summary>
-<div class="card"><p class="muted"><b>Email sync and CSV work today.</b></p>
+<div class="card"><p class="muted"><b>Paste + CSV work today.</b> Gmail sync coming soon for new users.</p>
 <div class="row"><button class="btn" data-open-method="methodEmail">✉️ Use email sync</button>
 <button class="btn ghost" data-open-method="methodCsv">⬆ Use CSV import</button></div></div></details>
 
 <details class="cat"><summary>🌐 Interactive Brokers <span class="hint">Coming soon</span></summary>
-<div class="card"><p class="muted"><b>Email sync and CSV work today.</b></p>
+<div class="card"><p class="muted"><b>Paste + CSV work today.</b> Gmail sync coming soon for new users.</p>
 <div class="row"><button class="btn" data-open-method="methodEmail">✉️ Use email sync</button>
 <button class="btn ghost" data-open-method="methodCsv">⬆ Use CSV import</button></div></div></details>
 
-<details class="cat" id="methodEmail"><summary>✉️ Email sync — any broker <span class="hint">Automatic · Gmail</span></summary>
+<details class="cat" id="methodEmail"><summary>✉️ Email sync — any broker <span class="hint" id="gmailHint">Gmail coming soon</span></summary>
 <div class="card"><p class="muted"><b>Automatic.</b> Your broker's fill emails journal themselves.</p>
 <p class="muted"><b>Privacy:</b> everything is read on this device. Nothing is uploaded. Gmail is read-only.</p>
 <h3>Paste a confirmation (works today, every broker)</h3>
@@ -288,14 +288,14 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <div id="emailStatus" class="status" role="status"></div>
 <h3>Gmail auto-sync</h3>
 <div id="gmailBox"></div>
-<label class="check"><input type="checkbox" id="gmailAuto"><span><b>Auto-check Gmail on open.</b> Checks the last 30 days. Refreshing never opens Google sign-in.</span></label>
-<label class="check"><input type="checkbox" id="gmailAutoImport"><span><b>Auto-import fills.</b> After your first preview, new fills add themselves. Turn off to review every sync.</span></label>
-<div class="row"><button class="btn" id="gmailConnect">Connect Gmail (read-only)</button>
-<button class="btn ghost" id="gmailSyncNow">↻ Sync Gmail now</button>
+<label class="check"><input type="checkbox" id="gmailAuto" disabled><span><b>Auto-check Gmail on open.</b> Checks the last 30 days. Refreshing never opens Google sign-in.</span></label>
+<label class="check"><input type="checkbox" id="gmailAutoImport" disabled><span><b>Auto-import fills.</b> After your first preview, new fills add themselves. Turn off to review every sync.</span></label>
+<div class="row"><button class="btn" id="gmailConnect" disabled style="opacity:.5">Gmail sync — Coming soon</button>
+<button class="btn ghost" id="gmailSyncNow" disabled style="opacity:.5">↻ Sync Gmail now</button>
 <button class="btn ghost" id="gmailDisconnect">Disconnect Gmail</button></div>
 <div id="gmailStatus" class="status" role="status"></div>
-<h3>Email auto-sync is ready</h3>
-<p class="muted">Tap <b>Connect Gmail</b> above. No setup needed. For now only approved test users can connect, including <b>gregorykarras7@gmail.com</b>. Google approval for everyone is in progress.</p>
+<h3>Gmail sync — coming soon</h3>
+<p class="muted">Waiting on Google approval for new users. Already connected? Your sync keeps working. Paste + CSV work today.</p>
 <h3>Outlook / Microsoft email</h3>
 <p class="muted"><b>Coming soon.</b> Paste import above works for Outlook today.</p></div>
 
@@ -320,10 +320,10 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 
 <div style="text-align:center;margin:18px 0 4px"><button type="button" class="social-btn" id="installHomeBtn">📲 Install on Home Screen</button></div>
 <div class="social-row"><a class="social-btn" href="https://youtube.com/@TheStrikeLine?src=journal" target="_blank" rel="noopener">▶️ YouTube</a><a class="social-btn" href="https://www.facebook.com/thestrikeline" target="_blank" rel="noopener">📘 Facebook</a><a class="social-btn" href="https://www.instagram.com/thestrikeline" target="_blank" rel="noopener">📸 Instagram @thestrikeline</a><a class="social-btn" href="https://x.com/TheStrikeLine" target="_blank" rel="noopener">𝕏 X @TheStrikeLine</a></div>
-<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.4.1%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.4.1%0A%0A">💬 Feedback</a></div>
+<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.4.2%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.4.2%0A%0A">💬 Feedback</a></div>
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.4.1</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.4.2</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -360,7 +360,7 @@ Education and record-keeping only — not financial advice.<br>
 <p><b>🗓️ Calendar.</b> Green day = up, red day = down. Purple = <b>Closed</b> (NYSE holiday). Gold = <b>EOD 1 PM</b> (end of day early — market closes 1 PM ET). Blue dot = market event. 💵 = deposit or withdrawal. Tap a day to see its trades, gamma levels and notes. Market events for this month and next sit at the bottom.</p>
 <p><b>📈 Charts.</b> Live TradingView chart — change the symbol or timeframe right on it. <b>Show chart on</b> (in Charts) puts the chart on Journal, Calendar or Stats instead, so you can watch the chart and your trades together.</p>
 <p><b>📊 Stats.</b> Win rate, expectancy, profit factor and your equity curve. Check weekly: keep what pays, cut what doesn't.</p>
-<p><b>🔌 Broker.</b> Tap the way you want orders journaled — manually, automatic through your broker, or <b>Email sync</b>: connect Gmail and fill emails from the last 30 days import themselves and pair buys with sells. Options that expire worthless count as a loss. CSV import works for any broker.</p>
+<p><b>🔌 Broker.</b> Tap the way you want orders journaled — manually, automatic through your broker, or <b>Email sync</b>. Gmail sync is <b>coming soon for new users</b> (waiting on Google approval); already connected keeps working, and fill emails from the last 30 days import themselves and pair buys with sells. Options that expire worthless count as a loss. Paste + CSV import work today for any broker.</p>
 <p><b>🔗 Share.</b> Top of the page — sends the journal link to a friend.</p>
 <p><b>💬 Feedback.</b> Bottom of the page — tell us what's broken or what you want next.</p>
 <p><b>📲 Install + follow.</b> Bottom: Install on Home Screen, plus The Strike Line on YouTube, Facebook and Instagram.</p>
@@ -371,7 +371,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.4.1 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.4.2 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -1736,8 +1736,24 @@ function googleClientId(){
   if(validGoogleClientId(stored))return stored;
   return validGoogleClientId(GOOGLE_CLIENT_ID)?GOOGLE_CLIENT_ID:'';
 }
+/* Gmail sync is disabled for newcomers until Google approval.
+   Existing users (live token or saved connected flag) keep working. */
+var GMAIL_NEWCOMER_SYNC=false;
+function gmailExistingUser(){return GMAIL_NEWCOMER_SYNC||!!gmailToken||!!state.settings.gmailConnected;}
 function gmailRender(){
-  var box=$('gmailBox'),id=googleClientId();
+  var box=$('gmailBox'),id=googleClientId(),existing=gmailExistingUser();
+  if($('gmailHint'))$('gmailHint').textContent=existing?'Automatic · Gmail':'Gmail coming soon';
+  if(!existing){
+    box.innerHTML='<div class="warn">⏳ <b>Gmail sync coming soon.</b> Waiting on Google approval. Paste + CSV work today.</div>';
+    $('gmailConnect').disabled=true;$('gmailConnect').style.opacity=.5;
+    $('gmailConnect').textContent='Gmail sync — Coming soon';
+    $('gmailSyncNow').disabled=true;$('gmailSyncNow').style.opacity=.5;
+    $('gmailDisconnect').style.display='none';
+    $('gmailAuto').disabled=true;$('gmailAutoImport').disabled=true;
+    return;
+  }
+  $('gmailDisconnect').style.display='';
+  $('gmailAuto').disabled=false;$('gmailAutoImport').disabled=false;
   if($('googleClientId')&&document.activeElement!==$('googleClientId')){
     var stored='';try{stored=localStorage.getItem(GOOGLE_CLIENT_ID_KEY)||'';}catch(e){}
     $('googleClientId').value=stored;
@@ -1903,6 +1919,10 @@ function gmailSearchAndParse(){
 }
 function gmailConnectFlow(silent){
   var st=$('gmailStatus');
+  if(!gmailExistingUser()){
+    st.textContent='Gmail sync is coming soon — waiting on Google approval. Paste + CSV work today.';
+    gmailRender();return Promise.resolve(false);
+  }
   if(!googleClientId()){
     st.textContent='Email sync is not available right now. Paste import still works.';
     gmailRender();return Promise.resolve(false);
@@ -2066,7 +2086,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.4.1',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.4.2',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();

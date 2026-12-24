@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.4.1
+# The Strike Line MVP Trading Journal — v1.4.2
 
 Auto trading journal and market calendar for The Strike Line audience.
 Slogan (Gregory, Dec 24, 2026): **Auto trading journal and market calendar** — header tagline, meta description, OG description, manifest description. Single-file, local-first
@@ -134,6 +134,13 @@ HTTPS or localhost; plain file:// still runs the journal.
 4. Add slug to GoatCounter stats pipeline + App Analytics dashboard if desired.
 5. Polar account (Gregory: identity/payout verification) → Pro checkout wiring; never share secret keys in chat.
 6. Promote: Strike Line Shorts/Daily Zones descriptions + pinned comments with `?src=youtube`.
+
+## v1.4.2 — Dec 24, 2026
+- Gmail sync disabled for newcomers until Google approval: Connect/Sync disabled with
+  "Gmail sync — Coming soon / waiting on Google approval" in Broker + Help; paste + CSV
+  work today. Existing users (live token or saved `gmailConnected` flag) keep syncing,
+  reconnecting and auto-checking as before. Flip `GMAIL_NEWCOMER_SYNC` to `true` in
+  index.html once Google approval lands.
 
 ## v1.4.1 — Dec 24, 2026
 - Bottom social row: added X @TheStrikeLine (https://x.com/TheStrikeLine).
