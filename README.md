@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.0.14
+# The Strike Line MVP Trading Journal — v1.0.15
 
 Trading journal + market calendar for The Strike Line audience. Single-file, local-first
 (localStorage, no account), mobile-first PWA. Separate from PopMash Games.
@@ -175,6 +175,11 @@ HTTPS or localhost; plain file:// still runs the journal.
   a **Reconnect Gmail** button + status in Broker → Email sync. The Google account
   chooser only appears when Gregory taps Connect/Reconnect. Connected flag, mailbox
   email and last-sync time persist across refreshes; token stays memory-only.
+
+## v1.0.15 — Dec 24, 2026
+
+- Events list shows only the current month + upcoming month (from today);
+  past and later months are hidden. Calendar event dots are unchanged.
 
 ## v1.0.14 — Dec 24, 2026
 
