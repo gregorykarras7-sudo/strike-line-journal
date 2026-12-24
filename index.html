@@ -83,6 +83,7 @@ footer{text-align:center;opacity:.65;font-size:12px;padding:18px 0 6px;line-heig
 .head-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex:0 0 auto}.head-actions .share-btn{margin-left:0}
 .help-btn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:#ffd166;color:#2a1e00;font-weight:900;font-size:20px;cursor:pointer;flex:0 0 auto}
 .help-btn:active{transform:scale(.95)}
+.social-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 2px}.social-btn{display:inline-block;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#f4f6fb;border-radius:999px;padding:10px 16px;font-weight:800;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}.social-btn:active{transform:scale(.98)}
 .feedback-btn{display:inline-block;margin:6px 0 2px;border:1px solid rgba(255,209,102,.6);background:rgba(255,209,102,.14);color:#ffd166;border-radius:999px;padding:11px 20px;font-weight:900;font-size:14px;text-decoration:none}
 .help-list p{margin:10px 0;line-height:1.5}
 footer .share-link{background:none;border:0;color:#7dd3fc;font:inherit;cursor:pointer;padding:0}
@@ -317,10 +318,12 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 
 <details class="cat" id="proBox"><summary>⭐ Pro — Coming soon</summary></details>
 
-<div style="text-align:center;margin:18px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.3.9%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.3.9%0A%0A">💬 Feedback</a></div>
+<div style="text-align:center;margin:18px 0 4px"><button type="button" class="social-btn" id="installHomeBtn">📲 Install on Home Screen</button></div>
+<div class="social-row"><a class="social-btn" href="https://youtube.com/@TheStrikeLine?src=journal" target="_blank" rel="noopener">▶️ YouTube</a><a class="social-btn" href="https://www.facebook.com/thestrikeline" target="_blank" rel="noopener">📘 Facebook</a><a class="social-btn" href="https://www.instagram.com/thestrikeline" target="_blank" rel="noopener">📸 Instagram @thestrikeline</a></div>
+<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.4.0%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.4.0%0A%0A">💬 Feedback</a></div>
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.3.9</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.4.0</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -360,6 +363,7 @@ Education and record-keeping only — not financial advice.<br>
 <p><b>🔌 Broker.</b> Tap the way you want orders journaled — manually, automatic through your broker, or <b>Email sync</b>: connect Gmail and fill emails from the last 30 days import themselves and pair buys with sells. Options that expire worthless count as a loss. CSV import works for any broker.</p>
 <p><b>🔗 Share.</b> Top of the page — sends the journal link to a friend.</p>
 <p><b>💬 Feedback.</b> Bottom of the page — tell us what's broken or what you want next.</p>
+<p><b>📲 Install + follow.</b> Bottom: Install on Home Screen, plus The Strike Line on YouTube, Facebook and Instagram.</p>
 <p><b>Good to know.</b> Deposits and withdrawals are cash, not profit. CAD and USD are never added together. Export CSV now and then as a backup.</p>
 <div class="row"><button class="btn" data-close="tourOverlay">Got it — let's journal</button></div>
 </div></div>
@@ -367,7 +371,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.3.9 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.4.0 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -2005,10 +2009,15 @@ document.querySelectorAll('[data-share-journal]').forEach(function(b){
 /* Install */
 var deferredInstall=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;});
-$('installBtn').addEventListener('click',function(){
-  if(deferredInstall){deferredInstall.prompt();}
-  else toast('Tap Share ⬆️ then "Add to Home Screen"');
-});
+function installApp(){
+  if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches){toast('Already installed ✅');return;}
+  if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null;});}
+  else if(/iphone|ipad|ipod/i.test(navigator.userAgent)){toast('Tap Share ⬆️ then "Add to Home Screen"');}
+  else toast('Browser menu ⋮ → "Install app" / "Add to Home Screen"');
+}
+$('installBtn').addEventListener('click',installApp);
+var ihb=$('installHomeBtn');if(ihb)ihb.addEventListener('click',installApp);
+window.addEventListener('appinstalled',function(){deferredInstall=null;toast('Installed ✅');});
 
 /* Init */
 renderAll();
@@ -2057,7 +2066,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.3.9',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.4.0',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
