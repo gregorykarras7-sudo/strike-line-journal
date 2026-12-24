@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.0.0 (local preview)
+# The Strike Line MVP Trading Journal — v1.0.1
 
 Trading journal + market calendar for The Strike Line audience. Single-file, local-first
 (localStorage, no account), mobile-first PWA. Separate from PopMash Games.
@@ -78,7 +78,7 @@ Domain/trademark checks still needed before public launch.
   all pass** — Alpaca mock FILL mapping (OCC call/put, shares, DIV excluded, buy-entry/sell-exit),
   dedupe (fresh/dupe/within-batch), email parser on 7 invented confirmation samples
   (Wealthsimple call/shares, IBKR BOT/SLD, Questrade, Schwab put, TD CAD), multi-line, garbage→none,
-  Gmail scaffold honesty (empty client ID → "coming soon"), v1.0.0 unchanged.
+  Gmail scaffold honesty (empty client ID → "coming soon"), v1.0.0 at the time.
   Local HTTP serve check: index 200.
 - Not tested: real Alpaca keys (none available — live fetch/CORS unproven in-browser; Alpaca
   documents CORS allowed for Trading API, app detects TypeError and falls back honestly),
@@ -99,3 +99,7 @@ HTTPS or localhost; plain file:// still runs the journal.
 4. Add slug to GoatCounter stats pipeline + App Analytics dashboard if desired.
 5. Polar account (Gregory: identity/payout verification) → Pro checkout wiring; never share secret keys in chat.
 6. Promote: Strike Line Shorts/Daily Zones descriptions + pinned comments with `?src=youtube`.
+
+## v1.0.1 — Dec 24, 2026
+
+- Calendar day detail: every trade now shows a labelled **Strike price / Entry / Exit / P&L** section (strike shown for options, `—` when not applicable or not entered).

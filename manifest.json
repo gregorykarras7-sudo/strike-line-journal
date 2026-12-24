@@ -1,1 +1,19 @@
-{"background_color": "#0a1020", "description": "The Strike Line MVP Trading Journal: trading journal and market calendar \u2014 log trades, calendar heatmap, expectancy stats, FOMC/CPI/OPEX events. Free and private.", "display": "standalone", "icons": [{"purpose": "any", "sizes": "any", "src": "icon.svg", "type": "image/svg+xml"}], "name": "The Strike Line MVP Trading Journal", "scope": ".", "short_name": "Strike Line Journal", "start_url": "./index.html", "theme_color": "#0a1020"}
+{
+  "background_color": "#0a1020",
+  "description": "The Strike Line MVP Trading Journal: trading journal and market calendar \u2014 log trades, calendar heatmap, expectancy stats, FOMC/CPI/OPEX events. Free and private.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "any",
+      "src": "icon.svg",
+      "type": "image/svg+xml"
+    }
+  ],
+  "name": "The Strike Line MVP Trading Journal",
+  "scope": ".",
+  "short_name": "Strike Line Journal",
+  "start_url": "./index.html",
+  "theme_color": "#0a1020",
+  "version": "1.0.1"
+}

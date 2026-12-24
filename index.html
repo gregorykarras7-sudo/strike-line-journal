@@ -35,6 +35,12 @@ textarea{min-height:64px}
 .trade{display:flex;gap:10px;align-items:center;background:#0d1528;border-radius:14px;padding:12px;margin:8px 0;cursor:pointer}
 .trade .main{flex:1;min-width:0}.trade .t{font-weight:900}.trade .d{font-size:12px;opacity:.72;margin-top:2px;word-break:break-word}
 .trade .p{font-weight:900;font-size:17px;text-align:right}
+.day-trade{display:block}.day-trade .top{display:flex;gap:10px;align-items:center}
+.day-prices{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+@media(max-width:560px){.day-prices{grid-template-columns:1fr 1fr}}
+.day-prices .cell{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px 10px}
+.day-prices .k{font-size:10px;text-transform:uppercase;letter-spacing:.8px;opacity:.65;font-weight:800}
+.day-prices .v{font-size:16px;font-weight:900;margin-top:2px;word-break:break-word}
 .chip{display:inline-block;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.12);font-size:11px;font-weight:800;margin-right:4px}
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
@@ -217,7 +223,7 @@ ol.steps{line-height:1.65;padding-left:20px}
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice. Your data stays on this device.<br>
-<span id="ver">v1.0.0</span> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.0.1</span> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -261,7 +267,7 @@ Education and record-keeping only — not financial advice. Your data stays on t
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.0.0 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.0.1 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:''},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object')state=Object.assign(state,p);}}catch(e){}
@@ -361,6 +367,30 @@ function tradeRow(t){
     ' <span class="chip">'+esc(t.currency||'USD')+'</span>'+(t.side?'<span class="chip">'+esc(t.side.toUpperCase())+'</span>':'')+(t.source?'<span class="chip">'+esc(t.source)+'</span>':'')+(v!=null?'<span class="chip">'+(v>0?'WIN':v<0?'LOSS':'FLAT')+'</span>':'')+
     '</div><div class="d">'+esc(detail)+'</div></div><div class="p '+(v>0?'pos':v<0?'neg':'')+'">'+fmt(v)+'</div></div>';
 }
+function fmtPrice(v){
+  var n=num(v);if(n==null)return '\u2014';
+  return '$'+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:4});
+}
+function dayTradeRow(t){
+  var v=tradePnl(t);
+  var isOpt=(t.type==='long-call'||t.type==='long-put');
+  var sub=[TYPE_LABEL[t.type]||t.type,
+    (t.size!==''&&t.size!=null)?('size '+t.size):'',
+    t.expiry?('exp '+t.expiry):'',t.setup||'',t.notes||''].filter(Boolean).join(' \u00b7 ');
+  function cell(k,val,cls){return '<div class="cell"><div class="k">'+k+'</div><div class="v '+(cls||'')+'">'+val+'</div></div>';}
+  return '<div class="trade day-trade" data-id="'+t.id+'"><div class="top"><div class="main"><div class="t">'+
+    esc((t.ticker||'\u2014').toUpperCase())+
+    ' <span class="chip">'+esc(t.currency||'USD')+'</span>'+(t.side?'<span class="chip">'+esc(t.side.toUpperCase())+'</span>':'')+
+    (t.source?'<span class="chip">'+esc(t.source)+'</span>':'')+
+    (v!=null?'<span class="chip">'+(v>0?'WIN':v<0?'LOSS':'FLAT')+'</span>':'')+
+    '</div><div class="d">'+esc(sub)+'</div></div></div>'+
+    '<div class="day-prices">'+
+    cell('Strike price',isOpt?fmtPrice(t.strike):'\u2014')+
+    cell('Entry',fmtPrice(t.entry))+
+    cell('Exit',fmtPrice(t.exit))+
+    cell('P&L',fmt(v),v>0?'pos':v<0?'neg':'')+
+    '</div></div>';
+}
 function renderTrades(){
   var fs=$('fSetup').value,ft=$('fTicker').value.trim().toUpperCase();
   var setups={};state.trades.forEach(function(t){if(t.setup)setups[t.setup]=1;});
@@ -406,7 +436,7 @@ function renderDay(){
   $('dayTitle').textContent='🗓️ '+selDay+(list.length?' · '+fmt(s.total,state.settings.currency):'');
   $('dayBody').innerHTML=
     (evs.length?evs.map(function(e){return '<div class="ev"><span class="dot" style="background:'+EV_COLOR[e.kind]+';margin-top:5px"></span><div><b>'+esc(e.label)+'</b>'+(e.time?' <span class="muted">'+esc(e.time)+'</span>':'')+'</div></div>';}).join(''):'')+
-    (list.length?list.map(tradeRow).join(''):'<p class="muted">No trades this day.</p>');
+    (list.length?list.map(dayTradeRow).join(''):'<p class="muted">No trades this day.</p>');
   document.querySelectorAll('#dayBody .trade').forEach(function(el){
     el.addEventListener('click',function(){openTrade(el.dataset.id);});});
   var d=state.days[selDay]||{};
@@ -1024,7 +1054,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.0.0',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.0.1',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
