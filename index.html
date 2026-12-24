@@ -80,6 +80,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 footer{text-align:center;opacity:.65;font-size:12px;padding:18px 0 6px;line-height:1.7}
 .share-btn{margin-left:auto;flex:0 0 auto;border:1px solid rgba(255,255,255,.3);background:#131c33;color:#eef2fb;border-radius:999px;padding:10px 14px;font-weight:900;font-size:13px;cursor:pointer}
 .share-btn:active{transform:scale(.97)}
+.head-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex:0 0 auto}.head-actions .share-btn{margin-left:0}
+.help-btn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:#ffd166;color:#2a1e00;font-weight:900;font-size:20px;cursor:pointer;flex:0 0 auto}
+.help-btn:active{transform:scale(.95)}
+.feedback-btn{display:inline-block;margin:6px 0 2px;border:1px solid rgba(255,209,102,.6);background:rgba(255,209,102,.14);color:#ffd166;border-radius:999px;padding:11px 20px;font-weight:900;font-size:14px;text-decoration:none}
+.help-list p{margin:10px 0;line-height:1.5}
 footer .share-link{background:none;border:0;color:#7dd3fc;font:inherit;cursor:pointer;padding:0}
 a{color:#7dd3fc}
 .broker-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.broker-grid{grid-template-columns:1fr}}
@@ -119,7 +124,7 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <div class="wrap">
 <header><img src="icon.svg" alt="The Strike Line MVP Trading Journal logo">
 <div><h1><span style="display:block">The Strike <span class="red">Line</span></span><span style="display:block">MVP <span class="grn">Trading Journal</span></span></h1>
-<div class="sub">Auto trading journal and market calendar</div></div><button type="button" class="share-btn" data-share-journal aria-label="Share this journal">🔗 Share</button></header>
+<div class="sub">Auto trading journal and market calendar</div></div><div class="head-actions"><button type="button" class="share-btn" data-share-journal aria-label="Share this journal">🔗 Share</button><button type="button" class="help-btn" id="helpBtn" aria-label="Help — how everything works" title="Help">?</button></div></header>
 
 <div class="card" id="dashCard">
 <div class="grid3" id="dashStats"></div>
@@ -312,9 +317,10 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 
 <details class="cat" id="proBox"><summary>⭐ Pro — Coming soon</summary></details>
 
+<div style="text-align:center;margin:18px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.3.9%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.3.9%0A%0A">💬 Feedback</a></div>
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.3.8</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.3.9</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -344,21 +350,24 @@ Education and record-keeping only — not financial advice.<br>
 <button class="btn red hidden" id="tradeDelete">🗑 Delete</button></div>
 </div></div>
 
-<div class="overlay" id="tourOverlay"><div class="sheet">
-<button class="x" data-close="tourOverlay">✕</button><h2>🧭 How to use</h2>
-<p><b>1. Log your trades.</b> P&amp;L is worked out for you. Deposits and withdrawals count as cash, not profit.</p>
-<p><b>2. Tap a calendar day.</b> See that day's trades. Add gamma levels and notes.</p>
-<p><b>3. Check Stats weekly.</b> Keep what pays. Cut what doesn't.</p>
-<p><b>4. Watch Events.</b> FOMC, CPI, jobs and OPEX move markets.</p>
-<p><b>5. Sync your fills.</b> Broker tab: tap Manual, your broker, or Email sync. Fills then update your calendar.</p>
-<p><b>Privacy:</b> your data stays on this device. Export CSV now and then as a backup.</p>
+<div class="overlay" id="tourOverlay" role="dialog" aria-modal="true" aria-label="Help"><div class="sheet help-list">
+<button class="x" data-close="tourOverlay">✕</button><h2>❓ Help — how it works</h2>
+<p><b>📓 Journal.</b> Your trades. Tap <b>Log a trade</b> to add one by hand, or let sync add them. Tap a trade to open it. P&amp;L is worked out for you.</p>
+<p><b>Filters.</b> Tap filter chips to narrow the list — Buys, Sells, Deposits, Expired, Wins, Losses, Open. Tap more than one at a time; they combine. <b>All</b> clears them. Filter by setup or ticker too.</p>
+<p><b>🗓️ Calendar.</b> Green day = up, red day = down. Purple = <b>Closed</b> (NYSE holiday). Gold = <b>EOD 1 PM</b> (end of day early — market closes 1 PM ET). Blue dot = market event. 💵 = deposit or withdrawal. Tap a day to see its trades, gamma levels and notes. Market events for this month and next sit at the bottom.</p>
+<p><b>📈 Charts.</b> Live TradingView chart — change the symbol or timeframe right on it. <b>Show chart on</b> (in Charts) puts the chart on Journal, Calendar or Stats instead, so you can watch the chart and your trades together.</p>
+<p><b>📊 Stats.</b> Win rate, expectancy, profit factor and your equity curve. Check weekly: keep what pays, cut what doesn't.</p>
+<p><b>🔌 Broker.</b> Tap the way you want orders journaled — manually, automatic through your broker, or <b>Email sync</b>: connect Gmail and fill emails from the last 30 days import themselves and pair buys with sells. Options that expire worthless count as a loss. CSV import works for any broker.</p>
+<p><b>🔗 Share.</b> Top of the page — sends the journal link to a friend.</p>
+<p><b>💬 Feedback.</b> Bottom of the page — tell us what's broken or what you want next.</p>
+<p><b>Good to know.</b> Deposits and withdrawals are cash, not profit. CAD and USD are never added together. Export CSV now and then as a backup.</p>
 <div class="row"><button class="btn" data-close="tourOverlay">Got it — let's journal</button></div>
 </div></div>
 
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.3.8 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.3.9 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -1004,6 +1013,7 @@ $('setAccount').value=state.settings.accountSize||'';
 $('setCurrency').addEventListener('change',function(){state.settings.currency=this.value;save();renderAll();});
 $('setAccount').addEventListener('input',function(){state.settings.accountSize=this.value;save();renderStats();});
 $('tourBtn').addEventListener('click',function(){$('tourOverlay').classList.add('open');});
+$('helpBtn').addEventListener('click',function(){$('tourOverlay').classList.add('open');});
 
 /* Demo data */
 function demoTrades(){
@@ -2047,7 +2057,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.3.8',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.3.9',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
