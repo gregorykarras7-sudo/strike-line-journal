@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.0.5
+# The Strike Line MVP Trading Journal — v1.0.6
 
 Trading journal + market calendar for The Strike Line audience. Single-file, local-first
 (localStorage, no account), mobile-first PWA. Separate from PopMash Games.
@@ -166,3 +166,12 @@ HTTPS or localhost; plain file:// still runs the journal.
   on-device, nothing uploaded/sold/shared, disconnect revokes, contact
   gregorykarras7@gmail.com. Linked from Settings and footer; cached by service worker.
   Live: https://strike-line-journal.pages.dev/privacy.html
+
+## v1.0.6 — Dec 24, 2026
+
+- **Refresh no longer opens Google sign-in.** Auto-check on open now requests a Gmail
+  token with `prompt:'none'` (truly silent, with the connected mailbox as `hint`).
+  If Google requires interaction, nothing pops up: the journal stays open and shows
+  a **Reconnect Gmail** button + status in Broker → Email sync. The Google account
+  chooser only appears when Gregory taps Connect/Reconnect. Connected flag, mailbox
+  email and last-sync time persist across refreshes; token stays memory-only.
