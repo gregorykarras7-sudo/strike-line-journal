@@ -1,5 +1,5 @@
-const CACHE = "strikejournal-v1.0.4";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./og-card.svg"];
+const CACHE = "strikejournal-v1.0.5";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./og-card.svg", "./privacy.html"];
 self.addEventListener("install", (e) => {
   e.waitUntil(
     caches.open(CACHE)

@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.0.4
+# The Strike Line MVP Trading Journal — v1.0.5
 
 Trading journal + market calendar for The Strike Line audience. Single-file, local-first
 (localStorage, no account), mobile-first PWA. Separate from PopMash Games.
@@ -158,3 +158,11 @@ HTTPS or localhost; plain file:// still runs the journal.
   when a valid ID is saved; clearing the override falls back to the built-in ID.
 - Guide copy updated: Google app in Testing mode — only approved test users, including
   gregorykarras7@gmail.com, can connect until Google verification allows public access.
+
+## v1.0.5 — Dec 24, 2026
+
+- `privacy.html` privacy policy (effective Dec 24, 2026) for Google verification:
+  data stays on device, Gmail read-only only to find trade confirmations, parsed
+  on-device, nothing uploaded/sold/shared, disconnect revokes, contact
+  gregorykarras7@gmail.com. Linked from Settings and footer; cached by service worker.
+  Live: https://strike-line-journal.pages.dev/privacy.html

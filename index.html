@@ -123,6 +123,7 @@ ol.steps{line-height:1.65;padding-left:20px}
 <div class="row"><button class="btn ghost small" id="googleClientSave">💾 Save Client ID</button>
 <button class="btn ghost small" id="googleClientClear">Clear Client ID</button></div>
 <div id="googleClientStatus" class="status" role="status"></div>
+<p class="muted">🔒 <a href="privacy.html">Privacy Policy</a> — data stays on this device; Gmail is read-only, parsed on-device, nothing uploaded.</p>
 <div class="row"><button class="btn ghost small" id="installBtn">📲 Install app</button>
 <button class="btn ghost small" data-support-feedback>💬 Support &amp; Feedback</button>
 <button class="btn ghost small" id="tourBtn">🧭 How to use</button></div>
@@ -252,7 +253,7 @@ ol.steps{line-height:1.65;padding-left:20px}
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice. Your data stays on this device.<br>
-<span id="ver">v1.0.4</span> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.0.5</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -296,7 +297,7 @@ Education and record-keeping only — not financial advice. Your data stays on t
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.0.4 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.0.5 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:''},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:''},p.settings||{});}}}catch(e){}
@@ -1346,7 +1347,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.0.4',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.0.5',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
