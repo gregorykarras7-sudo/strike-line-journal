@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Strike Line MVP Trading Journal</title>
+<meta name="description" content="The Strike Line MVP Trading Journal — log trades, see your calendar heatmap, track expectancy and never miss FOMC, CPI, jobs or OPEX. Free, private, local-first.">
+<meta name="theme-color" content="#0a1020">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta property="og:title" content="The Strike Line MVP Trading Journal">
+<meta property="og:description" content="The Strike Line MVP Trading Journal: log trades, calendar heatmap, expectancy stats, FOMC/CPI/OPEX calendar. Free and private.">
+<meta property="og:type" content="website"><meta property="og:image" content="og-card.svg">
+<style>
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#1b2a52 0,#0a1020 55%);color:#eef2fb;min-height:100vh}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 90px}
+header{display:flex;align-items:center;gap:12px;padding:6px 2px 12px}
+header img{width:52px;height:52px;border-radius:14px}
+h1{font-size:22px;margin:0;letter-spacing:.4px}h1 .red{color:#ff4d5e}h1 .grn{color:#2ee59d}
+.sub{opacity:.75;font-size:13px;margin-top:2px}
+.tabs{display:flex;gap:6px;position:sticky;top:0;z-index:20;background:rgba(10,16,32,.92);backdrop-filter:blur(8px);padding:8px 0}
+.tabs button{flex:1;padding:11px 2px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:#131c33;color:#eef2fb;font-weight:800;font-size:13px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:#ff4d5e;border-color:#ff4d5e;color:#fff}
+.card{background:#111a30;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card h2{margin:0 0 10px;font-size:17px}.card h3{margin:14px 0 8px;font-size:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:560px){.grid3{grid-template-columns:1fr 1fr}}
+.stat{background:#0d1528;border-radius:14px;padding:12px}.stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.8px;opacity:.65}.stat .v{font-size:20px;font-weight:900;margin-top:3px}
+.pos{color:#2ee59d}.neg{color:#ff5d6c}.muted{opacity:.7;font-size:13px}
+button.btn{border:0;border-radius:12px;padding:13px 16px;font-weight:900;font-size:15px;cursor:pointer;background:#2ee59d;color:#04240f}
+button.btn.red{background:#ff4d5e;color:#fff}button.btn.ghost{background:transparent;color:#eef2fb;border:1px solid rgba(255,255,255,.3)}
+button.btn.small{padding:8px 12px;font-size:13px}
+label{display:block;font-size:12px;font-weight:800;opacity:.85;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.5px}
+input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:#0d1528;color:#eef2fb;font:inherit;font-size:16px}
+textarea{min-height:64px}
+.trade{display:flex;gap:10px;align-items:center;background:#0d1528;border-radius:14px;padding:12px;margin:8px 0;cursor:pointer}
+.trade .main{flex:1;min-width:0}.trade .t{font-weight:900}.trade .d{font-size:12px;opacity:.72;margin-top:2px;word-break:break-word}
+.trade .p{font-weight:900;font-size:17px;text-align:right}
+.chip{display:inline-block;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.12);font-size:11px;font-weight:800;margin-right:4px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.dow{text-align:center;font-size:11px;font-weight:900;opacity:.6;padding:4px 0}
+.day{min-height:58px;border-radius:12px;background:#0d1528;border:1px solid rgba(255,255,255,.08);padding:6px;cursor:pointer;position:relative}
+.day.out{opacity:.28}.day.today{outline:2px solid #ffd166}.day.sel{outline:2px solid #fff}
+.day .n{font-weight:900;font-size:13px}.day .pl{font-size:11px;font-weight:800;margin-top:3px;word-break:break-all}
+.day .dots{position:absolute;bottom:5px;left:6px;display:flex;gap:3px}
+.dot{width:7px;height:7px;border-radius:50%}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}td:last-child,th:last-child{text-align:right}
+.ev{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}.ev .when{min-width:92px;font-weight:900;font-size:13px}
+.locked{position:relative;overflow:hidden}.locked .blur{filter:blur(5px);opacity:.55;pointer-events:none;user-select:none}
+.locktag{position:absolute;inset:auto 12px 12px 12px;background:rgba(10,16,32,.92);border:1px solid #ffd166;border-radius:14px;padding:12px;text-align:center;font-weight:800}
+.price{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.price{grid-template-columns:1fr}}
+.price .amt{font-size:30px;font-weight:950}.price ul{margin:8px 0;padding-left:18px;line-height:1.7}
+.hidden{display:none!important}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.68);z-index:50;display:none;align-items:flex-end;justify-content:center;padding:10px}
+.overlay.open{display:flex}.sheet{background:#141f3a;width:100%;max-width:620px;max-height:93vh;overflow:auto;border-radius:20px;padding:18px}
+.sheet h2{margin:0 40px 4px 0}.x{float:right;border:0;background:rgba(255,255,255,.14);color:#fff;width:36px;height:36px;border-radius:50%;font-size:17px;cursor:pointer}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.row .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#fff;color:#0a1020;font-weight:900;padding:12px 18px;border-radius:999px;z-index:99;display:none;max-width:92vw;text-align:center}
+footer{text-align:center;opacity:.65;font-size:12px;padding:18px 0 6px;line-height:1.7}
+a{color:#7dd3fc}
+.broker-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.broker-grid{grid-template-columns:1fr}}
+.broker{border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px;background:#0d1528;text-align:left;color:#eef2fb;cursor:pointer;font:inherit;width:100%}
+.broker[aria-pressed="true"]{outline:2px solid #2ee59d}
+.broker b{display:block;font-size:15px}.broker .st{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.6px}
+.st.ok{color:#2ee59d}.st.soon{color:#ffd166}.st.no{color:#ff5d6c}
+.check{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:14px;line-height:1.45}
+.check input{width:22px;height:22px;flex:0 0 auto;margin-top:1px}
+.warn{border:1px solid #ffd166;border-radius:14px;padding:12px;background:rgba(255,209,102,.08);font-size:14px;line-height:1.5}
+.status{font-size:14px;line-height:1.55;margin-top:12px;white-space:pre-wrap}
+.preview-item{display:flex;gap:10px;align-items:flex-start;background:#0d1528;border-radius:14px;padding:12px;margin:8px 0}
+.preview-item input{width:22px;height:22px;flex:0 0 auto}
+ol.steps{line-height:1.65;padding-left:20px}
+</style></head><body>
+<div class="wrap">
+<header><img src="icon.svg" alt="The Strike Line MVP Trading Journal logo">
+<div><h1>THE STRIKE <span class="red">LINE</span> MVP <span class="grn">TRADING JOURNAL</span></h1>
+<div class="sub">Trading journal + market calendar · private, on your device</div></div></header>
+
+<div class="card" id="dashCard">
+<div class="grid3" id="dashStats"></div>
+<div class="muted" id="dashNote" style="margin-top:10px"></div>
+<div class="row"><button class="btn" id="addTradeBtn">➕ Log a trade</button>
+<button class="btn ghost" id="demoBtn">▶ See demo data</button></div>
+</div>
+
+<nav class="tabs" role="tablist">
+<button data-tab="journal" aria-selected="true">📓 Journal</button>
+<button data-tab="calendar" aria-selected="false">🗓️ Calendar</button>
+<button data-tab="stats" aria-selected="false">📊 Stats</button>
+<button data-tab="events" aria-selected="false">⚡ Events</button>
+<button data-tab="broker" aria-selected="false">🔌 Broker</button>
+<button data-tab="pro" aria-selected="false">⭐ Pro</button>
+</nav>
+
+<section id="tab-journal">
+<div class="card"><h2>📓 Trades</h2>
+<div class="grid2"><div><label>Filter setup</label><select id="fSetup"><option value="">All setups</option></select></div>
+<div><label>Filter ticker</label><input id="fTicker" placeholder="e.g. QQQ"></div></div>
+<div id="tradeList"></div>
+<div class="row"><button class="btn ghost small" id="exportBtn">⬇ Export CSV</button>
+<button class="btn ghost small" id="importBtn">⬆ Import CSV</button>
+<input type="file" id="importFile" accept=".csv,text/csv" class="hidden"></div>
+<p class="muted">Import is tolerant: date, ticker/symbol, type, strike, expiry, entry, exit, size/qty/contracts, fees, pnl, setup, notes columns are matched by name.</p>
+</div>
+<div class="card"><h2>⚙️ Settings</h2>
+<div class="grid2"><div><label>Display currency</label><select id="setCurrency"><option>USD</option><option>CAD</option></select></div>
+<div><label>Account size (for R-multiple, optional)</label><input id="setAccount" type="number" inputmode="decimal" placeholder="e.g. 5000"></div></div>
+<p class="muted">Stats only ever sum trades in the selected currency — CAD and USD are never added together. Trades in the other currency are counted and shown separately.</p>
+<div class="row"><button class="btn ghost small" id="installBtn">📲 Install app</button>
+<button class="btn ghost small" data-support-feedback>💬 Support &amp; Feedback</button>
+<button class="btn ghost small" id="tourBtn">🧭 How to use</button></div>
+</div></section>
+
+<section id="tab-calendar" class="hidden">
+<div class="card"><div class="cal-head"><button class="btn ghost small" id="calPrev">‹</button>
+<h2 id="calTitle" style="margin:0"></h2><button class="btn ghost small" id="calNext">›</button></div>
+<div class="cal" id="calGrid"></div>
+<p class="muted">🟢 green day · 🔴 red day · dots = market events (FOMC purple, CPI orange, jobs blue, OPEX gold, holiday grey). Tap a day.</p></div>
+<div class="card" id="dayCard"><h2 id="dayTitle">Day</h2><div id="dayBody"></div>
+<h3>Gamma levels &amp; day notes</h3>
+<div class="grid3"><div><label>Call wall</label><input id="dCall" inputmode="decimal" placeholder="680"></div>
+<div><label>Put wall</label><input id="dPut" inputmode="decimal" placeholder="675"></div>
+<div><label>Gamma flip</label><input id="dFlip" inputmode="decimal" placeholder="669"></div></div>
+<label>Day notes / plan / review</label><textarea id="dNotes" placeholder="What was the plan? What actually happened?"></textarea>
+<div class="row"><button class="btn small" id="daySave">💾 Save day</button>
+<button class="btn ghost small" id="dayAddTrade">➕ Log trade this day</button></div></div>
+</section>
+
+<section id="tab-stats" class="hidden">
+<div class="card"><h2>📊 Performance</h2><div class="grid3" id="statGrid"></div>
+<h3>Equity curve</h3><div id="equity"></div></div>
+<div class="card"><h2>🎯 By setup</h2><div id="bySetup"></div>
+<h2 style="margin-top:18px">🏷️ By ticker</h2><div id="byTicker"></div>
+<h2 style="margin-top:18px">📅 By weekday</h2><div id="byWeekday"></div></div>
+<div class="card locked"><h2>🔬 Advanced analytics</h2>
+<div class="blur"><table><tr><td>Time-of-day edge</td><td>+$—</td></tr><tr><td>Gamma-regime expectancy</td><td>—R</td></tr><tr><td>Setup × ticker matrix</td><td>—</td></tr><tr><td>Drawdown &amp; risk of ruin</td><td>—%</td></tr></table></div>
+<div class="locktag">⭐ Pro feature — coming soon<br><span class="muted">Time-of-day edge, gamma-regime tagging, drawdown analysis, PDF reports.</span></div></div>
+</section>
+
+<section id="tab-events" class="hidden">
+<div class="card"><h2>⚡ Upcoming market events</h2><div id="eventList"></div>
+<p class="muted">FOMC decisions 2:00 p.m. ET · CPI &amp; jobs 8:30 a.m. ET · OPEX = monthly options expiration · Treasury 10Y/30Y auctions usually 1:01 p.m. ET on auction days (check TreasuryDirect schedule). Dates verified Dec 2026 — sources in README. Always confirm before trading an event.</p></div>
+</section>
+
+
+<section id="tab-broker" class="hidden">
+<div class="card" id="importPreviewCard" style="display:none"><h2>👀 Review import</h2>
+<p class="muted">Nothing is added until you confirm. Untick anything you don't want. Duplicates already in your journal are excluded.</p>
+<div id="importPreview"></div>
+<div class="row"><button class="btn" id="importConfirm">✅ Add selected to journal</button>
+<button class="btn ghost" id="importCancel">Cancel</button></div></div>
+
+<div class="card"><h2>🔌 Connect your broker</h2>
+<p class="muted">Auto-log fills instead of typing every trade. Honest status per broker — we never fake a connection. Keys are used <b>only</b> to read your fills, sent <b>only</b> to your broker, and kept in this browser session unless you explicitly opt in below. This app never places orders and never asks for withdrawal permission. Use a paper or read-only key where your broker offers one.</p>
+<div class="broker-grid" id="brokerGrid">
+<button class="broker" data-broker="alpaca" aria-pressed="true"><b>Alpaca</b><span class="st ok">● Available now</span><div class="muted">API key + secret, paper or live. Works directly from your browser.</div></button>
+<button class="broker" data-broker="wealthsimple" aria-pressed="false"><b>Wealthsimple</b><span class="st no">● No public API</span><div class="muted">No developer API for individual investors. Use email sync or CSV below — never enter your Wealthsimple password into any journal app.</div></button>
+<button class="broker" data-broker="questrade" aria-pressed="false"><b>Questrade</b><span class="st soon">● Coming soon</span><div class="muted">OAuth API exists; needs registered app + token flow. CSV/email work today.</div></button>
+<button class="broker" data-broker="tradier" aria-pressed="false"><b>Tradier</b><span class="st soon">● Coming soon</span><div class="muted">API token exists (full-access token — treat like a password). CSV/email work today.</div></button>
+<button class="broker" data-broker="tastytrade" aria-pressed="false"><b>tastytrade</b><span class="st soon">● Coming soon</span><div class="muted">OAuth app + refresh token required. CSV/email work today.</div></button>
+<button class="broker" data-broker="schwab" aria-pressed="false"><b>Charles Schwab</b><span class="st soon">● Coming soon</span><div class="muted">Trader API needs an approved developer app + weekly re-login. CSV/email work today.</div></button>
+<button class="broker" data-broker="ibkr" aria-pressed="false"><b>Interactive Brokers</b><span class="st soon">● Gateway required</span><div class="muted">Needs IB Client Portal Gateway running on your own computer. CSV/email work today.</div></button>
+</div>
+<div id="brokerNote" class="status"></div></div>
+
+<div class="card" id="alpacaCard"><h2>🦙 Alpaca — read-only fill import</h2>
+<p class="muted">Get keys in Alpaca: dashboard → API Keys (paper keys for paper account, live keys for live). Fills import as individual legs (buy/sell) with the broker order ID stored so re-syncing never duplicates. Edit a leg to add its exit, or pair legs in your notes/setup.</p>
+<div class="grid2"><div><label>Account</label><select id="alpEnv"><option value="paper">Paper (practice)</option><option value="live">Live (real money)</option></select></div>
+<div><label>API Key ID</label><input id="alpKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="PK… / AK…"></div></div>
+<label>API Secret Key</label><input id="alpSecret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste secret — session only by default">
+<label class="check"><input type="checkbox" id="alpRemember"><span><b>Remember keys on this device</b> (opt-in). ⚠️ Anyone with access to this browser/device could read them. Leave off on shared devices — session-only is safer.</span></label>
+<label class="check"><input type="checkbox" id="alpAutoSync"><span><b>Auto-check on open:</b> when the app opens and keys are available, check for new fills and prompt you to review — never adds silently.</span></label>
+<div class="row"><button class="btn" id="alpConnect">🔌 Connect &amp; fetch fills</button>
+<button class="btn ghost" id="alpDisconnect">Disconnect &amp; wipe keys</button></div>
+<div id="alpStatus" class="status" role="status"></div></div>
+
+<div class="card"><h2>✉️ Email sync — trade confirmations</h2>
+<p class="muted"><b>Privacy:</b> parsing happens entirely on this device. Pasted text and email contents are never uploaded anywhere. Gmail access, when activated, is <b>read-only</b> and used only to find trade confirmations.</p>
+<h3>Paste a confirmation (works today, every broker)</h3>
+<p class="muted">Open a trade-confirmation email from Wealthsimple, Questrade, IBKR, Schwab/TD or similar, copy the text, paste it here. We extract ticker, buy/sell, quantity, price, date and option strike/expiry — then you review before anything is added.</p>
+<textarea id="emailPaste" placeholder="e.g. You bought 2 contracts of QQQ $680 Call expiring Dec 24, 2026 at $1.25…" style="min-height:110px"></textarea>
+<div class="row"><button class="btn" id="emailParse">🔎 Parse confirmation</button></div>
+<div id="emailStatus" class="status" role="status"></div>
+<h3>Gmail auto-sync</h3>
+<div id="gmailBox"></div>
+<label class="check"><input type="checkbox" id="gmailAuto"><span><b>Auto-check Gmail on open</b> (once connected): look for new confirmations and prompt to review — never adds silently.</span></label>
+<div class="row"><button class="btn ghost" id="gmailConnect">Connect Gmail (read-only)</button>
+<button class="btn ghost" id="gmailDisconnect">Disconnect Gmail</button></div>
+<div id="gmailStatus" class="status" role="status"></div></div>
+
+<div class="card"><h2>⬆ CSV import — universal fallback</h2>
+<p class="muted">Works for every broker, no keys, no passwords. This is the route for Wealthsimple today.</p>
+<h3>Wealthsimple (web, not the app)</h3>
+<ol class="steps"><li>Log in to Wealthsimple in a browser → Profile menu (bottom left) → <b>Documents</b>.</li>
+<li><b>Generate document → Custom activity statement</b>.</li>
+<li>Pick the period (max ~1,000 activities per download — split long ranges), then <b>Next</b>.</li>
+<li>Select your investing account(s) → <b>Download CSV</b> (import the investing file, not chequing/credit-card files).</li>
+<li>Tap Import CSV below and pick the file.</li></ol>
+<h3>Questrade</h3>
+<ol class="steps"><li>Log in → account → <b>Activity / Trade history</b> (or Reports).</li>
+<li>Choose the date range and export/download as <b>CSV</b> if offered; otherwise use the email-confirmation paste above.</li>
+<li>Tap Import CSV below.</li></ol>
+<div class="row"><button class="btn" id="brokerImportBtn">⬆ Import CSV</button>
+<button class="btn ghost" id="brokerExportBtn">⬇ Export journal CSV</button></div>
+<p class="muted">Import matches columns by name (date, ticker/symbol, type, strike, expiry, entry, exit, size/qty, fees, pnl, setup, notes). Broker files with different headers may need a quick rename in a spreadsheet first.</p></div>
+</section>
+
+<section id="tab-pro" class="hidden">
+<div class="card"><h2>⭐ Free vs Pro</h2><div class="price">
+<div class="stat"><div class="k">Free — forever</div><div class="amt">$0</div>
+<ul><li>Unlimited trade journal (on-device)</li><li>Calendar heatmap + gamma levels</li><li>Core stats &amp; equity curve</li><li>Economic calendar</li><li>CSV export / import</li><li>Alpaca broker fill import</li><li>Email confirmation import</li></ul></div>
+<div class="stat" style="outline:2px solid #ffd166"><div class="k">Pro — planned</div><div class="amt">$12<span style="font-size:15px">/mo</span></div>
+<ul><li>Cloud sync across devices</li><li>Advanced analytics (time-of-day, gamma regime)</li><li>More brokers + Gmail auto-sync</li><li>PDF performance reports</li><li>Priority support</li></ul></div></div>
+<div class="row"><a class="btn" style="text-align:center;text-decoration:none" href="mailto:gregorykarras7@gmail.com?subject=The%20Strike%20Line%20MVP%20Trading%20Journal%20Pro%20waitlist&body=Put%20me%20on%20the%20Pro%20waitlist!">✉️ Join the Pro waitlist</a></div>
+<p class="muted">Pro isn't for sale yet — no fake checkout. Join the waitlist and you'll hear first when it launches.</p></div>
+</section>
+
+<footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
+Education and record-keeping only — not financial advice. Your data stays on this device.<br>
+<span id="ver">v1.0.0</span> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+</div>
+
+<div class="overlay" id="tradeOverlay"><div class="sheet">
+<button class="x" data-close="tradeOverlay">✕</button><h2 id="tradeTitle">Log a trade</h2>
+<div class="grid2"><div><label>Date</label><input id="tDate" type="date"></div>
+<div><label>Ticker</label><input id="tTicker" placeholder="QQQ" style="text-transform:uppercase"></div></div>
+<div class="grid2"><div><label>Type</label><select id="tType">
+<option value="long-call">Long call</option><option value="long-put">Long put</option>
+<option value="shares">Shares (long)</option><option value="futures">Futures</option>
+<option value="forex">Forex</option><option value="perp">Perp</option></select></div>
+<div><label>Currency</label><select id="tCurrency"><option>USD</option><option>CAD</option></select></div></div>
+<div class="grid2"><div><label>Strike (options)</label><input id="tStrike" type="number" inputmode="decimal" placeholder="680"></div>
+<div><label>Expiry (options)</label><input id="tExpiry" type="date"></div></div>
+<div class="grid3"><div><label>Entry</label><input id="tEntry" type="number" inputmode="decimal" step="any" placeholder="1.25"></div>
+<div><label>Exit</label><input id="tExit" type="number" inputmode="decimal" step="any" placeholder="1.90"></div>
+<div><label>Size / contracts</label><input id="tSize" type="number" inputmode="decimal" step="any" placeholder="2"></div></div>
+<div class="grid2"><div><label>Fees</label><input id="tFees" type="number" inputmode="decimal" step="any" placeholder="0"></div>
+<div><label>P&amp;L override (optional)</label><input id="tPnl" type="number" inputmode="decimal" step="any" placeholder="auto"></div></div>
+<p class="muted" id="pnlPreview"></p>
+<label>Setup</label><select id="tSetup">
+<option>gamma pin</option><option>wall rejection</option><option>auction fade</option>
+<option>breakout</option><option>scalp</option><option>swing</option><option>custom</option></select>
+<input id="tSetupCustom" placeholder="Custom setup name" class="hidden" style="margin-top:8px">
+<label>Notes / lesson</label><textarea id="tNotes" placeholder="Thesis, what happened, lesson learned…"></textarea>
+<label>Screenshot note (where you saved it)</label><input id="tShot" placeholder="e.g. Photos album 'Trades' Dec 24">
+<div class="row"><button class="btn" id="tradeSave">💾 Save trade</button>
+<button class="btn red hidden" id="tradeDelete">🗑 Delete</button></div>
+</div></div>
+
+<div class="overlay" id="tourOverlay"><div class="sheet">
+<button class="x" data-close="tourOverlay">✕</button><h2>🧭 How to use</h2>
+<p><b>1. Log every trade</b> — ➕ Log a trade. Options P&amp;L auto-calculates ×100 per contract; override it if your broker says otherwise.</p>
+<p><b>2. Tap a calendar day</b> — see that day's trades, record gamma levels (call wall / put wall / flip) and your plan vs. what happened.</p>
+<p><b>3. Check Stats weekly</b> — expectancy and profit factor tell you if your edge is real. Review by setup: keep what pays, cut what doesn't.</p>
+<p><b>4. Watch Events</b> — FOMC, CPI, jobs and OPEX days move markets. Know them before the open.</p>
+<p><b>5. Connect &amp; sync</b> — Broker tab: Alpaca fills import automatically, or paste a trade-confirmation email from any broker. You always review before anything is added.</p>
+<p><b>Privacy:</b> everything is stored only on this device. Broker keys stay in your browser session unless you opt in to remembering them.</p><p class="muted"> Export CSV regularly as your backup.</p>
+<div class="row"><button class="btn" data-close="tourOverlay">Got it — let's journal</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+/* The Strike Line MVP Trading Journal v1.0.0 — local-first trading journal + market calendar */
+var LS='strikejournal_v1';
+var state={trades:[],days:{},settings:{currency:'USD',accountSize:''},demo:false,toured:false,lastReview:''};
+try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object')state=Object.assign(state,p);}}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function num(v){var n=parseFloat(v);return isFinite(n)?n:null;}
+function todayStr(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmt(n,cur){if(n==null||!isFinite(n))return '—';var s=(n<0?'-$':'+$')+Math.abs(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});return cur?s+' '+cur:s;}
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';setTimeout(function(){t.style.display='none';},2600);}
+
+/* ---- P&L ---- */
+function tradePnl(t){
+  if(t.pnlOverride!==''&&t.pnlOverride!=null&&isFinite(parseFloat(t.pnlOverride)))return parseFloat(t.pnlOverride);
+  var e=num(t.entry),x=num(t.exit),s=num(t.size),f=num(t.fees)||0;
+  if(e==null||x==null||s==null)return null;
+  var mult=(t.type==='long-call'||t.type==='long-put')?100:1;
+  return (x-e)*mult*s-f;
+}
+function curTrades(){return state.trades.filter(function(t){return (t.currency||'USD')===state.settings.currency;});}
+function computeStats(list){
+  var pnls=list.map(tradePnl).filter(function(v){return v!=null;});
+  var wins=pnls.filter(function(v){return v>0;}),losses=pnls.filter(function(v){return v<0;});
+  var total=pnls.reduce(function(a,b){return a+b;},0);
+  var grossW=wins.reduce(function(a,b){return a+b;},0),grossL=Math.abs(losses.reduce(function(a,b){return a+b;},0));
+  var byDay={};list.forEach(function(t){var v=tradePnl(t);if(v==null)return;byDay[t.date]=(byDay[t.date]||0)+v;});
+  var dayVals=Object.keys(byDay).map(function(k){return{date:k,pnl:byDay[k]};});
+  dayVals.sort(function(a,b){return b.pnl-a.pnl;});
+  return{count:pnls.length,total:total,wins:wins.length,losses:losses.length,
+    winRate:pnls.length?wins.length/pnls.length*100:null,
+    avgWin:wins.length?grossW/wins.length:null,
+    avgLoss:losses.length?-grossL/losses.length:null,
+    expectancy:pnls.length?total/pnls.length:null,
+    profitFactor:grossL>0?grossW/grossL:(grossW>0?Infinity:null),
+    bestDay:dayVals[0]||null,worstDay:dayVals[dayVals.length-1]||null,byDay:byDay};
+}
+function groupStats(list,keyFn){
+  var g={};list.forEach(function(t){var v=tradePnl(t);if(v==null)return;var k=keyFn(t)||'—';
+    if(!g[k])g[k]={n:0,pnl:0,wins:0};g[k].n++;g[k].pnl+=v;if(v>0)g[k].wins++;});
+  return Object.keys(g).map(function(k){return{name:k,n:g[k].n,pnl:g[k].pnl,wr:g[k].n?g[k].wins/g[k].n*100:0};})
+    .sort(function(a,b){return b.pnl-a.pnl;});
+}
+function journalStreak(){
+  var days={};state.trades.forEach(function(t){days[t.date]=1;});
+  Object.keys(state.days).forEach(function(d){if(state.days[d]&&(state.days[d].notes||state.days[d].callWall))days[d]=1;});
+  var streak=0,d=new Date();if(!days[todayStr(d)])d.setDate(d.getDate()-1);
+  while(days[todayStr(d)]){streak++;d.setDate(d.getDate()-1);}
+  return streak;
+}
+
+/* ---- Economic calendar (verified Dec 2026; sources in README) ---- */
+var EVENTS=[];
+function addEv(dates,kind,label,time){dates.forEach(function(d){EVENTS.push({date:d,kind:kind,label:label,time:time||''});});}
+addEv(["2026-01-28","2026-03-18","2026-04-29","2026-06-17","2026-07-29","2026-09-16","2026-10-28","2026-12-09",
+"2027-01-27","2027-03-17","2027-04-28","2027-06-09","2027-07-28","2027-09-15","2027-11-17"],'fomc','FOMC decision','2:00 p.m. ET');
+addEv(["2027-10-27"],'fomc','FOMC strategy meeting (no decision)','');
+addEv(["2026-01-13","2026-02-13","2026-03-11","2026-04-10","2026-05-12","2026-06-10","2026-07-14","2026-08-12","2026-09-11","2026-10-14","2026-11-10","2026-12-10","2027-01-13"],'cpi','CPI release','8:30 a.m. ET');
+addEv(["2026-01-09","2026-02-11","2026-03-06","2026-04-03","2026-05-08","2026-06-05","2026-07-02","2026-08-07","2026-09-04","2026-10-02","2026-11-06","2026-12-04","2027-01-08"],'jobs','Jobs report','8:30 a.m. ET');
+addEv(["2026-01-16","2026-02-20","2026-03-20","2026-04-17","2026-05-15","2026-06-18","2026-07-17","2026-08-21","2026-09-18","2026-10-16","2026-11-20","2026-12-18",
+"2027-01-15","2027-02-19","2027-03-19","2027-04-16","2027-05-21","2027-06-17","2027-07-16","2027-08-20","2027-09-17","2027-10-15","2027-11-19","2027-12-17"],'opex','Monthly OPEX','');
+addEv(["2026-01-01","2026-01-19","2026-02-16","2026-04-03","2026-05-25","2026-06-19","2026-07-03","2026-09-07","2026-11-26","2026-12-25",
+"2027-01-01","2027-01-18","2027-02-15","2027-03-26","2027-05-31","2027-06-18","2027-07-05","2027-09-06","2027-11-25","2027-12-24"],'holiday','Market closed','');
+addEv(["2026-11-27","2026-12-24","2027-11-26"],'half','Early close 1:00 p.m. ET','1:00 p.m. ET');
+var EV_COLOR={fomc:'#b388ff',cpi:'#ffb74d',jobs:'#4fc3f7',opex:'#ffd166',holiday:'#9e9e9e',half:'#81c784'};
+function eventsOn(date){return EVENTS.filter(function(e){return e.date===date;});}
+
+/* ---- Rendering ---- */
+function statBox(k,v,cls){return '<div class="stat"><div class="k">'+k+'</div><div class="v '+(cls||'')+'">'+v+'</div></div>';}
+function renderDash(){
+  var list=curTrades(),s=computeStats(list),cur=state.settings.currency;
+  var other=state.trades.length-list.length;
+  $('dashStats').innerHTML=
+    statBox('Total P&L ('+cur+')',fmt(s.total),s.total>0?'pos':s.total<0?'neg':'')+
+    statBox('Win rate',s.winRate==null?'—':s.winRate.toFixed(0)+'%')+
+    statBox('Trades',String(s.count))+
+    statBox('Expectancy / trade',fmt(s.expectancy),s.expectancy>0?'pos':s.expectancy<0?'neg':'')+
+    statBox('Profit factor',s.profitFactor==null?'—':(s.profitFactor===Infinity?'∞':s.profitFactor.toFixed(2)))+
+    statBox('Journal streak','🔥 '+journalStreak()+'d');
+  var note=[];
+  if(state.demo)note.push('👀 Demo data showing — tap "Clear demo" below to start fresh.');
+  if(other>0)note.push(other+' trade(s) in the other currency not included above (never summed).');
+  var dow=new Date().getDay();
+  if((dow===0||dow===6)&&state.lastReview!==todayStr())note.push('🗓️ Weekend review: check Stats by setup — keep what pays, cut what doesn\'t.');
+  var next=EVENTS.filter(function(e){return e.date>=todayStr();}).sort(function(a,b){return a.date<b.date?-1:1;})[0];
+  if(next)note.push('⚡ Next event: '+next.label+' — '+next.date+(next.time?' · '+next.time:''));
+  $('dashNote').innerHTML=note.map(esc).join('<br>');
+  $('demoBtn').textContent=state.demo?'🧹 Clear demo data':'▶ See demo data';
+}
+var TYPE_LABEL={'long-call':'Long call','long-put':'Long put',shares:'Shares',futures:'Futures',forex:'Forex',perp:'Perp'};
+function tradeRow(t){
+  var v=tradePnl(t);
+  var detail=[t.date,TYPE_LABEL[t.type]||t.type,
+    t.strike?('$'+t.strike):'',t.expiry?('exp '+t.expiry):'',
+    (t.entry!==''&&t.entry!=null)?(t.entry+' → '+t.exit+' × '+t.size):'',
+    t.setup||'',t.notes||''].filter(Boolean).join(' · ');
+  return '<div class="trade" data-id="'+t.id+'"><div class="main"><div class="t">'+esc((t.ticker||'—').toUpperCase())+
+    ' <span class="chip">'+esc(t.currency||'USD')+'</span>'+(t.side?'<span class="chip">'+esc(t.side.toUpperCase())+'</span>':'')+(t.source?'<span class="chip">'+esc(t.source)+'</span>':'')+(v!=null?'<span class="chip">'+(v>0?'WIN':v<0?'LOSS':'FLAT')+'</span>':'')+
+    '</div><div class="d">'+esc(detail)+'</div></div><div class="p '+(v>0?'pos':v<0?'neg':'')+'">'+fmt(v)+'</div></div>';
+}
+function renderTrades(){
+  var fs=$('fSetup').value,ft=$('fTicker').value.trim().toUpperCase();
+  var setups={};state.trades.forEach(function(t){if(t.setup)setups[t.setup]=1;});
+  var cur=$('fSetup').value;
+  $('fSetup').innerHTML='<option value="">All setups</option>'+Object.keys(setups).sort().map(function(s){
+    return '<option'+(s===cur?' selected':'')+'>'+esc(s)+'</option>';}).join('');
+  var list=state.trades.slice().sort(function(a,b){return a.date<b.date?1:-1;})
+    .filter(function(t){return(!fs||t.setup===fs)&&(!ft||(t.ticker||'').toUpperCase().indexOf(ft)>-1);});
+  $('tradeList').innerHTML=list.length?list.map(tradeRow).join(''):
+    '<p class="muted">No trades yet. Log your first trade, or tap "See demo data" up top to preview.</p>';
+  document.querySelectorAll('.trade').forEach(function(el){
+    el.addEventListener('click',function(){openTrade(el.dataset.id);});});
+}
+/* Calendar */
+var calCursor=new Date();calCursor.setDate(1);
+var selDay=todayStr();
+function renderCal(){
+  var y=calCursor.getFullYear(),m=calCursor.getMonth();
+  $('calTitle').textContent=calCursor.toLocaleString(undefined,{month:'long',year:'numeric'});
+  var first=new Date(y,m,1),startDow=first.getDay();
+  var s=computeStats(curTrades());
+  var maxAbs=1;Object.keys(s.byDay).forEach(function(k){maxAbs=Math.max(maxAbs,Math.abs(s.byDay[k]));});
+  var html=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(function(d){return '<div class="dow">'+d+'</div>';}).join('');
+  for(var i=0;i<42;i++){
+    var d=new Date(y,m,1-startDow+i),ds=todayStr(d),out=d.getMonth()!==m;
+    var pnl=s.byDay[ds],bg='';
+    if(pnl!=null&&pnl!==0){var a=Math.min(.75,.18+Math.abs(pnl)/maxAbs*.57);
+      bg='background:rgba('+(pnl>0?'46,229,157':'255,77,94')+','+a+');';}
+    var dots=eventsOn(ds).map(function(e){return '<span class="dot" style="background:'+EV_COLOR[e.kind]+'" title="'+esc(e.label)+'"></span>';}).join('');
+    html+='<div class="day'+(out?' out':'')+(ds===todayStr()?' today':'')+(ds===selDay?' sel':'')+'" data-day="'+ds+'" style="'+bg+'">'+
+      '<div class="n">'+d.getDate()+'</div>'+(pnl!=null?'<div class="pl">'+fmt(pnl)+'</div>':'')+
+      '<div class="dots">'+dots+'</div></div>';
+    if(i>27&&new Date(y,m,1-startDow+i+1).getMonth()!==m&&(i+1)%7===0)break;
+  }
+  $('calGrid').innerHTML=html;
+  document.querySelectorAll('.day').forEach(function(el){
+    el.addEventListener('click',function(){selDay=el.dataset.day;renderCal();renderDay();});});
+}
+function renderDay(){
+  var list=state.trades.filter(function(t){return t.date===selDay;});
+  var s=computeStats(list.filter(function(t){return (t.currency||'USD')===state.settings.currency;}));
+  var evs=eventsOn(selDay);
+  $('dayTitle').textContent='🗓️ '+selDay+(list.length?' · '+fmt(s.total,state.settings.currency):'');
+  $('dayBody').innerHTML=
+    (evs.length?evs.map(function(e){return '<div class="ev"><span class="dot" style="background:'+EV_COLOR[e.kind]+';margin-top:5px"></span><div><b>'+esc(e.label)+'</b>'+(e.time?' <span class="muted">'+esc(e.time)+'</span>':'')+'</div></div>';}).join(''):'')+
+    (list.length?list.map(tradeRow).join(''):'<p class="muted">No trades this day.</p>');
+  document.querySelectorAll('#dayBody .trade').forEach(function(el){
+    el.addEventListener('click',function(){openTrade(el.dataset.id);});});
+  var d=state.days[selDay]||{};
+  $('dCall').value=d.callWall||'';$('dPut').value=d.putWall||'';$('dFlip').value=d.flip||'';$('dNotes').value=d.notes||'';
+}
+function groupTable(rows){
+  if(!rows.length)return '<p class="muted">No data yet.</p>';
+  return '<table><tr><th>Name</th><th>Trades</th><th>Win %</th><th>P&L</th></tr>'+rows.map(function(r){
+    return '<tr><td>'+esc(r.name)+'</td><td>'+r.n+'</td><td>'+r.wr.toFixed(0)+'%</td><td class="'+(r.pnl>0?'pos':r.pnl<0?'neg':'')+'"><b>'+fmt(r.pnl)+'</b></td></tr>';}).join('')+'</table>';
+}
+function renderStats(){
+  var list=curTrades(),s=computeStats(list),cur=state.settings.currency;
+  var acct=num(state.settings.accountSize);
+  $('statGrid').innerHTML=
+    statBox('Total P&L ('+cur+')',fmt(s.total),s.total>0?'pos':s.total<0?'neg':'')+
+    statBox('Win rate',s.winRate==null?'—':s.winRate.toFixed(1)+'%')+
+    statBox('Wins / Losses',s.wins+' / '+s.losses)+
+    statBox('Avg win',fmt(s.avgWin),'pos')+statBox('Avg loss',fmt(s.avgLoss),'neg')+
+    statBox('Expectancy',fmt(s.expectancy))+
+    statBox('Profit factor',s.profitFactor==null?'—':(s.profitFactor===Infinity?'∞':s.profitFactor.toFixed(2)))+
+    statBox('Best day',s.bestDay?fmt(s.bestDay.pnl):'—','pos')+
+    statBox('Worst day',s.worstDay?fmt(s.worstDay.pnl):'—','neg')+
+    (acct?statBox('Return on account',(s.total/acct*100).toFixed(1)+'%'):'');
+  /* equity curve */
+  var sorted=list.slice().sort(function(a,b){return a.date<b.date?-1:1;});
+  var pts=[0],run=0;sorted.forEach(function(t){var v=tradePnl(t);if(v!=null){run+=v;pts.push(run);}});
+  if(pts.length<2){$('equity').innerHTML='<p class="muted">Log trades to see your equity curve.</p>';}
+  else{
+    var W=720,H=200,pad=14,mn=Math.min.apply(null,pts.concat([0])),mx=Math.max.apply(null,pts.concat([0]));
+    if(mx===mn){mx+=1;mn-=1;}
+    var X=function(i){return pad+i/(pts.length-1)*(W-2*pad);};
+    var Y=function(v){return H-pad-(v-mn)/(mx-mn)*(H-2*pad);};
+    var line=pts.map(function(v,i){return X(i).toFixed(1)+','+Y(v).toFixed(1);}).join(' ');
+    $('equity').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;background:#0d1528;border-radius:14px">'+
+      '<line x1="'+pad+'" x2="'+(W-pad)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="rgba(255,255,255,.25)" stroke-dasharray="4 4"/>'+
+      '<polyline points="'+line+'" fill="none" stroke="'+(run>=0?'#2ee59d':'#ff5d6c')+'" stroke-width="3" stroke-linejoin="round"/>'+
+      '<text x="'+pad+'" y="16" fill="#eef2fb" font-size="13" font-weight="bold">'+fmt(run,cur)+'</text></svg>';
+  }
+  $('bySetup').innerHTML=groupTable(groupStats(list,function(t){return t.setup;}));
+  $('byTicker').innerHTML=groupTable(groupStats(list,function(t){return (t.ticker||'').toUpperCase();}));
+  var dowNames=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  $('byWeekday').innerHTML=groupTable(groupStats(list,function(t){
+    var p=t.date.split('-');return dowNames[new Date(+p[0],+p[1]-1,+p[2]).getDay()];}));
+}
+function renderEvents(){
+  var upcoming=EVENTS.filter(function(e){return e.date>=todayStr();})
+    .sort(function(a,b){return a.date<b.date?-1:1;}).slice(0,30);
+  $('eventList').innerHTML=upcoming.map(function(e){
+    return '<div class="ev"><div class="when">'+e.date+'</div><span class="dot" style="background:'+EV_COLOR[e.kind]+';margin-top:5px"></span><div><b>'+esc(e.label)+'</b>'+(e.time?' <span class="muted">'+esc(e.time)+'</span>':'')+'</div></div>';}).join('')+
+    '<div class="ev"><div class="when">Auction days</div><span class="dot" style="background:#ffd166;margin-top:5px"></span><div><b>Treasury 10Y/30Y auctions</b> <span class="muted">usually 1:01 p.m. ET — check TreasuryDirect</span></div></div>';
+}
+function renderAll(){renderDash();renderTrades();renderCal();renderDay();renderStats();renderEvents();}
+
+/* ---- Trade form ---- */
+var editingId=null;
+function openTrade(id,presetDate){
+  editingId=id||null;
+  var t=id?state.trades.filter(function(x){return x.id===id;})[0]:null;
+  $('tradeTitle').textContent=t?'Edit trade':'Log a trade';
+  $('tDate').value=t?t.date:(presetDate||todayStr());
+  $('tTicker').value=t?t.ticker:'';$('tType').value=t?t.type:'long-call';
+  $('tCurrency').value=t?(t.currency||'USD'):state.settings.currency;
+  $('tStrike').value=t?(t.strike||''):'';$('tExpiry').value=t?(t.expiry||''):'';
+  $('tEntry').value=t?t.entry:'';$('tExit').value=t?t.exit:'';$('tSize').value=t?t.size:'';
+  $('tFees').value=t?(t.fees||''):'';$('tPnl').value=t?(t.pnlOverride||''):'';
+  var known=['gamma pin','wall rejection','auction fade','breakout','scalp','swing'];
+  if(t&&known.indexOf(t.setup)<0){$('tSetup').value='custom';$('tSetupCustom').value=t.setup||'';}
+  else{$('tSetup').value=t?t.setup:'gamma pin';$('tSetupCustom').value='';}
+  $('tSetupCustom').classList.toggle('hidden',$('tSetup').value!=='custom');
+  $('tNotes').value=t?(t.notes||''):'';$('tShot').value=t?(t.shot||''):'';
+  $('tradeDelete').classList.toggle('hidden',!t);
+  updatePreview();
+  $('tradeOverlay').classList.add('open');
+}
+function formTrade(){
+  return{id:editingId||('t'+Date.now()+Math.floor(Math.random()*9999)),
+    date:$('tDate').value||todayStr(),ticker:$('tTicker').value.trim().toUpperCase(),
+    type:$('tType').value,currency:$('tCurrency').value,
+    strike:$('tStrike').value,expiry:$('tExpiry').value,
+    entry:$('tEntry').value,exit:$('tExit').value,size:$('tSize').value,
+    fees:$('tFees').value,pnlOverride:$('tPnl').value,
+    setup:$('tSetup').value==='custom'?($('tSetupCustom').value.trim()||'custom'):$('tSetup').value,
+    notes:$('tNotes').value.trim(),shot:$('tShot').value.trim()};
+}
+function updatePreview(){
+  var v=tradePnl(formTrade());
+  $('pnlPreview').innerHTML=v==null?'P&L preview: enter entry, exit and size (options ×100/contract).':
+    'P&L preview: <b class="'+(v>0?'pos':v<0?'neg':'')+'">'+fmt(v,$('tCurrency').value)+'</b>'+(v>0?' · WIN':v<0?' · LOSS':'');
+}
+['tEntry','tExit','tSize','tFees','tPnl','tType','tCurrency'].forEach(function(id){
+  $(id).addEventListener('input',updatePreview);$(id).addEventListener('change',updatePreview);});
+$('tSetup').addEventListener('change',function(){$('tSetupCustom').classList.toggle('hidden',this.value!=='custom');});
+$('tradeSave').addEventListener('click',function(){
+  var t=formTrade();
+  if(!t.ticker){toast('Enter a ticker first');return;}
+  if(editingId){state.trades=state.trades.map(function(x){return x.id===editingId?t:x;});}
+  else state.trades.push(t);
+  if(state.demo&&!editingId){/* keep demo flag until cleared */}
+  save();$('tradeOverlay').classList.remove('open');renderAll();toast('Trade saved ✓');
+});
+$('tradeDelete').addEventListener('click',function(){
+  if(!editingId)return;
+  state.trades=state.trades.filter(function(x){return x.id!==editingId;});
+  save();$('tradeOverlay').classList.remove('open');renderAll();toast('Trade deleted');
+});
+$('addTradeBtn').addEventListener('click',function(){openTrade(null);});
+$('dayAddTrade').addEventListener('click',function(){openTrade(null,selDay);});
+document.querySelectorAll('[data-close]').forEach(function(b){
+  b.addEventListener('click',function(){$(b.dataset.close).classList.remove('open');});});
+document.querySelectorAll('.overlay').forEach(function(o){
+  o.addEventListener('click',function(e){if(e.target===o)o.classList.remove('open');});});
+
+/* Tabs */
+document.querySelectorAll('.tabs button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false');});
+    ['journal','calendar','stats','events','broker','pro'].forEach(function(k){
+      $('tab-'+k).classList.toggle('hidden',k!==b.dataset.tab);});
+    if(b.dataset.tab==='stats'){state.lastReview=todayStr();save();}
+    renderAll();
+  });});
+$('fSetup').addEventListener('change',renderTrades);
+$('fTicker').addEventListener('input',renderTrades);
+$('calPrev').addEventListener('click',function(){calCursor.setMonth(calCursor.getMonth()-1);renderCal();});
+$('calNext').addEventListener('click',function(){calCursor.setMonth(calCursor.getMonth()+1);renderCal();});
+$('daySave').addEventListener('click',function(){
+  state.days[selDay]={callWall:$('dCall').value.trim(),putWall:$('dPut').value.trim(),
+    flip:$('dFlip').value.trim(),notes:$('dNotes').value.trim()};
+  save();renderDash();toast('Day saved ✓');
+});
+$('setCurrency').value=state.settings.currency;
+$('setAccount').value=state.settings.accountSize||'';
+$('setCurrency').addEventListener('change',function(){state.settings.currency=this.value;save();renderAll();});
+$('setAccount').addEventListener('input',function(){state.settings.accountSize=this.value;save();renderStats();});
+$('tourBtn').addEventListener('click',function(){$('tourOverlay').classList.add('open');});
+
+/* Demo data */
+function demoTrades(){
+  var base=new Date(),out=[];
+  var rows=[['QQQ','long-call',680,1.20,1.95,2,'wall rejection','Rejected call wall, rode it down then flipped long on reclaim.'],
+  ['QQQ','long-put',675,0.85,0.40,2,'gamma pin','Pinned at 675, premium bled. Lesson: pin days = smaller size.'],
+  ['SPY','long-call',730,2.10,3.40,1,'breakout','Broke morning high with volume.'],
+  ['NVDA','shares','',180,186.5,10,'swing','Earnings drift continuation.'],
+  ['QQQ','long-put',677,1.05,1.80,3,'auction fade','Faded the 1:01 auction pop.'],
+  ['TSLA','long-call',250,3.00,1.60,1,'scalp','Chased. Lesson: wait for the level.'],
+  ['QQQ','long-call',682,0.95,2.20,2,'wall rejection','Second test of the wall held.'],
+  ['SPY','long-put',728,1.40,0.90,2,'gamma pin','Chop. Cut it.']];
+  rows.forEach(function(r,i){
+    var d=new Date(base);d.setDate(d.getDate()-(rows.length-i)*2);
+    out.push({id:'demo'+i,date:todayStr(d),ticker:r[0],type:r[1],currency:'USD',strike:r[2],
+      expiry:'',entry:r[3],exit:r[4],size:r[5],fees:1.30,pnlOverride:'',setup:r[6],notes:r[7],shot:''});});
+  return out;
+}
+$('demoBtn').addEventListener('click',function(){
+  if(state.demo){
+    state.trades=state.trades.filter(function(t){return String(t.id).indexOf('demo')!==0;});
+    state.demo=false;save();renderAll();toast('Demo cleared — your journal, your data');
+  }else{
+    state.trades=state.trades.concat(demoTrades());state.demo=true;save();renderAll();
+    toast('Demo data loaded (labelled, one-tap clear)');
+  }
+});
+
+
+/*PURE-BEGIN broker+email import logic (headless-tested)*/
+function parseOccSymbol(sym){
+  var m=String(sym||'').trim().toUpperCase().match(/^([A-Z]{1,6})(\d{6})([CP])(\d{8})$/);
+  if(!m)return null;
+  return{ticker:m[1],expiry:'20'+m[2].slice(0,2)+'-'+m[2].slice(2,4)+'-'+m[2].slice(4,6),
+    type:m[3]==='C'?'long-call':'long-put',strike:String(parseInt(m[4],10)/1000)};
+}
+function alpacaFillToTrade(fill,env){
+  if(!fill||fill.activity_type!=='FILL')return null;
+  var occ=parseOccSymbol(fill.symbol);
+  var side=String(fill.side||'').toLowerCase();
+  var qty=Math.abs(parseFloat(fill.qty)||0),price=parseFloat(fill.price);
+  if(!fill.symbol||!qty||!isFinite(price))return null;
+  var date=String(fill.transaction_time||fill.date||'').slice(0,10);
+  return{id:'alp_'+(fill.id||fill.order_id||(fill.symbol+date+qty+price)),
+    date:date,ticker:occ?occ.ticker:String(fill.symbol).toUpperCase(),
+    type:occ?occ.type:'shares',currency:'USD',
+    strike:occ?occ.strike:'',expiry:occ?occ.expiry:'',
+    entry:side.indexOf('sell')===0?'':price,exit:side.indexOf('sell')===0?price:'',
+    size:qty,fees:'',pnlOverride:'',setup:'broker import',
+    notes:'Alpaca '+(env||'paper')+' fill · '+side+' '+qty+' @ '+price,
+    shot:'',side:side,source:'Alpaca',
+    brokerOrderId:fill.order_id||'',brokerActivityId:fill.id||''};
+}
+function importKey(t){
+  if(t.brokerActivityId)return 'act:'+t.brokerActivityId;
+  if(t.brokerOrderId)return 'ord:'+t.brokerOrderId+':'+(t.side||'')+':'+t.size+':'+(t.entry||t.exit);
+  if(t.sourceId)return 'src:'+t.sourceId;
+  return null;
+}
+function dedupeImports(incoming,existing){
+  var seen={},fresh=[],dupes=0;
+  (existing||[]).forEach(function(t){var k=importKey(t);if(k)seen[k]=1;});
+  (incoming||[]).forEach(function(t){
+    if(!t)return;var k=importKey(t);
+    if(k&&seen[k]){dupes++;return;}
+    if(k)seen[k]=1;fresh.push(t);
+  });
+  return{fresh:fresh,dupes:dupes};
+}
+var MONTHS={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function pad2(n){return String(n).padStart(2,'0');}
+function parseAnyDate(str){
+  if(!str)return null;str=String(str).trim();
+  var m=str.match(/(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+'-'+m[2]+'-'+m[3];
+  m=str.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return m[3]+'-'+pad2(m[1])+'-'+pad2(m[2]);
+  m=str.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/i);
+  if(m)return m[3]+'-'+pad2(MONTHS[m[1].slice(0,3).toLowerCase()])+'-'+pad2(m[2]);
+  m=str.match(/(\d{1,2})(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(\d{2,4})/i);
+  if(m){var y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+pad2(MONTHS[m[2].toLowerCase()])+'-'+pad2(m[1]);}
+  return null;
+}
+function parseConfirmationEmail(text,fallbackDate){
+  if(!text)return[];
+  var out=[],lines=String(text).split(/\r?\n/);
+  var emailDate=parseAnyDate(text)||fallbackDate||'';
+  lines.forEach(function(rawLine,li){
+    var line=rawLine.trim();if(line.length<8)return;
+    var sideM=line.match(/\b(bought|buy|bot|purchased|purchase)\b/i)?'buy':
+      (line.match(/\b(sold|sell|sld)\b/i)?'sell':null);
+    if(!sideM)return;
+    /* quantity + ticker, several broker styles */
+    var qty=null,ticker=null,strike='',expiry='',optType=null;
+    var m=line.match(/\b(?:bought|sold|buy|sell|bot|sld|purchased)\s+([\d,]*\.?\d+)\s+(?:contracts?|shares?|units?)?\s*(?:of\s+)?\$?([A-Z]{1,6})\b/i);
+    if(m){qty=parseFloat(m[1].replace(/,/g,''));ticker=m[2].toUpperCase();}
+    if(!ticker){m=line.match(/\b(?:bot|sld)\s+([\d,]*\.?\d+)\s+([A-Z]{1,6})\s+(\d{1,2}(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\d{2,4})\s+([\d.]+)\s+([CP])\b/i);
+      if(m){qty=parseFloat(m[1].replace(/,/g,''));ticker=m[2].toUpperCase();expiry=parseAnyDate(m[3])||'';strike=m[4];
+        optType=m[5].toUpperCase()==='C'?'long-call':'long-put';}}
+    if(!ticker)return;
+    if(['THE','AND','FOR','YOU','YOUR','USD','CAD','CALL','PUT'].indexOf(ticker)>-1)return;
+    /* option strike/type: "$680 Call", "680C", "600 Put" */
+    if(!optType){var om=line.match(/\$?\s*([\d,]*\.?\d+)\s*(call|put)\b/i)||line.match(/\b([\d,]*\.?\d+)\s*([CP])\b(?=\s*(?:@|at|exp|$))/i);
+      if(om){strike=om[1].replace(/,/g,'');
+        optType=/^(call|c)$/i.test(om[2])?'long-call':'long-put';}}
+    /* expiry: "expiring Dec 24, 2026", "exp 01/16/2027", or a second date in line */
+    if(!expiry){var em=line.match(/expir\w*\s+([A-Za-z]{3,9}\.?\s+\d{1,2},?\s+\d{4}|\d{1,2}\/\d{1,2}\/\d{4}|\d{4}-\d{2}-\d{2})/i);
+      if(em)expiry=parseAnyDate(em[1])||'';}
+    /* price: "@ $1.25", "at $250.00", "for 1.25" */
+    var pm=line.match(/(?:@|at|for)\s*\$?\s*([\d,]*\.?\d+)/i);
+    if(!pm)return;
+    var price=parseFloat(pm[1].replace(/,/g,''));
+    if(!qty||!isFinite(price))return;
+    var lineDate=parseAnyDate(line);
+    var date=(lineDate&&lineDate!==expiry)?lineDate:emailDate;
+    var currency=/\bCAD\b/.test(line)?'CAD':'USD';
+    var sourceId=[date,ticker,sideM,qty,price,strike,expiry].join('|');
+    out.push({id:'em_'+sourceId.replace(/[^A-Za-z0-9]+/g,'_'),
+      date:date,ticker:ticker,type:optType||'shares',currency:currency,
+      strike:strike,expiry:expiry,
+      entry:sideM==='buy'?price:'',exit:sideM==='sell'?price:'',
+      size:qty,fees:'',pnlOverride:'',setup:'email import',
+      notes:'Email confirmation · '+sideM+' '+qty+' @ '+price,shot:'',
+      side:sideM,source:'Email',sourceId:sourceId});
+  });
+  return out;
+}
+/*PURE-END*/
+
+/* CSV export / import */
+function csvEscape(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function tradesToCsv(list){
+  var head=['date','ticker','type','currency','strike','expiry','entry','exit','size','fees','pnl','setup','notes'];
+  var lines=[head.join(',')];
+  list.forEach(function(t){
+    lines.push([t.date,t.ticker,t.type,t.currency||'USD',t.strike||'',t.expiry||'',t.entry,t.exit,t.size,
+      t.fees||'',tradePnl(t)==null?'':tradePnl(t).toFixed(2),t.setup||'',t.notes||''].map(csvEscape).join(','));});
+  return lines.join('\n');
+}
+function parseCsv(text){
+  var rows=[],row=[],cell='',q=false;
+  for(var i=0;i<text.length;i++){var c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=c;}
+    else if(c==='"')q=true;
+    else if(c===','){row.push(cell);cell='';}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);cell='';if(row.join('').trim())rows.push(row);row=[];}
+    else cell+=c;}
+  row.push(cell);if(row.join('').trim())rows.push(row);
+  return rows;
+}
+function csvToTrades(text){
+  var rows=parseCsv(text);if(rows.length<2)return[];
+  var head=rows[0].map(function(h){return h.trim().toLowerCase().replace(/[^a-z]/g,'');});
+  function idx(names){for(var i=0;i<head.length;i++)if(names.indexOf(head[i])>-1)return i;return -1;}
+  var ix={date:idx(['date','tradedate','day']),ticker:idx(['ticker','symbol','underlying']),
+    type:idx(['type','direction','instrument']),currency:idx(['currency','ccy']),
+    strike:idx(['strike']),expiry:idx(['expiry','expiration','exp']),
+    entry:idx(['entry','entryprice','open','buyprice','price']),
+    exit:idx(['exit','exitprice','close','sellprice']),
+    size:idx(['size','qty','quantity','contracts','shares']),
+    fees:idx(['fees','fee','commission']),pnl:idx(['pnl','profit','profitloss','realizedpnl']),
+    setup:idx(['setup','strategy','tag']),notes:idx(['notes','note','comment'])};
+  var out=[];
+  rows.slice(1).forEach(function(r,i){
+    function g(k){return ix[k]>-1?(r[ix[k]]||'').trim():'';}
+    var typeRaw=g('type').toLowerCase();
+    var type=typeRaw.indexOf('put')>-1?'long-put':typeRaw.indexOf('call')>-1?'long-call':
+      typeRaw.indexOf('future')>-1?'futures':typeRaw.indexOf('forex')>-1||typeRaw.indexOf('fx')>-1?'forex':
+      typeRaw.indexOf('perp')>-1?'perp':'shares';
+    var date=g('date').slice(0,10);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){var d=new Date(g('date'));date=isNaN(d)?todayStr():todayStr(d);}
+    out.push({id:'imp'+Date.now()+'_'+i,date:date,ticker:g('ticker').toUpperCase()||'—',type:type,
+      currency:(g('currency')||'USD').toUpperCase()==='CAD'?'CAD':'USD',
+      strike:g('strike'),expiry:g('expiry').slice(0,10),entry:g('entry'),exit:g('exit'),
+      size:g('size')||1,fees:g('fees'),pnlOverride:(g('entry')&&g('exit'))?'':g('pnl'),
+      setup:g('setup')||'custom',notes:g('notes'),shot:''});
+  });
+  return out;
+}
+$('exportBtn').addEventListener('click',function(){
+  var blob=new Blob([tradesToCsv(state.trades)],{type:'text/csv'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='strike-line-journal-'+todayStr()+'.csv';a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast('CSV exported ✓');
+});
+$('importBtn').addEventListener('click',function(){$('importFile').click();});
+$('importFile').addEventListener('change',function(){
+  var f=this.files[0];if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    var list=csvToTrades(String(rd.result||''));
+    if(!list.length){toast('No trades found in that CSV');return;}
+    state.trades=state.trades.concat(list);save();renderAll();
+    toast('Imported '+list.length+' trade(s) ✓');
+  };
+  rd.readAsText(f);this.value='';
+});
+
+
+/* ---- Broker connect + Email sync ---- */
+/* Gregory: paste your Google Cloud OAuth Web Client ID here after creating it
+   for the deployed domain (see README "Activating Gmail sync"). Empty = scaffold off. */
+var GOOGLE_CLIENT_ID='';
+var pendingImports=[];
+var gmailToken=null;
+function showImportPreview(list,sourceLabel){
+  var res=dedupeImports(list,state.trades);
+  pendingImports=res.fresh;
+  var card=$('importPreviewCard');
+  if(!res.fresh.length){
+    card.style.display='none';
+    return{added:0,dupes:res.dupes,msg:res.dupes?
+      'All '+res.dupes+' item(s) from '+sourceLabel+' are already in your journal — no duplicates added.':
+      'Nothing importable found from '+sourceLabel+'.'};
+  }
+  $('importPreview').innerHTML=res.fresh.map(function(t,i){
+    var detail=[t.date,t.side?t.side.toUpperCase():'',t.size+' × '+(t.entry!==''&&t.entry!=null?t.entry:t.exit),
+      t.strike?('$'+t.strike+' '+(t.type==='long-call'?'Call':t.type==='long-put'?'Put':'')):'',
+      t.expiry?('exp '+t.expiry):'',t.source||''].filter(Boolean).join(' · ');
+    return '<label class="preview-item"><input type="checkbox" data-imp="'+i+'" checked>'+
+      '<span><b>'+esc(t.ticker)+'</b> <span class="muted">'+esc(detail)+'</span></span></label>';
+  }).join('')+(res.dupes?'<p class="muted">'+res.dupes+' duplicate(s) already in journal — excluded.</p>':'');
+  card.style.display='block';
+  card.scrollIntoView({behavior:'smooth',block:'start'});
+  return{added:res.fresh.length,dupes:res.dupes,
+    msg:'Found '+res.fresh.length+' new item(s) from '+sourceLabel+' — review above and confirm to add.'};
+}
+$('importConfirm').addEventListener('click',function(){
+  var picked=[];
+  document.querySelectorAll('#importPreview input[data-imp]').forEach(function(cb){
+    if(cb.checked)picked.push(pendingImports[+cb.dataset.imp]);});
+  if(!picked.length){toast('Nothing selected');return;}
+  state.trades=state.trades.concat(picked);save();
+  pendingImports=[];$('importPreviewCard').style.display='none';
+  renderAll();toast('Added '+picked.length+' trade(s) ✓');
+});
+$('importCancel').addEventListener('click',function(){
+  pendingImports=[];$('importPreviewCard').style.display='none';toast('Import cancelled — nothing added');
+});
+var BROKER_NOTES={
+ alpaca:'Alpaca is available below. Paper keys only work on Paper, live keys only on Live.',
+ wealthsimple:'Wealthsimple has no public API for individual investors, so no app can legitimately auto-connect without your password — and you should never give that out. Use Email sync (paste a confirmation) or the CSV steps below. Both work today.',
+ questrade:'Questrade has an OAuth API, but it needs a registered app and token refresh flow — coming soon. Email paste + CSV work today.',
+ tradier:'Tradier tokens are full-access (they can trade), so we will only add this with extra safeguards — coming soon. Email paste + CSV work today.',
+ tastytrade:'tastytrade needs an OAuth application + refresh token — coming soon. Email paste + CSV work today.',
+ schwab:'Schwab Trader API needs an approved developer app and re-login every 7 days — coming soon. Email paste + CSV work today.',
+ ibkr:'Interactive Brokers needs the Client Portal Gateway running on your own computer — coming soon. Email paste + CSV work today.'};
+document.querySelectorAll('#brokerGrid .broker').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('#brokerGrid .broker').forEach(function(x){
+      x.setAttribute('aria-pressed',x===b?'true':'false');});
+    $('brokerNote').textContent=BROKER_NOTES[b.dataset.broker]||'';
+    $('alpacaCard').style.display=b.dataset.broker==='alpaca'?'block':'none';
+  });});
+$('brokerNote').textContent=BROKER_NOTES.alpaca;
+
+/* Alpaca */
+var ALP_SESSION='strikejournal_broker_session',ALP_REMEMBER='strikejournal_broker_remember';
+function alpCreds(){return{env:$('alpEnv').value,key:$('alpKey').value.trim(),secret:$('alpSecret').value.trim()};}
+function alpStore(c){
+  try{sessionStorage.setItem(ALP_SESSION,JSON.stringify(
+    {env:c.env,key:c.key,secret:c.secret,autoSync:$('alpAutoSync').checked}));}catch(e){}
+  try{if($('alpRemember').checked)localStorage.setItem(ALP_REMEMBER,JSON.stringify(
+      {env:c.env,key:c.key,secret:c.secret,autoSync:$('alpAutoSync').checked}));
+    else localStorage.removeItem(ALP_REMEMBER);}catch(e){}
+}
+function alpRestore(){
+  var raw=null;
+  try{raw=sessionStorage.getItem(ALP_SESSION)||localStorage.getItem(ALP_REMEMBER);}catch(e){}
+  if(!raw)return null;
+  try{var c=JSON.parse(raw);
+    $('alpEnv').value=c.env||'paper';$('alpKey').value=c.key||'';$('alpSecret').value=c.secret||'';
+    $('alpAutoSync').checked=!!c.autoSync;
+    try{$('alpRemember').checked=!!localStorage.getItem(ALP_REMEMBER);}catch(e){}
+    return c;}catch(e){return null;}
+}
+function alpFetch(path,c){
+  var base=c.env==='live'?'https://api.alpaca.markets':'https://paper-api.alpaca.markets';
+  return fetch(base+path,{headers:{'APCA-API-KEY-ID':c.key,'APCA-API-SECRET-KEY':c.secret}})
+    .then(function(r){
+      if(r.status===401||r.status===403)throw new Error('AUTH');
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      return r.json();});
+}
+function alpSync(auto){
+  var c=alpCreds(),st=$('alpStatus');
+  if(!c.key||!c.secret){st.textContent='Paste your Alpaca API Key ID and Secret first (paper keys for Paper, live keys for Live).';return Promise.resolve();}
+  st.textContent=(auto?'Auto-checking':'Connecting to')+' Alpaca ('+c.env+')…';
+  return alpFetch('/v2/account',c).then(function(acct){
+    var fills=[],pages=0;
+    function nextPage(token){
+      var q='/v2/account/activities?activity_types=FILL&page_size=100&direction=desc'+
+        (token?'&page_token='+encodeURIComponent(token):'');
+      return alpFetch(q,c).then(function(rows){
+        rows=rows||[];fills=fills.concat(rows);pages++;
+        if(rows.length===100&&pages<5)return nextPage(rows[rows.length-1].id);
+      });
+    }
+    return nextPage(null).then(function(){
+      alpStore(c);
+      var trades=fills.map(function(f){return alpacaFillToTrade(f,c.env);}).filter(Boolean);
+      var res=showImportPreview(trades,'Alpaca');
+      st.textContent='✅ Connected to Alpaca '+c.env+' account '+(acct.account_number||'')+
+        ' ('+(acct.status||'active')+'). '+fills.length+' fill(s) fetched. '+res.msg;
+      if(auto&&res.added)toast('🔌 '+res.added+' new Alpaca fill(s) to review');
+    });
+  }).catch(function(err){
+    if(err&&err.message==='AUTH'){
+      st.textContent='❌ Alpaca rejected those keys. Check paper vs live matches the key type, and re-copy the secret (it is shown only once when created). Nothing was saved.';
+    }else if(err instanceof TypeError){
+      st.textContent='❌ Browser could not reach Alpaca (network or CORS block). Your keys were not saved or sent anywhere else. Try again on a stable connection, or use Email sync / CSV import below — they always work.';
+    }else{
+      st.textContent='❌ Alpaca error: '+((err&&err.message)||'unknown')+'. Nothing was added.';
+    }
+  });
+}
+$('alpConnect').addEventListener('click',function(){alpSync(false);});
+$('alpDisconnect').addEventListener('click',function(){
+  try{sessionStorage.removeItem(ALP_SESSION);localStorage.removeItem(ALP_REMEMBER);}catch(e){}
+  $('alpKey').value='';$('alpSecret').value='';$('alpRemember').checked=false;$('alpAutoSync').checked=false;
+  pendingImports=[];$('importPreviewCard').style.display='none';
+  $('alpStatus').textContent='Disconnected. Keys wiped from this browser (session + remembered). Revoke the key in Alpaca too if you want it dead everywhere.';
+  toast('Alpaca disconnected — keys wiped');
+});
+$('brokerImportBtn').addEventListener('click',function(){$('importFile').click();});
+$('brokerExportBtn').addEventListener('click',function(){$('exportBtn').click();});
+
+/* Email paste */
+$('emailParse').addEventListener('click',function(){
+  var text=$('emailPaste').value;
+  if(!text.trim()){$('emailStatus').textContent='Paste a trade-confirmation email first.';return;}
+  var trades=parseConfirmationEmail(text,todayStr());
+  if(!trades.length){
+    $('emailStatus').textContent='Could not find a buy/sell with quantity, ticker and price in that text. Try copying the full confirmation (including the order summary lines), or use CSV import below.';
+    return;}
+  var res=showImportPreview(trades,'email confirmation');
+  $('emailStatus').textContent=res.msg+' Parsed on-device — the text never left this browser.';
+});
+
+/* Gmail scaffold */
+function gmailRender(){
+  var box=$('gmailBox');
+  if(!GOOGLE_CLIENT_ID){
+    box.innerHTML='<div class="warn"><b>Email auto-sync coming soon.</b> Gmail connect needs a Google Cloud OAuth client registered for this site\'s domain (Gregory: see README “Activating Gmail sync” — about 10 minutes, free). Until then, paste confirmations above — same parser, works today.</div>';
+    $('gmailConnect').disabled=true;$('gmailConnect').style.opacity=.5;
+  }else{
+    box.innerHTML='<p class="muted">Connect Gmail with <b>read-only</b> access. We search recent trade confirmations, parse them on-device, and you review before adding. Token stays in memory for this session only.</p>';
+    $('gmailConnect').disabled=false;$('gmailConnect').style.opacity=1;
+  }
+}
+function gmailLoadGis(){
+  return new Promise(function(resolve,reject){
+    if(window.google&&google.accounts&&google.accounts.oauth2)return resolve();
+    var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';
+    sc.onload=resolve;sc.onerror=function(){reject(new Error('GIS load failed'));};
+    document.head.appendChild(sc);});
+}
+function gmailSearchAndParse(){
+  var st=$('gmailStatus');
+  st.textContent='Searching Gmail for trade confirmations…';
+  var q=encodeURIComponent('(trade confirmation OR "order filled" OR "you bought" OR "you sold") newer_than:60d');
+  return fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages?q='+q+'&maxResults=20',
+    {headers:{Authorization:'Bearer '+gmailToken}})
+  .then(function(r){if(!r.ok)throw new Error('Gmail HTTP '+r.status);return r.json();})
+  .then(function(list){
+    var msgs=(list&&list.messages)||[];
+    if(!msgs.length){st.textContent='No recent trade-confirmation emails found.';return;}
+    return Promise.all(msgs.map(function(m){
+      return fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/'+m.id+'?format=full',
+        {headers:{Authorization:'Bearer '+gmailToken}})
+        .then(function(r){return r.json();}).catch(function(){return null;});
+    })).then(function(full){
+      var trades=[];
+      full.forEach(function(msg){
+        if(!msg||!msg.payload)return;
+        var text='';
+        (function walk(part){
+          if(!part)return;
+          if(part.mimeType==='text/plain'&&part.body&&part.body.data){
+            try{text+=atob(part.body.data.replace(/-/g,'+').replace(/_/g,'/'))+'\n';}catch(e){}
+          }
+          (part.parts||[]).forEach(walk);
+        })(msg.payload);
+        if(!text&&msg.snippet)text=msg.snippet;
+        trades=trades.concat(parseConfirmationEmail(text,todayStr()));
+      });
+      if(!trades.length){st.textContent='Found confirmation emails but could not parse trades from them — paste one above to check the format.';return;}
+      var res=showImportPreview(trades,'Gmail');
+      st.textContent=res.msg;
+    });
+  }).catch(function(err){
+    st.textContent='Gmail error: '+((err&&err.message)||'unknown')+'. Nothing was added. Paste-import above still works.';
+  });
+}
+$('gmailConnect').addEventListener('click',function(){
+  if(!GOOGLE_CLIENT_ID)return;
+  gmailLoadGis().then(function(){
+    var client=google.accounts.oauth2.initTokenClient({
+      client_id:GOOGLE_CLIENT_ID,
+      scope:'https://www.googleapis.com/auth/gmail.readonly',
+      callback:function(resp){
+        if(resp&&resp.access_token){gmailToken=resp.access_token;
+          try{sessionStorage.setItem('strikejournal_gmail_connected','1');}catch(e){}
+          gmailSearchAndParse();}
+        else $('gmailStatus').textContent='Gmail sign-in was not completed. Nothing connected.';
+      }});
+    client.requestAccessToken();
+  }).catch(function(){$('gmailStatus').textContent='Could not load Google sign-in. Check connection and retry.';});
+});
+$('gmailDisconnect').addEventListener('click',function(){
+  if(gmailToken&&window.google&&google.accounts&&google.accounts.oauth2&&google.accounts.oauth2.revoke){
+    try{google.accounts.oauth2.revoke(gmailToken,function(){});}catch(e){}}
+  gmailToken=null;
+  try{sessionStorage.removeItem('strikejournal_gmail_connected');}catch(e){}
+  $('gmailStatus').textContent='Gmail disconnected. Token wiped from memory.';
+});
+$('gmailAuto').checked=!!(state.settings&&state.settings.emailAutoSync);
+$('gmailAuto').addEventListener('change',function(){
+  state.settings.emailAutoSync=this.checked;save();});
+gmailRender();
+
+/* Auto-check on open (prompt-only, never silent-add) */
+(function(){
+  var restored=alpRestore();
+  if(restored&&restored.autoSync&&restored.key&&restored.secret){
+    setTimeout(function(){alpSync(true);},800);
+  }
+})();
+
+/* Install */
+var deferredInstall=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;});
+$('installBtn').addEventListener('click',function(){
+  if(deferredInstall){deferredInstall.prompt();}
+  else toast('Tap Share ⬆️ then "Add to Home Screen"');
+});
+
+/* Init */
+renderAll();
+if(!state.toured){state.toured=true;save();setTimeout(function(){$('tourOverlay').classList.add('open');},500);}
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(function(reg){reg.update();}).catch(function(){});
+  var reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(reloaded)return;reloaded=true;
+    if(sessionStorage.getItem('sj_reloaded'))return;
+    sessionStorage.setItem('sj_reloaded','1');location.reload();
+  });
+}
+</script>
+<!-- Support & Feedback -->
+<style>
+.sf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:99999;display:none;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box}
+.sf-overlay.open{display:flex}
+.sf-sheet{background:#172033;color:#f4f6fb;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px;padding:20px;box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.sf-sheet h3{margin:0 36px 6px 0;font-size:20px}.sf-sub{opacity:.78;font-size:13px;margin:0 0 14px;line-height:1.45}
+.sf-close{float:right;border:0;background:rgba(255,255,255,.12);color:inherit;width:34px;height:34px;border-radius:50%;font-size:17px;cursor:pointer}
+.sf-cats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.sf-cat{border:1px solid rgba(255,255,255,.35);background:transparent;color:inherit;border-radius:999px;padding:9px 14px;font-weight:700;cursor:pointer}
+.sf-cat[aria-pressed="true"]{background:#ffd166;color:#2a1e00;border-color:#ffd166}
+.sf-sheet label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px;text-transform:none;letter-spacing:0}
+.sf-sheet textarea,.sf-sheet input{width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:inherit;border-radius:12px;padding:12px;font:inherit;font-size:16px}
+.sf-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.sf-send{flex:1;min-width:150px;border:0;border-radius:12px;padding:14px;background:#ffd166;color:#2a1e00;font-weight:900;font-size:16px;cursor:pointer}
+.sf-copy{flex:1;min-width:130px;border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:14px;background:transparent;color:inherit;font-weight:800;cursor:pointer}
+.sf-status{min-height:20px;font-size:13px;margin-top:10px;color:#ffd97a}
+</style>
+<div class="sf-overlay" id="supportFeedbackOverlay" role="dialog" aria-modal="true">
+<div class="sf-sheet"><button class="sf-close" id="sfClose" type="button">✕</button>
+<h3>💬 Support &amp; Feedback</h3>
+<p class="sf-sub">Tell us what happened or what you'd love next. Send opens your email app — nothing is sent until you tap Send there.</p>
+<label>What kind is it?</label><div class="sf-cats" id="sfCats">
+<button class="sf-cat" type="button" data-cat="Bug" aria-pressed="true">🐞 Bug</button>
+<button class="sf-cat" type="button" data-cat="Idea" aria-pressed="false">💡 Idea</button>
+<button class="sf-cat" type="button" data-cat="Help" aria-pressed="false">🆘 Help</button>
+<button class="sf-cat" type="button" data-cat="Other" aria-pressed="false">💬 Other</button></div>
+<label for="sfMessage">Your message</label><textarea id="sfMessage" rows="5"></textarea>
+<label for="sfName">Name (optional)</label><input id="sfName" type="text">
+<label for="sfEmail">Email for a reply (optional)</label><input id="sfEmail" type="email">
+<div class="sf-actions"><button class="sf-send" id="sfSend" type="button">✉️ Send feedback</button>
+<button class="sf-copy" id="sfCopy" type="button">📋 Copy feedback</button></div>
+<div class="sf-status" id="sfStatus"></div></div></div>
+<script>
+(function(){
+ var APP='The Strike Line MVP Trading Journal',VER='v1.0.0',cat='Bug';
+ var ov=document.getElementById('supportFeedbackOverlay');
+ function build(){
+  var msg=document.getElementById('sfMessage').value.trim();
+  var name=document.getElementById('sfName').value.trim();
+  var email=document.getElementById('sfEmail').value.trim();
+  var subject='['+APP+' '+VER+'] '+cat;
+  var lines=[msg,'','---','App: '+APP+' '+VER,'Category: '+cat];
+  if(name)lines.push('Name: '+name);
+  if(email)lines.push('Reply email: '+email);
+  lines.push('Device/browser: '+navigator.userAgent);
+  lines.push('Page: '+location.href.split('?')[0]);
+  return{subject:subject,body:lines.join('\n'),msg:msg};
+ }
+ function needMsg(){var b=build();if(!b.msg){document.getElementById('sfStatus').textContent='Write a quick message first 🙂';return null;}return b;}
+ document.querySelectorAll('[data-support-feedback]').forEach(function(b){
+  b.addEventListener('click',function(e){e.preventDefault();ov.classList.add('open');});});
+ document.getElementById('sfClose').addEventListener('click',function(){ov.classList.remove('open');});
+ ov.addEventListener('click',function(e){if(e.target===ov)ov.classList.remove('open');});
+ document.querySelectorAll('#sfCats .sf-cat').forEach(function(b){b.addEventListener('click',function(){
+  cat=b.dataset.cat;document.querySelectorAll('#sfCats .sf-cat').forEach(function(x){
+  x.setAttribute('aria-pressed',x===b?'true':'false');});});});
+ document.getElementById('sfSend').addEventListener('click',function(){var b=needMsg();if(!b)return;
+  location.href='mailto:gregorykarras7@gmail.com?subject='+encodeURIComponent(b.subject)+'&body='+encodeURIComponent(b.body);});
+ document.getElementById('sfCopy').addEventListener('click',function(){var b=needMsg();if(!b)return;
+  var text=b.subject+'\n\n'+b.body,st=document.getElementById('sfStatus');
+  function done(){st.textContent='Copied ✓ Paste into an email to gregorykarras7@gmail.com';}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,function(){st.textContent='Copy failed — copy manually.';});
+  else st.textContent='Copy not available — use Send feedback.';
+ });
+})();
+</script>
+<!-- Source tagging -->
+<script>
+(function(){
+  try{
+    var q=new URLSearchParams(location.search);
+    var raw=(q.get('src')||q.get('utm_source')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,32);
+    if(!raw)return;
+    try{if(!localStorage.getItem('strikejournal_src_first_touch'))
+      localStorage.setItem('strikejournal_src_first_touch',JSON.stringify({src:raw,ts:Date.now()}));}catch(e){}
+    var path='/src/strikejournal/'+raw,tries=0;
+    (function send(){
+      if(window.goatcounter&&typeof window.goatcounter.count==='function'){
+        window.goatcounter.count({path:path,title:'Source tag'});
+      }else if(tries++<100){setTimeout(send,100);}
+    })();
+    try{q.delete('src');q.delete('utm_source');var qs=q.toString();
+      history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash);}catch(e){}
+  }catch(e){}
+})();
+</script>
+<script data-goatcounter="https://cribclash.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body></html>
