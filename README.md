@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.0.7
+# The Strike Line MVP Trading Journal — v1.0.8
 
 Trading journal + market calendar for The Strike Line audience. Single-file, local-first
 (localStorage, no account), mobile-first PWA. Separate from PopMash Games.
@@ -36,7 +36,7 @@ Domain/trademark checks still needed before public launch.
   → on-device parser (ticker, buy/sell, qty, price, date, option strike/expiry) → preview/dedupe/confirm.
   **Gmail auto-sync (v1.0.3):** Google Identity Services, `gmail.readonly` scope. On connect and
   on every app open (Auto-check toggle ON by default after connect; silent reconnect attempted,
-  explicit Connect tap if Google requires interaction) it searches the last 60 days for trade
+  explicit Connect tap if Google requires interaction) it searches the last 30 days for trade
   confirmations, parses on-device, dedupes by Gmail message + fill fields, and — after the first
   sync preview is manually confirmed — auto-imports new fills (Auto-import toggle, default ON after
   that first confirm) with a “N fills synced” toast; Calendar/Stats/Journal re-render immediately
@@ -111,7 +111,7 @@ Optional own-Client-ID setup (exact steps also live in-app under “Email auto-s
   validation/save/localStorage, honest disconnected state with empty ID, parser call/put/garbage,
   first-sync preview → confirm → Auto-import ON, auto-import dedupe (existing + within batch),
   Calendar day/grid rendering of imported fills, “1 fill synced” toast, mocked Gmail search
-  (`newer_than:60d`, base64url body parse, message-ID dedupe on re-search), disconnect wipes
+  (`newer_than:30d`, base64url body parse, message-ID dedupe on re-search), disconnect wipes
   token/flag. All 3 inline scripts + sw.js compile.
 - Not tested: real Alpaca keys (none available — live fetch/CORS unproven in-browser; Alpaca
   documents CORS allowed for Trading API, app detects TypeError and falls back honestly),
@@ -175,6 +175,22 @@ HTTPS or localhost; plain file:// still runs the journal.
   a **Reconnect Gmail** button + status in Broker → Email sync. The Google account
   chooser only appears when Gregory taps Connect/Reconnect. Connected flag, mailbox
   email and last-sync time persist across refreshes; token stays memory-only.
+
+## v1.0.8 — Dec 24, 2026
+
+- Gmail sync window shortened to the last 30 days (`newer_than:30d`).
+- Options expiring worthless count as losses: an open long call/put past its
+  expiry date (ET; expiry day only after 4:00 p.m. ET — 1 p.m. early-close days
+  use the same 4 p.m. approximation) auto-closes at exit $0, labelled
+  "Expired worthless", P&L = −entry × 100 × size − fees, counted on the expiry
+  date in Journal, Calendar, Stats and the equity curve. Editing the trade
+  (new exit / later expiry / P&L override) un-expires it; a real sell fill
+  merging later also un-expires it. Wealthsimple/broker "options expired
+  (worthless)" emails parse as a $0 close leg ("order has expired" unfilled
+  orders and "expiring today" notices do not).
+- Organized into collapsed categories (tap to open): Broker tab — Connect,
+  Email sync, Import / Export; Journal settings — Preferences, Email sync.
+  Nothing removed.
 
 ## v1.0.7 — Dec 24, 2026
 

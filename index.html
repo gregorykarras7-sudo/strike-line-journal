@@ -80,6 +80,13 @@ ol.steps{line-height:1.65;padding-left:20px}
 .eq-wrap svg{display:block;width:100%;height:auto;background:#0d1528;border-radius:14px;touch-action:pan-y;cursor:crosshair}
 .eq-tip{position:absolute;transform:translate(-50%,calc(-100% - 12px));background:#fff;color:#0a1020;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.45;font-weight:700;pointer-events:none;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.4);z-index:5}
 .eq-tip .pos{color:#0a7a4b}.eq-tip .neg{color:#c81e3a}
+details.cat{margin:12px 0}details.cat>summary{list-style:none;cursor:pointer;background:#111a30;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:15px 16px;font-weight:900;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+details.cat>summary::-webkit-details-marker{display:none}
+details.cat>summary .hint{font-size:11px;font-weight:800;opacity:.6;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
+details.cat>summary::after{content:'▸';font-size:18px;opacity:.8}
+details.cat[open]>summary::after{content:'▾'}
+details.cat>.card{margin-top:8px}
+.chip.expired{background:rgba(255,77,94,.25);color:#ffb3ba}
 </style></head><body>
 <div class="wrap">
 <header><img src="icon.svg" alt="The Strike Line MVP Trading Journal logo">
@@ -112,11 +119,17 @@ ol.steps{line-height:1.65;padding-left:20px}
 <input type="file" id="importFile" accept=".csv,text/csv" class="hidden"></div>
 <p class="muted">Import is tolerant: date, ticker/symbol, type, strike, expiry, entry, exit, size/qty/contracts, fees, pnl, setup, notes columns are matched by name.</p>
 </div>
-<div class="card"><h2>⚙️ Settings</h2>
+<details class="cat" open><summary>🎛️ Preferences <span class="hint">Tap to open</span></summary>
+<div class="card"><h2>🎛️ Preferences</h2>
 <div class="grid2"><div><label>Display currency</label><select id="setCurrency"><option>USD</option><option>CAD</option></select></div>
 <div><label>Account size (for R-multiple, optional)</label><input id="setAccount" type="number" inputmode="decimal" placeholder="e.g. 5000"></div></div>
 <p class="muted">Stats only ever sum trades in the selected currency — CAD and USD are never added together. Trades in the other currency are counted and shown separately.</p>
-<h3>✉️ Email auto-sync</h3>
+<div class="row"><button class="btn ghost small" id="installBtn">📲 Install app</button>
+<button class="btn ghost small" data-support-feedback>💬 Support &amp; Feedback</button>
+<button class="btn ghost small" id="tourBtn">🧭 How to use</button></div>
+</div></details>
+<details class="cat"><summary>✉️ Email sync <span class="hint">Tap to open</span></summary>
+<div class="card"><h2>✉️ Email sync settings</h2>
 <label>Google OAuth Client ID (for Gmail auto-sync)</label>
 <input id="googleClientId" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="123456789012-abc123.apps.googleusercontent.com">
 <p class="muted"><b>Email auto-sync is ready</b> with a built-in Google Client ID — just tap <b>Broker → Email sync → Connect Gmail</b>. Optional: paste your own Web Client ID here to override the built-in one; it is stored only in this browser and is not a password or secret. Clear it to return to the built-in ID.</p>
@@ -124,10 +137,7 @@ ol.steps{line-height:1.65;padding-left:20px}
 <button class="btn ghost small" id="googleClientClear">Clear Client ID</button></div>
 <div id="googleClientStatus" class="status" role="status"></div>
 <p class="muted">🔒 <a href="privacy.html">Privacy Policy</a> — data stays on this device; Gmail is read-only, parsed on-device, nothing uploaded.</p>
-<div class="row"><button class="btn ghost small" id="installBtn">📲 Install app</button>
-<button class="btn ghost small" data-support-feedback>💬 Support &amp; Feedback</button>
-<button class="btn ghost small" id="tourBtn">🧭 How to use</button></div>
-</div></section>
+</div></details></section>
 
 <section id="tab-calendar" class="hidden">
 <div class="card"><div class="cal-head"><button class="btn ghost small" id="calPrev">‹</button>
@@ -168,6 +178,7 @@ ol.steps{line-height:1.65;padding-left:20px}
 <div class="row"><button class="btn" id="importConfirm">✅ Add selected to journal</button>
 <button class="btn ghost" id="importCancel">Cancel</button></div></div>
 
+<details class="cat" open><summary>🔌 Connect <span class="hint">Tap to open</span></summary>
 <div class="card"><h2>🔌 Connect your broker</h2>
 <p class="muted">Auto-log fills instead of typing every trade. Honest status per broker — we never fake a connection. Keys are used <b>only</b> to read your fills, sent <b>only</b> to your broker, and kept in this browser session unless you explicitly opt in below. This app never places orders and never asks for withdrawal permission. Use a paper or read-only key where your broker offers one.</p>
 <div class="broker-grid" id="brokerGrid">
@@ -192,6 +203,8 @@ ol.steps{line-height:1.65;padding-left:20px}
 <button class="btn ghost" id="alpDisconnect">Disconnect &amp; wipe keys</button></div>
 <div id="alpStatus" class="status" role="status"></div></div>
 
+</details>
+<details class="cat"><summary>✉️ Email sync <span class="hint">Tap to open</span></summary>
 <div class="card"><h2>✉️ Email sync — trade confirmations</h2>
 <p class="muted"><b>Privacy:</b> parsing happens entirely on this device. Pasted text and email contents are never uploaded anywhere. Gmail access, when activated, is <b>read-only</b> and used only to find trade confirmations.</p>
 <h3>Paste a confirmation (works today, every broker)</h3>
@@ -201,7 +214,7 @@ ol.steps{line-height:1.65;padding-left:20px}
 <div id="emailStatus" class="status" role="status"></div>
 <h3>Gmail auto-sync</h3>
 <div id="gmailBox"></div>
-<label class="check"><input type="checkbox" id="gmailAuto"><span><b>Auto-check Gmail on open</b> (ON by default after you connect): every time the app opens, silently search the last 60 days for trade confirmations. Refreshing never opens Google sign-in — if Google needs you, a Reconnect Gmail button appears here instead.</span></label>
+<label class="check"><input type="checkbox" id="gmailAuto"><span><b>Auto-check Gmail on open</b> (ON by default after you connect): every time the app opens, silently search the last 30 days for trade confirmations. Refreshing never opens Google sign-in — if Google needs you, a Reconnect Gmail button appears here instead.</span></label>
 <label class="check"><input type="checkbox" id="gmailAutoImport"><span><b>Auto-import fills</b>: after your first Gmail sync preview, new fills are added automatically and the Calendar, Stats and Journal update immediately. Turn this off to review every sync first.</span></label>
 <div class="row"><button class="btn" id="gmailConnect">Connect Gmail (read-only)</button>
 <button class="btn ghost" id="gmailSyncNow">↻ Sync Gmail now</button>
@@ -224,6 +237,8 @@ ol.steps{line-height:1.65;padding-left:20px}
 <h3>Outlook / Microsoft email</h3>
 <p class="muted"><b>Coming soon.</b> Outlook auto-sync needs Microsoft Graph OAuth setup and is not connected yet. Paste-confirmation import above works today for Outlook messages too.</p></div>
 
+</details>
+<details class="cat"><summary>⬆ Import / Export <span class="hint">Tap to open</span></summary>
 <div class="card"><h2>⬆ CSV import — universal fallback</h2>
 <p class="muted">Works for every broker, no keys, no passwords. This is the route for Wealthsimple today.</p>
 <h3>Wealthsimple (web, not the app)</h3>
@@ -239,7 +254,7 @@ ol.steps{line-height:1.65;padding-left:20px}
 <div class="row"><button class="btn" id="brokerImportBtn">⬆ Import CSV</button>
 <button class="btn ghost" id="brokerExportBtn">⬇ Export journal CSV</button></div>
 <p class="muted">Import matches columns by name (date, ticker/symbol, type, strike, expiry, entry, exit, size/qty, fees, pnl, setup, notes). Broker files with different headers may need a quick rename in a spreadsheet first.</p></div>
-</section>
+</details></section>
 
 <section id="tab-pro" class="hidden">
 <div class="card"><h2>⭐ Free vs Pro</h2><div class="price">
@@ -253,7 +268,7 @@ ol.steps{line-height:1.65;padding-left:20px}
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice. Your data stays on this device.<br>
-<span id="ver">v1.0.7</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.0.8</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -297,7 +312,7 @@ Education and record-keeping only — not financial advice. Your data stays on t
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.0.7 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.0.8 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:''},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:''},p.settings||{});}}}catch(e){}
@@ -323,7 +338,7 @@ function computeStats(list){
   var wins=pnls.filter(function(v){return v>0;}),losses=pnls.filter(function(v){return v<0;});
   var total=pnls.reduce(function(a,b){return a+b;},0);
   var grossW=wins.reduce(function(a,b){return a+b;},0),grossL=Math.abs(losses.reduce(function(a,b){return a+b;},0));
-  var byDay={};list.forEach(function(t){var v=tradePnl(t);if(v==null)return;byDay[t.date]=(byDay[t.date]||0)+v;});
+  var byDay={};list.forEach(function(t){var v=tradePnl(t);if(v==null)return;var d=t.pnlDate||t.date;byDay[d]=(byDay[d]||0)+v;});
   var dayVals=Object.keys(byDay).map(function(k){return{date:k,pnl:byDay[k]};});
   dayVals.sort(function(a,b){return b.pnl-a.pnl;});
   return{count:pnls.length,total:total,wins:wins.length,losses:losses.length,
@@ -394,7 +409,7 @@ function tradeRow(t){
     (t.entry!==''&&t.entry!=null)?(t.entry+' → '+t.exit+' × '+t.size):'',
     t.setup||'',t.notes||''].filter(Boolean).join(' · ');
   return '<div class="trade" data-id="'+t.id+'"><div class="main"><div class="t">'+esc((t.ticker||'—').toUpperCase())+
-    ' <span class="chip">'+esc(t.currency||'USD')+'</span>'+(t.side?'<span class="chip">'+esc(t.side.toUpperCase())+'</span>':'')+(t.source?'<span class="chip">'+esc(t.source)+'</span>':'')+(v!=null?'<span class="chip">'+(v>0?'WIN':v<0?'LOSS':'FLAT')+'</span>':'')+
+    ' <span class="chip">'+esc(t.currency||'USD')+'</span>'+(t.side?'<span class="chip">'+esc(t.side.toUpperCase())+'</span>':'')+(t.source?'<span class="chip">'+esc(t.source)+'</span>':'')+(t.expiredWorthless?'<span class="chip expired">EXPIRED WORTHLESS</span>':'')+(v!=null?'<span class="chip">'+(v>0?'WIN':v<0?'LOSS':'FLAT')+'</span>':'')+
     '</div><div class="d">'+esc(detail)+'</div></div><div class="p '+(v>0?'pos':v<0?'neg':'')+'">'+fmt(v)+'</div></div>';
 }
 function fmtPrice(v){
@@ -412,6 +427,7 @@ function dayTradeRow(t){
     esc((t.ticker||'\u2014').toUpperCase())+
     ' <span class="chip">'+esc(t.currency||'USD')+'</span>'+(t.side?'<span class="chip">'+esc(t.side.toUpperCase())+'</span>':'')+
     (t.source?'<span class="chip">'+esc(t.source)+'</span>':'')+
+    (t.expiredWorthless?'<span class="chip expired">EXPIRED WORTHLESS</span>':'')+
     (v!=null?'<span class="chip">'+(v>0?'WIN':v<0?'LOSS':'FLAT')+'</span>':'')+
     '</div><div class="d">'+esc(sub)+'</div></div></div>'+
     '<div class="day-prices">'+
@@ -479,10 +495,10 @@ function groupTable(rows){
 }
 /* ---- Interactive equity curve ---- */
 function equityPoints(list){
-  var sorted=list.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});
+  var sorted=list.slice().sort(function(a,b){var da=a.pnlDate||a.date,db=b.pnlDate||b.date;return da<db?-1:da>db?1:0;});
   var pts=[{date:'Start',cum:0,pnl:0,ticker:''}],run=0;
   sorted.forEach(function(t){var v=tradePnl(t);if(v!=null){run+=v;
-    pts.push({date:t.date,cum:run,pnl:v,ticker:(t.ticker||'').toUpperCase()});}});
+    pts.push({date:t.pnlDate||t.date,cum:run,pnl:v,ticker:(t.ticker||'').toUpperCase()});}});
   return pts;
 }
 function nearestEquityIndex(pts,ratio){
@@ -573,7 +589,7 @@ function renderStats(){
   $('byTicker').innerHTML=groupTable(groupStats(list,function(t){return (t.ticker||'').toUpperCase();}));
   var dowNames=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   $('byWeekday').innerHTML=groupTable(groupStats(list,function(t){
-    var p=t.date.split('-');return dowNames[new Date(+p[0],+p[1]-1,+p[2]).getDay()];}));
+    var p=(t.pnlDate||t.date).split('-');return dowNames[new Date(+p[0],+p[1]-1,+p[2]).getDay()];}));
 }
 function renderEvents(){
   var upcoming=EVENTS.filter(function(e){return e.date>=todayStr();})
@@ -582,7 +598,11 @@ function renderEvents(){
     return '<div class="ev"><div class="when">'+e.date+'</div><span class="dot" style="background:'+EV_COLOR[e.kind]+';margin-top:5px"></span><div><b>'+esc(e.label)+'</b>'+(e.time?' <span class="muted">'+esc(e.time)+'</span>':'')+'</div></div>';}).join('')+
     '<div class="ev"><div class="when">Auction days</div><span class="dot" style="background:#ffd166;margin-top:5px"></span><div><b>Treasury 10Y/30Y auctions</b> <span class="muted">usually 1:01 p.m. ET — check TreasuryDirect</span></div></div>';
 }
-function renderAll(){renderDash();renderTrades();renderCal();renderDay();renderStats();renderEvents();}
+function renderAll(){
+  var n=applyExpiries(state.trades,new Date());
+  if(n>0){save();}
+  renderDash();renderTrades();renderCal();renderDay();renderStats();renderEvents();
+}
 
 /* ---- Trade form ---- */
 var editingId=null;
@@ -626,7 +646,25 @@ $('tSetup').addEventListener('change',function(){$('tSetupCustom').classList.tog
 $('tradeSave').addEventListener('click',function(){
   var t=formTrade();
   if(!t.ticker){toast('Enter a ticker first');return;}
-  if(editingId){state.trades=state.trades.map(function(x){return x.id===editingId?t:x;});}
+  if(editingId){
+    var orig=state.trades.filter(function(x){return x.id===editingId;})[0];
+    if(orig){
+      var keep={};['side','source','sourceId','legSourceIds','brokerOrderId','brokerActivityId',
+        'status','expiredWorthless','closeDate','pnlDate'].forEach(function(k){
+        if(orig[k]!==undefined)keep[k]=orig[k];});
+      t=Object.assign({},keep,t);
+      /* Editing an expired-worthless trade (new exit, later expiry, non-option
+         type, or a P&L override) un-expires it — manual override wins. */
+      if(orig.expiredWorthless){
+        var et=etParts(new Date());
+        var stillExpired=isOptionType(t)&&parseFloat(t.exit)===0&&t.expiry&&t.expiry<=et.date
+          &&!(t.pnlOverride!==''&&t.pnlOverride!=null&&isFinite(parseFloat(t.pnlOverride)));
+        if(!stillExpired)unexpireTrade(t);
+        else{t.status='expired-worthless';t.expiredWorthless=true;t.closeDate=t.expiry;t.pnlDate=t.expiry;}
+      }
+    }
+    state.trades=state.trades.map(function(x){return x.id===editingId?t:x;});
+  }
   else state.trades.push(t);
   if(state.demo&&!editingId){/* keep demo flag until cleared */}
   save();$('tradeOverlay').classList.remove('open');renderAll();toast('Trade saved ✓');
@@ -891,6 +929,14 @@ function pairLegs(openLeg,closeLeg){
   paired.id=openLeg.id;
   paired.notes='Email confirmation · opened '+(openLeg.date||'')+' @ '+openLeg.entry+
     ' · closed '+(closeLeg.date||'')+' @ '+closeLeg.exit;
+  if(closeLeg.expiredWorthless){
+    paired.status='expired-worthless';paired.expiredWorthless=true;
+    paired.closeDate=closeLeg.expiry||closeLeg.date;paired.pnlDate=closeLeg.expiry||closeLeg.date;
+    paired.notes+=' · Expired worthless — full premium lost.';
+  }else{
+    delete paired.status;delete paired.expiredWorthless;
+    delete paired.closeDate;delete paired.pnlDate;
+  }
   return paired;
 }
 function pairIncomingLegs(list){
@@ -932,8 +978,9 @@ function mergeImportLegs(existing,incoming){
     if(isCloseLeg(t)||isOpenLeg(t)){
       for(var i=0;i<trades.length;i++){
         var ex=trades[i];
+        var exOpen=isOpenLeg(ex)||!!ex.expiredWorthless;
         var matches=isCloseLeg(t)
-          ?(isOpenLeg(ex)&&legMatch(ex,t)&&(!t.date||!ex.date||t.date>=ex.date))
+          ?(exOpen&&legMatch(ex,t)&&(!t.date||!ex.date||t.date>=ex.date))
           :(isCloseLeg(ex)&&legMatch(t,ex)&&(!ex.date||!t.date||ex.date>=t.date));
         if(matches){
           var combined=isCloseLeg(t)?pairLegs(ex,t):pairLegs(t,ex);
@@ -951,6 +998,8 @@ function mergeImportLegs(existing,incoming){
 
 function parseConfirmationEmail(text,fallbackDate){
   if(!text)return[];
+  var expiredLeg=parseExpiredOptionsEmail(text,fallbackDate);
+  if(expiredLeg)return[expiredLeg];
   var cleaned=cleanEmailText(text);
   var fillLineCount=cleaned.split('\n').filter(function(l){
     return /\b(BOT|SLD|bought|sold)\b/i.test(l)&&/@|\bat\s+\$/.test(l);}).length;
@@ -1010,8 +1059,100 @@ function gmailSyncMode(settings){
 function applyAutoImport(existing,incoming){
   return mergeImportLegs(existing||[],incoming||[]);
 }
+
+/* ---- Expired-worthless options ----
+   Open long call/put past expiry (ET) auto-closes at $0: full premium is a loss.
+   Expiry day itself only counts after 4:00 p.m. ET (early-close 1 p.m. days are
+   approximated by the same 4 p.m. rule — the loss still lands that evening). */
+function etParts(now){
+  try{
+    var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',
+      year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hour12:false}).formatToParts(now||new Date());
+    var o={};parts.forEach(function(x){o[x.type]=x.value;});
+    return{date:o.year+'-'+o.month+'-'+o.day,hour:parseInt(o.hour,10)%24};
+  }catch(e){
+    var d=now||new Date();
+    return{date:d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()),hour:d.getHours()};
+  }
+}
+function isOptionType(t){return t&&(t.type==='long-call'||t.type==='long-put');}
+function shouldExpireWorthless(t,now){
+  if(!isOptionType(t))return false;
+  if(t.expiredWorthless)return false;
+  if(t.entry===''||t.entry==null||!isFinite(parseFloat(t.entry)))return false;
+  if(!(t.exit===''||t.exit==null))return false;
+  if(t.pnlOverride!==''&&t.pnlOverride!=null&&isFinite(parseFloat(t.pnlOverride)))return false;
+  if(!t.expiry||!/^\d{4}-\d{2}-\d{2}$/.test(t.expiry))return false;
+  var et=etParts(now);
+  if(et.date>t.expiry)return true;
+  if(et.date===t.expiry&&et.hour>=16)return true;
+  return false;
+}
+function expireTrade(t){
+  t.exit=0;t.status='expired-worthless';t.expiredWorthless=true;
+  t.closeDate=t.expiry;t.pnlDate=t.expiry;
+  t.notes=((t.notes?t.notes+' · ':'')+'Expired worthless '+t.expiry+' — exit $0.00, full premium lost.');
+  return t;
+}
+function applyExpiries(trades,now){
+  var n=0;
+  (trades||[]).forEach(function(t){if(shouldExpireWorthless(t,now)){expireTrade(t);n++;}});
+  return n;
+}
+function unexpireTrade(t){
+  if(!t)return t;
+  delete t.status;delete t.expiredWorthless;delete t.closeDate;delete t.pnlDate;
+  return t;
+}
+/* Wealthsimple/broker "options expired (worthless)" email -> close leg at $0.
+   Deliberately NOT "Your order has expired" (unfilled order) and NOT
+   "options expiring today" (not expired yet). */
+function parseExpiredOptionsEmail(text,fallbackDate){
+  var s=cleanEmailText(text);if(!s.trim())return null;
+  var flat=s.replace(/\n/g,' ');
+  if(/\border (?:has )?expired\b/i.test(flat)&&!/expired worthless|options? (?:have )?expired/i.test(flat))return null;
+  if(!/expired worthless|options? (?:have |has )?expired|option contracts? (?:have )?expired|expired (?:with no value|at \$?0)/i.test(flat))return null;
+  var ticker=null,strike='',optType=null,expiry='';
+  var occ=flat.match(/\b([A-Z]{1,6})(\d{6})([CP])(\d{8})\b/);
+  if(occ){var o=parseOccSymbol(occ[0]);ticker=o.ticker;strike=o.strike;optType=o.type;expiry=o.expiry;}
+  if(!ticker){
+    var hm=flat.match(/\b([A-Z]{1,6}(?:\.[A-Z]{1,3})?)\s+\$?\s*([\d,]+(?:\.\d+)?)\s+([Cc]all|[Pp]ut)\b/);
+    if(hm){ticker=hm[1].toUpperCase();strike=hm[2].replace(/,/g,'');
+      optType=/^call$/i.test(hm[3])?'long-call':'long-put';}
+  }
+  if(!ticker){
+    var sm=flat.match(/\b(?:symbol|ticker|underlying|security)\s*:?\s*\(?([A-Z]{1,6}(?:\.[A-Z]{1,3})?)\)?\b/i);
+    if(sm&&sm[1]===sm[1].toUpperCase())ticker=sm[1];
+  }
+  if(!ticker||TICKER_STOP[ticker])return null;
+  if(!strike){var stm=flat.match(/\bstrike(?: price)?\s*:?\s*\$?\s*([\d,]+(?:\.\d+)?)/i);
+    if(stm)strike=stm[1].replace(/,/g,'');}
+  if(!optType){var cpm=flat.match(/\b(call|put)\b/i);
+    if(cpm)optType=/call/i.test(cpm[1])?'long-call':'long-put';}
+  if(!strike||!optType)return null;
+  var DATEPAT='(?:\\d{1,2}\\/\\d{1,2}\\/\\d{2,4}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?\\s+\\d{1,2},?\\s+\\d{4}|\\d{4}-\\d{2}-\\d{2})';
+  if(!expiry){
+    var em=flat.match(new RegExp('\\b(?:expiry|expiration|expired on|expiry date)\\s*:?\\s*('+DATEPAT+')','i'));
+    if(em)expiry=parseAnyDate(em[1])||'';
+  }
+  if(!expiry)expiry=fallbackDate||parseAnyDate(flat)||'';
+  var qm=flat.match(/\b(?:contracts?|quantity|qty)\s*:?\s*([\d,]*\.?\d+)/i)
+    ||flat.match(/\b([\d,]*\.?\d+)\s+contracts?\b/i);
+  var qty=qm?parseFloat(qm[1].replace(/,/g,'')):1;
+  var currency=/\bCAD\b|CA\$/i.test(flat)?'CAD':'USD';
+  var sourceId=['expired',expiry,ticker,qty,strike,optType].join('|');
+  return{id:'em_'+sourceId.replace(/[^A-Za-z0-9]+/g,'_'),
+    date:expiry,ticker:ticker,type:optType,currency:currency,
+    strike:strike,expiry:expiry,entry:'',exit:0,
+    size:qty,fees:'',pnlOverride:'',setup:'email import',
+    notes:'Expired worthless '+expiry+' — exit $0.00, full premium lost.',shot:'',
+    side:'sell',source:'Email',sourceId:sourceId,
+    status:'expired-worthless',expiredWorthless:true,closeDate:expiry,pnlDate:expiry};
+}
+
 function tradesOnDate(list,date){
-  return (list||[]).filter(function(t){return t.date===date;});
+  return (list||[]).filter(function(t){
+    return t.expiredWorthless?(t.pnlDate||t.expiry)===date:t.date===date;});
 }
 /*PURE-END*/
 
@@ -1349,7 +1490,7 @@ function gmailFinishSync(trades,foundCount){
     save();
     st.textContent=foundCount
       ?'Found confirmation emails but could not parse trades from them — paste one above to check the format.'
-      :'No trade-confirmation emails found in the last 60 days.';
+      :'No trade-confirmation emails found in the last 30 days.';
     return;
   }
   if(gmailSyncMode(state.settings)==='auto'){
@@ -1375,8 +1516,8 @@ function gmailSearchAndParse(){
   if(gmailSyncing)return Promise.resolve();
   if(!gmailToken){st.textContent='Connect Gmail first.';return Promise.resolve();}
   gmailSyncing=true;
-  st.textContent='Searching Gmail for trade confirmations from the last 60 days…';
-  var q=encodeURIComponent('((from:notifications@o.wealthsimple.com subject:filled) OR from:(wealthsimple.com OR questrade.com OR interactivebrokers.com OR td.com OR rbc.com OR bmo.com OR scotiabank.com OR schwab.com OR fidelity.com OR robinhood.com OR etrade.com OR tastytrade.com OR webull.com OR alpaca.markets) OR subject:(filled OR confirmation OR executed OR "trade confirmation" OR "order filled") OR "trade confirmation" OR "order filled" OR "fill confirmation" OR "you bought" OR "you sold" OR "order executed") newer_than:60d');
+  st.textContent='Searching Gmail for trade confirmations from the last 30 days…';
+  var q=encodeURIComponent('((from:notifications@o.wealthsimple.com subject:filled) OR from:(wealthsimple.com OR questrade.com OR interactivebrokers.com OR td.com OR rbc.com OR bmo.com OR scotiabank.com OR schwab.com OR fidelity.com OR robinhood.com OR etrade.com OR tastytrade.com OR webull.com OR alpaca.markets) OR subject:(filled OR confirmation OR executed OR expired OR "trade confirmation" OR "order filled" OR "options expired") OR "trade confirmation" OR "order filled" OR "fill confirmation" OR "you bought" OR "you sold" OR "order executed") newer_than:30d');
   return fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages?q='+q+'&maxResults=100',
     {headers:{Authorization:'Bearer '+gmailToken}})
   .then(function(r){
@@ -1401,7 +1542,7 @@ function gmailSearchAndParse(){
         parsed.forEach(function(t,i){
           t.source='Gmail';
           t.sourceId='gmail:'+(msg.id||'')+':'+i+':'+(t.sourceId||'');
-          t.notes='Gmail fill confirmation · '+t.side+' '+t.size+' @ '+(t.entry!==''?t.entry:t.exit);
+          if(!t.expiredWorthless)t.notes='Gmail fill confirmation · '+t.side+' '+t.size+' @ '+(t.entry!==''?t.entry:t.exit);
           trades.push(t);
         });
       });
@@ -1571,7 +1712,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.0.7',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.0.8',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
