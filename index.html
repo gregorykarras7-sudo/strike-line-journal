@@ -119,7 +119,6 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <button data-tab="events" aria-selected="false">⚡ Events</button>
 <button data-tab="charts" aria-selected="false">📈 Charts</button>
 <button data-tab="broker" aria-selected="false">🔌 Broker</button>
-<button data-tab="pro" aria-selected="false">⭐ Pro</button>
 </nav>
 
 <section id="tab-journal">
@@ -285,19 +284,19 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <p class="muted">Columns are matched by name.</p></div>
 </details></section>
 
-<section id="tab-pro" class="hidden">
-<div class="card"><h2>⭐ Free vs Pro</h2><div class="price">
+<details class="cat" id="proBox"><summary>⭐ Pro <span class="hint">Coming soon</span></summary>
+<div class="card"><h2>⭐ Pro — Coming soon</h2><div class="price">
 <div class="stat"><div class="k">Free — forever</div><div class="amt">$0</div>
 <ul><li>Unlimited trade journal (on-device)</li><li>Calendar heatmap + gamma levels</li><li>Core stats &amp; equity curve</li><li>Economic calendar</li><li>CSV export / import</li><li>Alpaca broker fill import</li><li>Email confirmation + Gmail auto-sync*</li></ul></div>
 <div class="stat" style="outline:2px solid #ffd166"><div class="k">Pro — planned</div><div class="amt">$12<span style="font-size:15px">/mo</span></div>
 <ul><li>Cloud sync across devices</li><li>Advanced analytics (time-of-day, gamma regime)</li><li>More brokers + Outlook auto-sync</li><li>PDF performance reports</li><li>Priority support</li></ul></div></div>
 <div class="row"><a class="btn" style="text-align:center;text-decoration:none" href="mailto:gregorykarras7@gmail.com?subject=The%20Strike%20Line%20MVP%20Trading%20Journal%20Pro%20waitlist&body=Put%20me%20on%20the%20Pro%20waitlist!">✉️ Join the Pro waitlist</a></div>
-<p class="muted">Pro is not for sale yet. Join the waitlist to hear first.</p></div>
-</section>
+<p class="muted">Coming soon. Join the waitlist to hear first.</p></div>
+</details>
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice. Your data stays on this device.<br>
-<span id="ver">v1.0.20</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.0.21</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -341,7 +340,7 @@ Education and record-keeping only — not financial advice. Your data stays on t
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.0.20 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.0.21 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:''},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:''},p.settings||{});}}}catch(e){}
@@ -866,7 +865,7 @@ function loadChart(){
 document.querySelectorAll('.tabs button').forEach(function(b){
   b.addEventListener('click',function(){
     document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false');});
-    ['journal','calendar','stats','events','charts','broker','pro'].forEach(function(k){
+    ['journal','calendar','stats','events','charts','broker'].forEach(function(k){
       $('tab-'+k).classList.toggle('hidden',k!==b.dataset.tab);});
     if(b.dataset.tab==='stats'){state.lastReview=todayStr();save();}
     if(b.dataset.tab==='charts')loadChart();
@@ -1925,7 +1924,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.0.20',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.0.21',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
