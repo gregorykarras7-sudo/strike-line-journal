@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.4.0
+# The Strike Line MVP Trading Journal — v1.4.1
 
 Auto trading journal and market calendar for The Strike Line audience.
 Slogan (Gregory, Dec 24, 2026): **Auto trading journal and market calendar** — header tagline, meta description, OG description, manifest description. Single-file, local-first
@@ -134,6 +134,9 @@ HTTPS or localhost; plain file:// still runs the journal.
 4. Add slug to GoatCounter stats pipeline + App Analytics dashboard if desired.
 5. Polar account (Gregory: identity/payout verification) → Pro checkout wiring; never share secret keys in chat.
 6. Promote: Strike Line Shorts/Daily Zones descriptions + pinned comments with `?src=youtube`.
+
+## v1.4.1 — Dec 24, 2026
+- Bottom social row: added X @TheStrikeLine (https://x.com/TheStrikeLine).
 
 ## v1.4.0 — Dec 24, 2026
 - Bottom: Install on Home Screen button (PWA prompt, iOS Share fallback) + social row — YouTube (@TheStrikeLine?src=journal), Facebook, Instagram @thestrikeline.
