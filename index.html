@@ -192,21 +192,15 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <div class="row"><button class="btn" id="importConfirm">✅ Add selected to journal</button>
 <button class="btn ghost" id="importCancel">Cancel</button></div></div>
 
-<details class="cat" open><summary>🔌 Connect <span class="hint">Tap to open</span></summary>
-<div class="card"><h2>🔌 Connect your broker</h2>
-<p class="muted">Auto-log your fills. No typing. We never fake a connection. Keys only read your fills and go only to your broker. This app never places orders.</p>
-<div class="broker-grid" id="brokerGrid">
-<button class="broker" data-broker="alpaca" aria-pressed="true"><b>Alpaca</b><span class="st ok">● Available now</span><div class="muted">Works now, paper or live.</div></button>
-<button class="broker" data-broker="wealthsimple" aria-pressed="false"><b>Wealthsimple</b><span class="st no">● No public API</span><div class="muted">No API. Use email sync or CSV. Never enter your Wealthsimple password in a journal app.</div></button>
-<button class="broker" data-broker="questrade" aria-pressed="false"><b>Questrade</b><span class="st soon">● Coming soon</span><div class="muted">CSV and email work today.</div></button>
-<button class="broker" data-broker="tradier" aria-pressed="false"><b>Tradier</b><span class="st soon">● Coming soon</span><div class="muted">CSV and email work today.</div></button>
-<button class="broker" data-broker="tastytrade" aria-pressed="false"><b>tastytrade</b><span class="st soon">● Coming soon</span><div class="muted">CSV and email work today.</div></button>
-<button class="broker" data-broker="schwab" aria-pressed="false"><b>Charles Schwab</b><span class="st soon">● Coming soon</span><div class="muted">CSV and email work today.</div></button>
-<button class="broker" data-broker="ibkr" aria-pressed="false"><b>Interactive Brokers</b><span class="st soon">● Gateway required</span><div class="muted">Needs a gateway on your computer. CSV and email work today.</div></button>
-</div>
-<div id="brokerNote" class="status"></div></div>
+<div class="card"><h2>🔌 How do you want your orders journaled?</h2>
+<p class="muted">Tap the way that fits you — <b>manually</b>, or <b>automatic</b> through your broker / email. Each one stays collapsed until you tap it open.</p></div>
 
-<div class="card" id="alpacaCard"><h2>🦙 Alpaca — read-only fill import</h2>
+<details class="cat" id="methodManual"><summary>✍️ Manual <span class="hint">Type it yourself</span></summary>
+<div class="card"><p class="muted">Type each trade yourself. Full control — nothing connects to your broker or email.</p>
+<div class="row"><button class="btn" id="manualLogBtn">➕ Log a trade</button></div></div></details>
+
+<details class="cat" id="methodAlpaca"><summary>🦙 Alpaca <span class="hint">Automatic · Available now</span></summary>
+<div class="card" id="alpacaCard"><p class="muted"><b>Automatic.</b> Read-only fill import — this app never places orders.</p>
 <p class="muted">Get keys in Alpaca under API Keys. Fills import as buy and sell legs. Re-syncing never duplicates.</p>
 <div class="grid2"><div><label>Account</label><select id="alpEnv"><option value="paper">Paper (practice)</option><option value="live">Live (real money)</option></select></div>
 <div><label>API Key ID</label><input id="alpKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="PK… / AK…"></div></div>
@@ -216,10 +210,40 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <div class="row"><button class="btn" id="alpConnect">🔌 Connect &amp; fetch fills</button>
 <button class="btn ghost" id="alpDisconnect">Disconnect &amp; wipe keys</button></div>
 <div id="alpStatus" class="status" role="status"></div></div>
-
 </details>
-<details class="cat"><summary>✉️ Email sync <span class="hint">Tap to open</span></summary>
-<div class="card"><h2>✉️ Email sync — trade confirmations</h2>
+
+<details class="cat" id="methodWealthsimple"><summary>🇨🇦 Wealthsimple <span class="hint">Automatic · Email</span></summary>
+<div class="card"><p class="muted">No public API, so automatic works by <b>email sync</b> — your fill emails journal themselves. Never enter your Wealthsimple password in a journal app.</p>
+<div class="row"><button class="btn" data-open-method="methodEmail">✉️ Open email sync</button>
+<button class="btn ghost" data-open-method="methodCsv">⬆ Open CSV import</button></div></div></details>
+
+<details class="cat"><summary>🇨🇦 Questrade <span class="hint">Coming soon</span></summary>
+<div class="card"><p class="muted">Direct connect coming soon. <b>Email sync and CSV work today</b> — automatic by email.</p>
+<div class="row"><button class="btn" data-open-method="methodEmail">✉️ Use email sync</button>
+<button class="btn ghost" data-open-method="methodCsv">⬆ Use CSV import</button></div></div></details>
+
+<details class="cat"><summary>📈 Tradier <span class="hint">Coming soon</span></summary>
+<div class="card"><p class="muted">Direct connect coming soon. <b>Email sync and CSV work today.</b></p>
+<div class="row"><button class="btn" data-open-method="methodEmail">✉️ Use email sync</button>
+<button class="btn ghost" data-open-method="methodCsv">⬆ Use CSV import</button></div></div></details>
+
+<details class="cat"><summary>🍒 tastytrade <span class="hint">Coming soon</span></summary>
+<div class="card"><p class="muted">Direct connect coming soon. <b>Email sync and CSV work today.</b></p>
+<div class="row"><button class="btn" data-open-method="methodEmail">✉️ Use email sync</button>
+<button class="btn ghost" data-open-method="methodCsv">⬆ Use CSV import</button></div></div></details>
+
+<details class="cat"><summary>🏦 Charles Schwab <span class="hint">Coming soon</span></summary>
+<div class="card"><p class="muted">Direct connect coming soon. <b>Email sync and CSV work today.</b></p>
+<div class="row"><button class="btn" data-open-method="methodEmail">✉️ Use email sync</button>
+<button class="btn ghost" data-open-method="methodCsv">⬆ Use CSV import</button></div></div></details>
+
+<details class="cat"><summary>🌐 Interactive Brokers <span class="hint">Coming soon</span></summary>
+<div class="card"><p class="muted">Direct connect needs a gateway on your computer — coming soon. <b>Email sync and CSV work today.</b></p>
+<div class="row"><button class="btn" data-open-method="methodEmail">✉️ Use email sync</button>
+<button class="btn ghost" data-open-method="methodCsv">⬆ Use CSV import</button></div></div></details>
+
+<details class="cat" id="methodEmail"><summary>✉️ Email sync — any broker <span class="hint">Automatic · Gmail</span></summary>
+<div class="card"><p class="muted"><b>Automatic.</b> Your broker's fill emails journal themselves.</p>
 <p class="muted"><b>Privacy:</b> everything is read on this device. Nothing is uploaded. Gmail is read-only.</p>
 <h3>Paste a confirmation (works today, every broker)</h3>
 <p class="muted">Copy a trade-confirmation email. Paste it here. You review before anything is added.</p>
@@ -241,7 +265,7 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <p class="muted"><b>Coming soon.</b> Paste import above works for Outlook today.</p></div>
 
 </details>
-<details class="cat"><summary>⬆ Import / Export <span class="hint">Tap to open</span></summary>
+<details class="cat" id="methodCsv"><summary>⬆ CSV import / export <span class="hint">Any broker</span></summary>
 <div class="card"><h2>⬆ CSV import — universal fallback</h2>
 <p class="muted">Works for every broker. No keys. No passwords.</p>
 <h3>Wealthsimple (web, not the app)</h3>
@@ -269,7 +293,7 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice. Your data stays on this device.<br>
-<span id="ver">v1.0.15</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.0.16</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -305,7 +329,7 @@ Education and record-keeping only — not financial advice. Your data stays on t
 <p><b>2. Tap a calendar day.</b> See that day's trades. Add gamma levels and notes.</p>
 <p><b>3. Check Stats weekly.</b> Keep what pays. Cut what doesn't.</p>
 <p><b>4. Watch Events.</b> FOMC, CPI, jobs and OPEX move markets.</p>
-<p><b>5. Sync your fills.</b> Broker tab: connect Alpaca, paste a confirmation, or connect Gmail. Fills then update your calendar.</p>
+<p><b>5. Sync your fills.</b> Broker tab: tap Manual, your broker, or Email sync. Fills then update your calendar.</p>
 <p><b>Privacy:</b> your data stays on this device. Export CSV now and then as a backup.</p>
 <div class="row"><button class="btn" data-close="tourOverlay">Got it — let's journal</button></div>
 </div></div>
@@ -313,7 +337,7 @@ Education and record-keeping only — not financial advice. Your data stays on t
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.0.15 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.0.16 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:''},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:''},p.settings||{});}}}catch(e){}
@@ -1428,22 +1452,12 @@ $('importConfirm').addEventListener('click',function(){
 $('importCancel').addEventListener('click',function(){
   pendingImports=[];pendingImportSource='';$('importPreviewCard').style.display='none';toast('Import cancelled — nothing added');
 });
-var BROKER_NOTES={
- alpaca:'Alpaca works below. Paper keys for Paper. Live keys for Live.',
- wealthsimple:'Wealthsimple has no API. Never give out your password. Use email sync or CSV below.',
- questrade:'Coming soon. Email paste and CSV work today.',
- tradier:'Coming soon. Email paste and CSV work today.',
- tastytrade:'Coming soon. Email paste and CSV work today.',
- schwab:'Coming soon. Email paste and CSV work today.',
- ibkr:'Coming soon. Email paste and CSV work today.'};
-document.querySelectorAll('#brokerGrid .broker').forEach(function(b){
+/* Broker tab: each method collapsed, tap to open */
+if($('manualLogBtn'))$('manualLogBtn').addEventListener('click',function(){openTrade(null);});
+document.querySelectorAll('[data-open-method]').forEach(function(b){
   b.addEventListener('click',function(){
-    document.querySelectorAll('#brokerGrid .broker').forEach(function(x){
-      x.setAttribute('aria-pressed',x===b?'true':'false');});
-    $('brokerNote').textContent=BROKER_NOTES[b.dataset.broker]||'';
-    $('alpacaCard').style.display=b.dataset.broker==='alpaca'?'block':'none';
-  });});
-$('brokerNote').textContent=BROKER_NOTES.alpaca;
+    var t=$(b.dataset.openMethod);if(!t)return;
+    t.open=true;t.scrollIntoView({behavior:'smooth',block:'start'});});});
 
 /* Alpaca */
 var ALP_SESSION='strikejournal_broker_session',ALP_REMEMBER='strikejournal_broker_remember';
@@ -1854,7 +1868,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.0.15',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.0.16',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();

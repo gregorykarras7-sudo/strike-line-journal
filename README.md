@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.0.15
+# The Strike Line MVP Trading Journal — v1.0.16
 
 Trading journal + market calendar for The Strike Line audience. Single-file, local-first
 (localStorage, no account), mobile-first PWA. Separate from PopMash Games.
@@ -25,7 +25,8 @@ Domain/trademark checks still needed before public launch.
 - Free vs Pro pricing section: Free $0 / Pro $12/mo planned, waitlist mailto (no fake checkout),
   advanced-analytics locked teaser.
 - Settings: USD/CAD display currency (currencies never summed), optional account size.
-- **Broker connect (🔌 Broker tab):** Alpaca available now — user-supplied API key+secret,
+- **Broker tab (v1.0.16):** top line “Tap the way you want your orders journaled — manually, or automatic through your broker / email”; each method/broker (Manual, Alpaca, Wealthsimple-email, Questrade, Tradier, tastytrade, Schwab, IBKR, Email sync any broker, CSV) is a collapsed tap-to-open section.
+- **Broker connect:** Alpaca available now — user-supplied API key+secret,
   paper/live toggle, read-only fill import (`/v2/account` + `/v2/account/activities?activity_types=FILL`,
   paginated to 500), OCC option-symbol parsing, preview + dedupe by broker activity/order ID,
   confirm before adding, auto-check-on-open prompt (never silent-add). Fills import as legs.
