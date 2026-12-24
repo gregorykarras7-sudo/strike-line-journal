@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.0.28
+# The Strike Line MVP Trading Journal — v1.0.30
 
 Auto trading journal and market calendar for The Strike Line audience.
 Slogan (Gregory, Dec 24, 2026): **Auto trading journal and market calendar** — header tagline, meta description, OG description, manifest description. Single-file, local-first
@@ -305,3 +305,9 @@ HTTPS or localhost; plain file:// still runs the journal.
 
 ## v1.0.28 — Dec 24, 2026
 Pro section stripped to '⭐ Pro — Coming soon' only, no pricing/features/waitlist until decided.
+
+
+## v1.0.30 — Dec 24, 2026
+Clean trade info only: ticker, Buy to Open / Sell to Close label, strike,
+premium entry/exit, timestamp, expiry. Import source text (broker/email/CSV)
+removed from notes and trade rows; existing notes cleaned on display.
