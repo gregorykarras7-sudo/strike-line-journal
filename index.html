@@ -103,6 +103,7 @@ details.cat[open]>summary::after{content:'▾'}
 details.cat>.card{margin-top:8px}
 .chip.expired{background:rgba(255,77,94,.25);color:#ffb3ba}
 .chip.cash{background:rgba(46,229,157,.22);color:#8ff5c8}
+.filterbar{position:sticky;top:54px;z-index:15;background:rgba(13,21,40,.96);backdrop-filter:blur(8px);padding:8px 0 6px;border-radius:0 0 14px 14px}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
 .filters button{border:1px solid rgba(255,255,255,.25);background:#0d1528;color:#eef2fb;border-radius:999px;padding:8px 13px;font-weight:800;font-size:13px;cursor:pointer}
 .filters button[aria-pressed="true"]{background:#2ee59d;border-color:#2ee59d;color:#04240f}
@@ -135,9 +136,10 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <section id="tab-journal">
 <div id="chartHost-journal"></div>
 <div class="card"><h2>📓 Trades</h2>
-<div class="grid2"><div><label>Filter setup</label><select id="fSetup"><option value="">All setups</option></select></div>
+<div class="filterbar"><div class="grid2"><div><label>Filter setup</label><select id="fSetup"><option value="">All setups</option></select></div>
 <div><label>Filter ticker</label><input id="fTicker" placeholder="e.g. QQQ"></div></div>
 <div class="filters" id="tradeFilters" role="group" aria-label="Filter trades"></div>
+<div class="row" style="margin-top:4px"><button type="button" class="btn ghost small" id="collapseAllBtn">▸ Collapse all trades</button></div></div>
 <div id="tradeList"></div>
 <div class="row"><button class="btn ghost small" id="exportBtn">⬇ Export CSV</button>
 <button class="btn ghost small" id="importBtn">⬆ Import CSV</button>
@@ -308,7 +310,7 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.3.3</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.3.4</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -352,7 +354,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.3.3 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.3.4 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -477,20 +479,28 @@ function openCloseLabel(t){var e=t.entry!==''&&t.entry!=null,x=t.exit!==''&&t.ex
   if(t.expiredWorthless)return 'Buy to Open \u2192 Expired worthless';
   if(e&&x)return 'Buy to Open \u2192 Sell to Close';
   if(e)return 'Buy to Open'; if(x)return 'Sell to Close'; return '';}
+var expandedTrades={};
 function tradeRow(t){
+  var open=!!expandedTrades[t.id];
   if(isCash(t)){var amt=cashAmount(t);
-    return '<div class="trade" data-id="'+t.id+'"><div class="main"><div class="t">💵 '+esc(TYPE_LABEL[t.type])+
-    ' <span class="chip">'+esc(t.currency||'USD')+'</span><span class="chip cash">CASH</span></div>'+
-    '<div class="d">'+esc([t.date,t.notes||''].filter(Boolean).join(' · '))+'</div></div>'+
-    '<div class="p '+(amt>0?'pos':amt<0?'neg':'')+'">'+fmt(amt)+'</div></div>';}
+    return '<div class="trade day-trade'+(open?' open':'')+'" data-id="'+t.id+'">'+
+    '<button type="button" class="day-head" aria-expanded="'+open+'"><div class="main"><div class="t">💵 '+esc(TYPE_LABEL[t.type])+
+    ' <span class="chip cash">CASH</span></div><div class="d">'+esc(t.date)+'</div></div>'+
+    '<div class="p '+(amt>0?'pos':amt<0?'neg':'')+'">'+fmt(amt)+'</div><span class="chev">▾</span></button>'+
+    '<div class="day-detail"><div class="d">'+esc([t.date,t.currency||'USD',cleanNotes(t.notes)].filter(Boolean).join(' · '))+'</div>'+
+    '<button type="button" class="btn ghost small edit" data-edit="'+t.id+'">✏️ Edit</button></div></div>';}
   var v=tradePnl(t);
   var detail=[cleanNotes(t.fillStamp||'')||t.date,openCloseLabel(t),TYPE_LABEL[t.type]||t.type,
     t.strike?('Strike $'+t.strike):'',t.expiry?('exp '+t.expiry):'',
     (t.entry!==''&&t.entry!=null)?('Premium '+t.entry+(t.exit!==''&&t.exit!=null?' \u2192 '+t.exit:'')+' \u00d7 '+t.size):'',
     cleanSetup(t.setup),cleanNotes(t.notes)].filter(Boolean).join(' · ');
-  return '<div class="trade" data-id="'+t.id+'"><div class="main"><div class="t">'+esc((t.ticker||'—').toUpperCase())+
-    ' <span class="chip">'+esc(t.currency||'USD')+'</span>'+(openCloseLabel(t)?'<span class="chip">'+esc(openCloseLabel(t))+'</span>':'')+(t.expiredWorthless?'<span class="chip expired">EXPIRED WORTHLESS</span>':'')+(v!=null?'<span class="chip">'+(v>0?'WIN':v<0?'LOSS':'FLAT')+'</span>':'')+
-    '</div><div class="d">'+esc(detail)+'</div></div><div class="p '+(v>0?'pos':v<0?'neg':'')+'">'+fmt(v)+'</div></div>';
+  return '<div class="trade day-trade'+(open?' open':'')+'" data-id="'+t.id+'">'+
+    '<button type="button" class="day-head" aria-expanded="'+open+'"><div class="main"><div class="t">'+esc((t.ticker||'—').toUpperCase())+
+    ' <span class="chip">'+esc(TYPE_LABEL[t.type]||t.type)+'</span>'+(t.expiredWorthless?'<span class="chip expired">EXPIRED</span>':'')+
+    '</div><div class="d">'+esc(t.date+(t.strike?' · Strike $'+t.strike:''))+'</div></div>'+
+    '<div class="p '+(v>0?'pos':v<0?'neg':'')+'">'+fmt(v)+'</div><span class="chev">▾</span></button>'+
+    '<div class="day-detail"><div class="d">'+esc(detail)+'</div>'+
+    '<button type="button" class="btn ghost small edit" data-edit="'+t.id+'">✏️ Edit trade</button></div></div>';
 }
 function fmtPrice(v){
   var n=num(v);if(n==null)return '\u2014';
@@ -580,8 +590,22 @@ function renderTrades(){
     .filter(function(t){return matchesTradeFilter(t)&&(!fs||t.setup===fs)&&(!ft||(t.ticker||'').toUpperCase().indexOf(ft)>-1);});
   $('tradeList').innerHTML=list.length?list.map(tradeRow).join(''):
     '<p class="muted">'+(state.trades.length?'Nothing matches these filters.':'No trades yet. Log your first trade, or tap "See demo data" up top to preview.')+'</p>';
-  document.querySelectorAll('.trade').forEach(function(el){
-    el.addEventListener('click',function(){openTrade(el.dataset.id);});});
+  document.querySelectorAll('#tradeList .day-trade').forEach(function(el){
+    var head=el.querySelector('.day-head');
+    if(head)head.addEventListener('click',function(){
+      if(expandedTrades[el.dataset.id])delete expandedTrades[el.dataset.id];
+      else expandedTrades[el.dataset.id]=1;
+      el.classList.toggle('open',!!expandedTrades[el.dataset.id]);
+      head.setAttribute('aria-expanded',!!expandedTrades[el.dataset.id]);});
+    var ed=el.querySelector('[data-edit]');
+    if(ed)ed.addEventListener('click',function(e){e.stopPropagation();openTrade(ed.dataset.edit);});});
+  var cb=$('collapseAllBtn');
+  if(cb){var anyOpen=list.some(function(t){return expandedTrades[t.id];});
+    cb.textContent=anyOpen?'▸ Collapse all trades':'▾ Expand all trades';
+    cb.onclick=function(){
+      if(list.some(function(t){return expandedTrades[t.id];}))expandedTrades={};
+      else list.forEach(function(t){expandedTrades[t.id]=1;});
+      renderTrades();};}
 }
 /* Calendar */
 var calCursor=new Date();calCursor.setDate(1);
@@ -1989,7 +2013,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.3.3',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.3.4',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
