@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.0.10
+# The Strike Line MVP Trading Journal — v1.0.11
 
 Trading journal + market calendar for The Strike Line audience. Single-file, local-first
 (localStorage, no account), mobile-first PWA. Separate from PopMash Games.
@@ -175,6 +175,17 @@ HTTPS or localhost; plain file:// still runs the journal.
   a **Reconnect Gmail** button + status in Broker → Email sync. The Google account
   chooser only appears when Gregory taps Connect/Reconnect. Connected flag, mailbox
   email and last-sync time persist across refreshes; token stays memory-only.
+
+## v1.0.11 — Dec 24, 2026
+
+- Calendar day view trades are collapsed by default: each trade is a compact
+  ticker / type / P&L row; tap to expand strike / entry / exit detail
+  (plus Edit), tap again to collapse. Day summary and Delete this day
+  stay visible.
+- Calendar cells fit 4–5 digit P&L on phones: full comma format under $10k
+  (e.g. -$9,876), compact +$12.3k at/above $10k in the cell (full amount in
+  day view), P&L font auto-shrinks by text length, tighter cell padding,
+  tabular numbers, no wrap/overflow at 360px.
 
 ## v1.0.10 — Dec 24, 2026
 

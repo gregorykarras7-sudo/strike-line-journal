@@ -35,7 +35,7 @@ textarea{min-height:64px}
 .trade{display:flex;gap:10px;align-items:center;background:#0d1528;border-radius:14px;padding:12px;margin:8px 0;cursor:pointer}
 .trade .main{flex:1;min-width:0}.trade .t{font-weight:900}.trade .d{font-size:12px;opacity:.72;margin-top:2px;word-break:break-word}
 .trade .p{font-weight:900;font-size:17px;text-align:right}
-.day-trade{display:block}.day-trade .top{display:flex;gap:10px;align-items:center}
+.day-trade{display:block;padding:0;overflow:hidden}.day-head{display:flex;gap:10px;align-items:center;width:100%;background:transparent;border:0;color:inherit;font:inherit;text-align:left;padding:12px;cursor:pointer}.day-head .main{flex:1;min-width:0}.day-head .chev{font-size:18px;opacity:.75;transition:transform .15s}.day-trade.open .day-head .chev{transform:rotate(180deg)}.day-detail{display:none;padding:0 12px 12px}.day-trade.open .day-detail{display:block}.day-detail .edit{margin-top:10px}
 .day-prices{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 @media(max-width:560px){.day-prices{grid-template-columns:1fr 1fr}}
 .day-prices .cell{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px 10px}
@@ -45,12 +45,12 @@ textarea{min-height:64px}
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
 .dow{text-align:center;font-size:12px;font-weight:900;opacity:.65;padding:5px 0}
-.day{min-height:88px;border-radius:13px;background:#0d1528;border:1px solid rgba(255,255,255,.08);padding:7px 6px 16px;cursor:pointer;position:relative;overflow:hidden}
+.day{min-height:88px;border-radius:13px;background:#0d1528;border:1px solid rgba(255,255,255,.08);padding:7px 4px 16px;cursor:pointer;position:relative;overflow:hidden}
 .day.out{opacity:.28}.day.today{outline:2px solid #ffd166}.day.sel{outline:2px solid #fff}
 .day .n{font-weight:900;font-size:16px;line-height:1.1}
-.day .pl{font-size:13px;font-weight:900;margin-top:4px;line-height:1.15;word-break:break-word}
+.day .pl{font-size:13px;font-weight:900;margin-top:4px;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.03em}.day .pl.pl-m{font-size:12px}.day .pl.pl-l{font-size:10.5px}.day .pl.pl-xl{font-size:9.5px}
 .day .cnt{font-size:11px;font-weight:700;opacity:.78;margin-top:2px;line-height:1.15}
-@media(max-width:560px){.day{min-height:80px;padding:6px 4px 15px}.day .n{font-size:15px}.day .pl{font-size:12px}.day .cnt{font-size:10px}.cal{gap:4px}}
+@media(max-width:560px){.day{min-height:80px;padding:6px 2px 15px}.day .n{font-size:15px}.day .pl{font-size:12px}.day .pl.pl-m{font-size:11px}.day .pl.pl-l{font-size:9px}.day .pl.pl-xl{font-size:8px}.day .cnt{font-size:10px}.cal{gap:4px;margin-left:-4px;margin-right:-4px}}
 .day .dots{position:absolute;bottom:6px;left:6px;display:flex;gap:3px}
 .dot{width:7px;height:7px;border-radius:50%}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}td:last-child,th:last-child{text-align:right}
@@ -153,7 +153,7 @@ details.cat>.card{margin-top:8px}
 <div class="card"><div class="cal-head"><button class="btn ghost small" id="calPrev">‹</button>
 <h2 id="calTitle" style="margin:0"></h2><button class="btn ghost small" id="calNext">›</button></div>
 <div class="cal" id="calGrid"></div>
-<p class="muted">Green = up day. Red = down day. Dots = market events. 💵 = cash in or out. Tap a day.</p></div>
+<p class="muted">Green = up day. Red = down day. Dots = market events. 💵 = cash in or out. Tap a day, then tap a trade to open it.</p></div>
 <div class="card" id="dayCard"><h2 id="dayTitle">Day</h2><div id="dayBody"></div>
 <h3>Gamma levels &amp; day notes</h3>
 <div class="grid3"><div><label>Call wall</label><input id="dCall" inputmode="decimal" placeholder="680"></div>
@@ -267,7 +267,7 @@ details.cat>.card{margin-top:8px}
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice. Your data stays on this device.<br>
-<span id="ver">v1.0.10</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.0.11</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -311,7 +311,7 @@ Education and record-keeping only — not financial advice. Your data stays on t
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.0.10 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.0.11 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:''},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:''},p.settings||{});}}}catch(e){}
@@ -432,33 +432,41 @@ function fmtPrice(v){
   var n=num(v);if(n==null)return '\u2014';
   return '$'+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:4});
 }
+var expandedDayTrades={};
 function dayTradeRow(t){
   if(isCash(t)){var amt=cashAmount(t);
     function ccell(k,val,cls){return '<div class="cell"><div class="k">'+k+'</div><div class="v '+(cls||'')+'">'+val+'</div></div>';}
-    return '<div class="trade day-trade" data-id="'+t.id+'"><div class="top"><div class="main"><div class="t">💵 '+esc(TYPE_LABEL[t.type])+
-    ' <span class="chip">'+esc(t.currency||'USD')+'</span><span class="chip cash">CASH</span></div>'+
-    '<div class="d">'+esc(t.notes||'Cash flow — not trading P&L')+'</div></div></div>'+
+    var copen=!!expandedDayTrades[t.id];
+    return '<div class="trade day-trade'+(copen?' open':'')+'" data-id="'+t.id+'">'+
+    '<button type="button" class="day-head" aria-expanded="'+copen+'" aria-label="Toggle '+esc(TYPE_LABEL[t.type])+' details"><div class="main"><div class="t">💵 '+esc(TYPE_LABEL[t.type])+'</div></div>'+
+    '<div class="p '+(amt>0?'pos':amt<0?'neg':'')+'">'+fmt(amt)+'</div><span class="chev">▾</span></button>'+
+    '<div class="day-detail"><div class="d">'+esc(t.notes||'Cash flow — not trading P&L')+'</div>'+
     '<div class="day-prices">'+ccell('Type',esc(TYPE_LABEL[t.type]))+ccell('Amount',fmt(amt),amt>0?'pos':amt<0?'neg':'')+
-    ccell('Currency',esc(t.currency||'USD'))+ccell('P&L','—')+'</div></div>';}
+    ccell('Currency',esc(t.currency||'USD'))+ccell('P&L','—')+'</div>'+
+    '<button type="button" class="btn ghost small edit" data-edit="'+t.id+'">✏️ Edit</button></div></div>';}
   var v=tradePnl(t);
   var isOpt=(t.type==='long-call'||t.type==='long-put');
   var sub=[TYPE_LABEL[t.type]||t.type,
     (t.size!==''&&t.size!=null)?('size '+t.size):'',
     t.expiry?('exp '+t.expiry):'',t.setup||'',t.notes||''].filter(Boolean).join(' \u00b7 ');
   function cell(k,val,cls){return '<div class="cell"><div class="k">'+k+'</div><div class="v '+(cls||'')+'">'+val+'</div></div>';}
-  return '<div class="trade day-trade" data-id="'+t.id+'"><div class="top"><div class="main"><div class="t">'+
-    esc((t.ticker||'\u2014').toUpperCase())+
-    ' <span class="chip">'+esc(t.currency||'USD')+'</span>'+(t.side?'<span class="chip">'+esc(t.side.toUpperCase())+'</span>':'')+
-    (t.source?'<span class="chip">'+esc(t.source)+'</span>':'')+
+  var open=!!expandedDayTrades[t.id];
+  return '<div class="trade day-trade'+(open?' open':'')+'" data-id="'+t.id+'">'+
+    '<button type="button" class="day-head" aria-expanded="'+open+'" aria-label="Toggle '+esc((t.ticker||'trade').toUpperCase())+' details">'+
+    '<div class="main"><div class="t">'+esc((t.ticker||'\u2014').toUpperCase())+
+    ' <span class="chip">'+esc(TYPE_LABEL[t.type]||t.type)+'</span>'+
     (t.expiredWorthless?'<span class="chip expired">EXPIRED WORTHLESS</span>':'')+
-    (v!=null?'<span class="chip">'+(v>0?'WIN':v<0?'LOSS':'FLAT')+'</span>':'')+
-    '</div><div class="d">'+esc(sub)+'</div></div></div>'+
+    '</div></div>'+
+    '<div class="p '+(v>0?'pos':v<0?'neg':'')+'">'+fmt(v)+'</div><span class="chev">▾</span></button>'+
+    '<div class="day-detail"><div class="d">'+esc(sub)+
+    ((t.currency||'USD')?' · '+esc(t.currency||'USD'):'')+(t.side?' · '+esc(t.side.toUpperCase()):'')+(t.source?' · '+esc(t.source):'')+
+    (v!=null?' · '+(v>0?'WIN':v<0?'LOSS':'FLAT'):'')+'</div>'+
     '<div class="day-prices">'+
     cell('Strike price',isOpt?fmtPrice(t.strike):'\u2014')+
     cell('Entry',fmtPrice(t.entry))+
     cell('Exit',fmtPrice(t.exit))+
     cell('P&L',fmt(v),v>0?'pos':v<0?'neg':'')+
-    '</div></div>';
+    '</div><button type="button" class="btn ghost small edit" data-edit="'+t.id+'">✏️ Edit trade</button></div></div>';
 }
 var TRADE_FILTERS=[['all','All'],['buys','Buys'],['sells','Sells'],['deposits','Deposits'],
   ['expired','Expired'],['wins','Wins'],['losses','Losses'],['open','Open']];
@@ -506,8 +514,9 @@ var selDay=todayStr();
 function fmtCell(n){if(n==null||!isFinite(n))return '';
   var a=Math.abs(n),sign=n<0?'-$':'+$';
   if(a>=10000)return sign+(a/1000).toFixed(a>=100000?0:1).replace(/\.0$/,'')+'k';
-  if(a>=1000)return sign+(a/1000).toFixed(2).replace(/0$/,'')+'k';
+  if(a>=1000)return sign+Math.round(a).toLocaleString('en-US');
   return sign+a.toFixed(a%1?2:0);}
+function plClass(txt){var l=txt.length;return l>=8?' pl-xl':l===7?' pl-l':l===6?' pl-m':'';}
 function renderCal(){
   var y=calCursor.getFullYear(),m=calCursor.getMonth();
   $('calTitle').textContent=calCursor.toLocaleString(undefined,{month:'long',year:'numeric'});
@@ -526,8 +535,9 @@ function renderCal(){
     var hasCash=state.trades.some(function(t){return isCash(t)&&t.date===ds;});
     var dayEntries=tradesOnDate(state.trades,ds);
     var tradeCount=dayEntries.filter(function(t){return !isCash(t);}).length;
+    var plTxt=pnl!=null?fmtCell(pnl):'';
     html+='<div class="day'+(out?' out':'')+(ds===todayStr()?' today':'')+(ds===selDay?' sel':'')+'" data-day="'+ds+'" style="'+bg+'">'+
-      '<div class="n">'+d.getDate()+'</div>'+(pnl!=null?'<div class="pl">'+fmtCell(pnl)+'</div>':'')+
+      '<div class="n">'+d.getDate()+'</div>'+(pnl!=null?'<div class="pl'+plClass(plTxt)+'">'+plTxt+'</div>':'')+
       (tradeCount?'<div class="cnt">'+tradeCount+' trade'+(tradeCount===1?'':'s')+'</div>':'')+
       (hasCash?'<div class="cnt">💵 '+fmtCell(cashDay)+'</div>':'')+
       '<div class="dots">'+dots+'</div></div>';
@@ -535,7 +545,7 @@ function renderCal(){
   }
   $('calGrid').innerHTML=html;
   document.querySelectorAll('.day').forEach(function(el){
-    el.addEventListener('click',function(){selDay=el.dataset.day;renderCal();renderDay();});});
+    el.addEventListener('click',function(){selDay=el.dataset.day;expandedDayTrades={};renderCal();renderDay();});});
 }
 function renderDay(){
   var list=tradesOnDate(state.trades,selDay);
@@ -550,8 +560,14 @@ function renderDay(){
   $('dayBody').innerHTML=
     (evs.length?evs.map(function(e){return '<div class="ev"><span class="dot" style="background:'+EV_COLOR[e.kind]+';margin-top:5px"></span><div><b>'+esc(e.label)+'</b>'+(e.time?' <span class="muted">'+esc(e.time)+'</span>':'')+'</div></div>';}).join(''):'')+
     (list.length?list.map(dayTradeRow).join(''):'<p class="muted">No trades this day.</p>');
-  document.querySelectorAll('#dayBody .trade').forEach(function(el){
-    el.addEventListener('click',function(){openTrade(el.dataset.id);});});
+  document.querySelectorAll('#dayBody .day-trade').forEach(function(el){
+    var head=el.querySelector('.day-head');
+    if(head)head.addEventListener('click',function(){
+      var id=el.dataset.id,now=!expandedDayTrades[id];
+      if(now)expandedDayTrades[id]=1;else delete expandedDayTrades[id];
+      el.classList.toggle('open',now);head.setAttribute('aria-expanded',String(now));});
+    var ed=el.querySelector('[data-edit]');
+    if(ed)ed.addEventListener('click',function(e){e.stopPropagation();openTrade(ed.dataset.edit);});});
   var d=state.days[selDay]||{};
   $('dCall').value=d.callWall||'';$('dPut').value=d.putWall||'';$('dFlip').value=d.flip||'';$('dNotes').value=d.notes||'';
 }
@@ -1827,7 +1843,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.0.10',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.0.11',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
