@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.3.7
+# The Strike Line MVP Trading Journal — v1.3.8
 
 Auto trading journal and market calendar for The Strike Line audience.
 Slogan (Gregory, Dec 24, 2026): **Auto trading journal and market calendar** — header tagline, meta description, OG description, manifest description. Single-file, local-first
@@ -134,6 +134,9 @@ HTTPS or localhost; plain file:// still runs the journal.
 4. Add slug to GoatCounter stats pipeline + App Analytics dashboard if desired.
 5. Polar account (Gregory: identity/payout verification) → Pro checkout wiring; never share secret keys in chat.
 6. Promote: Strike Line Shorts/Daily Zones descriptions + pinned comments with `?src=youtube`.
+
+## v1.3.8 — Dec 24, 2026
+- Calendar early-close cell shortened to "EOD 1 PM"; legend explains EOD = end of day / early close.
 
 ## v1.3.7 — Dec 24, 2026
 - Whole Trades & Filters section collapses/expands by tapping its header (open by default).

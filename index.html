@@ -171,7 +171,7 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <span><i style="background:rgba(46,229,157,.65)"></i>Up day</span>
 <span><i style="background:rgba(255,77,94,.65)"></i>Down day</span>
 <span><i style="background:#a855f7"></i>Closed — NYSE holiday</span>
-<span><i style="background:#ffd166"></i>Early close 1 PM ET</span>
+<span><i style="background:#ffd166"></i>EOD = end of day / early close 1 PM ET</span>
 <span><i style="background:#4fc3f7;border-radius:50%"></i>Market events</span>
 <span>💵 Cash in or out</span></div>
 <p class="muted">Tap a day, then tap a trade to open it.</p></div>
@@ -314,7 +314,7 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.3.7</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.3.8</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -358,7 +358,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.3.7 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.3.8 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -441,7 +441,7 @@ function marketStatus(ds){
   if(evs.some(function(e){return e.kind==='holiday';}))
     return {kind:'holiday',cell:'Closed',banner:'🟣 Market closed all day — NYSE holiday. Regular session 9:30 AM–4:00 PM ET does not open.'};
   if(evs.some(function(e){return e.kind==='half';}))
-    return {kind:'early',cell:'Early close 1 PM',banner:'🟡 Early close — market opens 9:30 AM ET and closes 1:00 PM ET.'};
+    return {kind:'early',cell:'EOD 1 PM',banner:'🟡 Early close — market opens 9:30 AM ET and closes 1:00 PM ET.'};
   var d=new Date(ds+'T12:00:00'),dow=d.getDay();
   if(dow===0||dow===6)return {kind:'weekend',cell:'',banner:'Market closed — weekend.'};
   if(ds>='2026-01-01'&&ds<='2027-12-31')
@@ -2047,7 +2047,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.3.7',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.3.8',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
