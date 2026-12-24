@@ -48,9 +48,9 @@ textarea{min-height:64px}
 .day{min-height:88px;border-radius:13px;background:#0d1528;border:1px solid rgba(255,255,255,.08);padding:7px 4px 16px;cursor:pointer;position:relative;overflow:hidden}
 .day.out{opacity:.28}.day.today{outline:2px solid #ffd166}.day.sel{outline:2px solid #fff}
 .day .n{font-weight:900;font-size:16px;line-height:1.1}
-.day .pl{font-size:13px;font-weight:900;margin-top:4px;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.03em}.day .pl.pl-m{font-size:12px}.day .pl.pl-l{font-size:10.5px}.day .pl.pl-xl{font-size:9.5px}
+.day .pl{font-size:13px;font-weight:900;margin-top:4px;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.03em}.day .pl.pl-m{font-size:12px}.day .pl.pl-l{font-size:10.5px}.day .pl.pl-xl{font-size:9.5px}.day .pl .cents{font-size:.65em;vertical-align:super;line-height:0}
 .day .cnt{font-size:11px;font-weight:700;opacity:.78;margin-top:2px;line-height:1.15}
-@media(max-width:560px){.day{min-height:80px;padding:6px 2px 15px}.day .n{font-size:15px}.day .pl{font-size:12px}.day .pl.pl-m{font-size:11px}.day .pl.pl-l{font-size:9px}.day .pl.pl-xl{font-size:8px}.day .cnt{font-size:10px}.cal{gap:4px;margin-left:-4px;margin-right:-4px}}
+@media(max-width:560px){.day{min-height:80px;padding:6px 2px 15px}.day .n{font-size:15px}.day .pl{font-size:12px}.day .pl.pl-m{font-size:11px}.day .pl.pl-l{font-size:9px}.day .pl.pl-xl{font-size:8px}.day .pl .cents{font-size:.65em;vertical-align:super;line-height:0;font-weight:800}.day .cnt{font-size:10px}.cal{gap:4px;margin-left:-4px;margin-right:-4px}}
 .day .dots{position:absolute;bottom:6px;left:6px;display:flex;gap:3px}
 .dot{width:7px;height:7px;border-radius:50%}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}td:last-child,th:last-child{text-align:right}
@@ -267,7 +267,7 @@ details.cat>.card{margin-top:8px}
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice. Your data stays on this device.<br>
-<span id="ver">v1.0.12</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.0.13</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -311,7 +311,7 @@ Education and record-keeping only — not financial advice. Your data stays on t
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.0.12 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.0.13 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:''},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:''},p.settings||{});}}}catch(e){}
@@ -518,7 +518,8 @@ function fmtCell(n){if(n==null||!isFinite(n))return '';
   if(a>=10000)return sign+(a/1000).toFixed(1).replace(/\.0$/,'')+'k';
   if(a>=1000)return sign+Math.round(a).toLocaleString('en-US');
   return sign+a.toFixed(a%1?2:0);}
-function plClass(txt){var l=txt.length;return l>=8?' pl-xl':l===7?' pl-l':l===6?' pl-m':'';}
+function plClass(txt){var l=txt.length;if(/\.\d{2}$/.test(txt))l-=1;return l>=8?' pl-xl':l===7?' pl-l':l===6?' pl-m':'';}
+function fmtCellHtml(txt){return txt.replace(/^([+-]\$\d+)(\.\d{2})$/,'$1<span class="cents">$2</span>');}
 function renderCal(){
   var y=calCursor.getFullYear(),m=calCursor.getMonth();
   $('calTitle').textContent=calCursor.toLocaleString(undefined,{month:'long',year:'numeric'});
@@ -539,7 +540,7 @@ function renderCal(){
     var tradeCount=dayEntries.filter(function(t){return !isCash(t);}).length;
     var plTxt=pnl!=null?fmtCell(pnl):'';
     html+='<div class="day'+(out?' out':'')+(ds===todayStr()?' today':'')+(ds===selDay?' sel':'')+'" data-day="'+ds+'" style="'+bg+'">'+
-      '<div class="n">'+d.getDate()+'</div>'+(pnl!=null?'<div class="pl'+plClass(plTxt)+'">'+plTxt+'</div>':'')+
+      '<div class="n">'+d.getDate()+'</div>'+(pnl!=null?'<div class="pl'+plClass(plTxt)+'">'+fmtCellHtml(plTxt)+'</div>':'')+
       (tradeCount?'<div class="cnt">'+tradeCount+' trade'+(tradeCount===1?'':'s')+'</div>':'')+
       (hasCash?'<div class="cnt">💵 '+fmtCell(cashDay)+'</div>':'')+
       '<div class="dots">'+dots+'</div></div>';
@@ -1845,7 +1846,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.0.12',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.0.13',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
