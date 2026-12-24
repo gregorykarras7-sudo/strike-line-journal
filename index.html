@@ -87,6 +87,12 @@ details.cat>summary::after{content:'▸';font-size:18px;opacity:.8}
 details.cat[open]>summary::after{content:'▾'}
 details.cat>.card{margin-top:8px}
 .chip.expired{background:rgba(255,77,94,.25);color:#ffb3ba}
+.chip.cash{background:rgba(46,229,157,.22);color:#8ff5c8}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.filters button{border:1px solid rgba(255,255,255,.25);background:#0d1528;color:#eef2fb;border-radius:999px;padding:8px 13px;font-weight:800;font-size:13px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:#2ee59d;border-color:#2ee59d;color:#04240f}
+.filters button .n{opacity:.65;font-weight:700}
+.toast button{margin-left:10px;border:0;background:#0a1020;color:#2ee59d;font-weight:900;border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit}
 </style></head><body>
 <div class="wrap">
 <header><img src="icon.svg" alt="The Strike Line MVP Trading Journal logo">
@@ -113,17 +119,18 @@ details.cat>.card{margin-top:8px}
 <div class="card"><h2>📓 Trades</h2>
 <div class="grid2"><div><label>Filter setup</label><select id="fSetup"><option value="">All setups</option></select></div>
 <div><label>Filter ticker</label><input id="fTicker" placeholder="e.g. QQQ"></div></div>
+<div class="filters" id="tradeFilters" role="group" aria-label="Filter trades"></div>
 <div id="tradeList"></div>
 <div class="row"><button class="btn ghost small" id="exportBtn">⬇ Export CSV</button>
 <button class="btn ghost small" id="importBtn">⬆ Import CSV</button>
 <input type="file" id="importFile" accept=".csv,text/csv" class="hidden"></div>
-<p class="muted">Import is tolerant: date, ticker/symbol, type, strike, expiry, entry, exit, size/qty/contracts, fees, pnl, setup, notes columns are matched by name.</p>
+<p class="muted">CSV columns are matched by name. Deposits and withdrawals import too.</p>
 </div>
 <details class="cat" open><summary>🎛️ Preferences <span class="hint">Tap to open</span></summary>
 <div class="card"><h2>🎛️ Preferences</h2>
 <div class="grid2"><div><label>Display currency</label><select id="setCurrency"><option>USD</option><option>CAD</option></select></div>
 <div><label>Account size (for R-multiple, optional)</label><input id="setAccount" type="number" inputmode="decimal" placeholder="e.g. 5000"></div></div>
-<p class="muted">Stats only ever sum trades in the selected currency — CAD and USD are never added together. Trades in the other currency are counted and shown separately.</p>
+<p class="muted">CAD and USD are never added together.</p>
 <div class="row"><button class="btn ghost small" id="installBtn">📲 Install app</button>
 <button class="btn ghost small" data-support-feedback>💬 Support &amp; Feedback</button>
 <button class="btn ghost small" id="tourBtn">🧭 How to use</button></div>
@@ -132,18 +139,18 @@ details.cat>.card{margin-top:8px}
 <div class="card"><h2>✉️ Email sync settings</h2>
 <label>Google OAuth Client ID (for Gmail auto-sync)</label>
 <input id="googleClientId" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="123456789012-abc123.apps.googleusercontent.com">
-<p class="muted"><b>Email auto-sync is ready</b> with a built-in Google Client ID — just tap <b>Broker → Email sync → Connect Gmail</b>. Optional: paste your own Web Client ID here to override the built-in one; it is stored only in this browser and is not a password or secret. Clear it to return to the built-in ID.</p>
+<p class="muted">Email sync is ready. Tap <b>Broker → Email sync → Connect Gmail</b>. Optional: paste your own Client ID here. Clear it to use the built-in one.</p>
 <div class="row"><button class="btn ghost small" id="googleClientSave">💾 Save Client ID</button>
 <button class="btn ghost small" id="googleClientClear">Clear Client ID</button></div>
 <div id="googleClientStatus" class="status" role="status"></div>
-<p class="muted">🔒 <a href="privacy.html">Privacy Policy</a> — data stays on this device; Gmail is read-only, parsed on-device, nothing uploaded.</p>
+<p class="muted">🔒 <a href="privacy.html">Privacy Policy</a> — your data stays on this device. Nothing is uploaded.</p>
 </div></details></section>
 
 <section id="tab-calendar" class="hidden">
 <div class="card"><div class="cal-head"><button class="btn ghost small" id="calPrev">‹</button>
 <h2 id="calTitle" style="margin:0"></h2><button class="btn ghost small" id="calNext">›</button></div>
 <div class="cal" id="calGrid"></div>
-<p class="muted">🟢 green day · 🔴 red day · dots = market events (FOMC purple, CPI orange, jobs blue, OPEX gold, holiday grey). Tap a day.</p></div>
+<p class="muted">Green = up day. Red = down day. Dots = market events. 💵 = cash in or out. Tap a day.</p></div>
 <div class="card" id="dayCard"><h2 id="dayTitle">Day</h2><div id="dayBody"></div>
 <h3>Gamma levels &amp; day notes</h3>
 <div class="grid3"><div><label>Call wall</label><input id="dCall" inputmode="decimal" placeholder="680"></div>
@@ -151,7 +158,9 @@ details.cat>.card{margin-top:8px}
 <div><label>Gamma flip</label><input id="dFlip" inputmode="decimal" placeholder="669"></div></div>
 <label>Day notes / plan / review</label><textarea id="dNotes" placeholder="What was the plan? What actually happened?"></textarea>
 <div class="row"><button class="btn small" id="daySave">💾 Save day</button>
-<button class="btn ghost small" id="dayAddTrade">➕ Log trade this day</button></div></div>
+<button class="btn ghost small" id="dayAddTrade">➕ Log trade this day</button>
+<button class="btn red small" id="dayDelete">🗑 Delete this day</button></div>
+<p class="muted">Delete this day removes only that day's entries. Your day notes stay. You can undo right after.</p></div>
 </section>
 
 <section id="tab-stats" class="hidden">
@@ -167,38 +176,38 @@ details.cat>.card{margin-top:8px}
 
 <section id="tab-events" class="hidden">
 <div class="card"><h2>⚡ Upcoming market events</h2><div id="eventList"></div>
-<p class="muted">FOMC decisions 2:00 p.m. ET · CPI &amp; jobs 8:30 a.m. ET · OPEX = monthly options expiration · Treasury 10Y/30Y auctions usually 1:01 p.m. ET on auction days (check TreasuryDirect schedule). Dates verified Dec 2026 — sources in README. Always confirm before trading an event.</p></div>
+<p class="muted">FOMC 2:00 p.m. ET. CPI and jobs 8:30 a.m. ET. Confirm dates before you trade an event.</p></div>
 </section>
 
 
 <section id="tab-broker" class="hidden">
 <div class="card" id="importPreviewCard" style="display:none"><h2>👀 Review import</h2>
-<p class="muted">Nothing is added until you confirm. Untick anything you don't want. Duplicates already in your journal are excluded.</p>
+<p class="muted">Nothing is added until you confirm. Untick anything you don't want.</p>
 <div id="importPreview"></div>
 <div class="row"><button class="btn" id="importConfirm">✅ Add selected to journal</button>
 <button class="btn ghost" id="importCancel">Cancel</button></div></div>
 
 <details class="cat" open><summary>🔌 Connect <span class="hint">Tap to open</span></summary>
 <div class="card"><h2>🔌 Connect your broker</h2>
-<p class="muted">Auto-log fills instead of typing every trade. Honest status per broker — we never fake a connection. Keys are used <b>only</b> to read your fills, sent <b>only</b> to your broker, and kept in this browser session unless you explicitly opt in below. This app never places orders and never asks for withdrawal permission. Use a paper or read-only key where your broker offers one.</p>
+<p class="muted">Auto-log your fills. No typing. We never fake a connection. Keys only read your fills and go only to your broker. This app never places orders.</p>
 <div class="broker-grid" id="brokerGrid">
-<button class="broker" data-broker="alpaca" aria-pressed="true"><b>Alpaca</b><span class="st ok">● Available now</span><div class="muted">API key + secret, paper or live. Works directly from your browser.</div></button>
-<button class="broker" data-broker="wealthsimple" aria-pressed="false"><b>Wealthsimple</b><span class="st no">● No public API</span><div class="muted">No developer API for individual investors. Use email sync or CSV below — never enter your Wealthsimple password into any journal app.</div></button>
-<button class="broker" data-broker="questrade" aria-pressed="false"><b>Questrade</b><span class="st soon">● Coming soon</span><div class="muted">OAuth API exists; needs registered app + token flow. CSV/email work today.</div></button>
-<button class="broker" data-broker="tradier" aria-pressed="false"><b>Tradier</b><span class="st soon">● Coming soon</span><div class="muted">API token exists (full-access token — treat like a password). CSV/email work today.</div></button>
-<button class="broker" data-broker="tastytrade" aria-pressed="false"><b>tastytrade</b><span class="st soon">● Coming soon</span><div class="muted">OAuth app + refresh token required. CSV/email work today.</div></button>
-<button class="broker" data-broker="schwab" aria-pressed="false"><b>Charles Schwab</b><span class="st soon">● Coming soon</span><div class="muted">Trader API needs an approved developer app + weekly re-login. CSV/email work today.</div></button>
-<button class="broker" data-broker="ibkr" aria-pressed="false"><b>Interactive Brokers</b><span class="st soon">● Gateway required</span><div class="muted">Needs IB Client Portal Gateway running on your own computer. CSV/email work today.</div></button>
+<button class="broker" data-broker="alpaca" aria-pressed="true"><b>Alpaca</b><span class="st ok">● Available now</span><div class="muted">Works now, paper or live.</div></button>
+<button class="broker" data-broker="wealthsimple" aria-pressed="false"><b>Wealthsimple</b><span class="st no">● No public API</span><div class="muted">No API. Use email sync or CSV. Never enter your Wealthsimple password in a journal app.</div></button>
+<button class="broker" data-broker="questrade" aria-pressed="false"><b>Questrade</b><span class="st soon">● Coming soon</span><div class="muted">CSV and email work today.</div></button>
+<button class="broker" data-broker="tradier" aria-pressed="false"><b>Tradier</b><span class="st soon">● Coming soon</span><div class="muted">CSV and email work today.</div></button>
+<button class="broker" data-broker="tastytrade" aria-pressed="false"><b>tastytrade</b><span class="st soon">● Coming soon</span><div class="muted">CSV and email work today.</div></button>
+<button class="broker" data-broker="schwab" aria-pressed="false"><b>Charles Schwab</b><span class="st soon">● Coming soon</span><div class="muted">CSV and email work today.</div></button>
+<button class="broker" data-broker="ibkr" aria-pressed="false"><b>Interactive Brokers</b><span class="st soon">● Gateway required</span><div class="muted">Needs a gateway on your computer. CSV and email work today.</div></button>
 </div>
 <div id="brokerNote" class="status"></div></div>
 
 <div class="card" id="alpacaCard"><h2>🦙 Alpaca — read-only fill import</h2>
-<p class="muted">Get keys in Alpaca: dashboard → API Keys (paper keys for paper account, live keys for live). Fills import as individual legs (buy/sell) with the broker order ID stored so re-syncing never duplicates. Edit a leg to add its exit, or pair legs in your notes/setup.</p>
+<p class="muted">Get keys in Alpaca under API Keys. Fills import as buy and sell legs. Re-syncing never duplicates.</p>
 <div class="grid2"><div><label>Account</label><select id="alpEnv"><option value="paper">Paper (practice)</option><option value="live">Live (real money)</option></select></div>
 <div><label>API Key ID</label><input id="alpKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="PK… / AK…"></div></div>
 <label>API Secret Key</label><input id="alpSecret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste secret — session only by default">
-<label class="check"><input type="checkbox" id="alpRemember"><span><b>Remember keys on this device</b> (opt-in). ⚠️ Anyone with access to this browser/device could read them. Leave off on shared devices — session-only is safer.</span></label>
-<label class="check"><input type="checkbox" id="alpAutoSync"><span><b>Auto-check on open:</b> when the app opens and keys are available, check for new fills and prompt you to review — never adds silently.</span></label>
+<label class="check"><input type="checkbox" id="alpRemember"><span><b>Remember keys on this device.</b> ⚠️ Anyone using this device could read them. Off is safer.</span></label>
+<label class="check"><input type="checkbox" id="alpAutoSync"><span><b>Auto-check on open.</b> New fills ask you to review first. Nothing adds silently.</span></label>
 <div class="row"><button class="btn" id="alpConnect">🔌 Connect &amp; fetch fills</button>
 <button class="btn ghost" id="alpDisconnect">Disconnect &amp; wipe keys</button></div>
 <div id="alpStatus" class="status" role="status"></div></div>
@@ -206,54 +215,41 @@ details.cat>.card{margin-top:8px}
 </details>
 <details class="cat"><summary>✉️ Email sync <span class="hint">Tap to open</span></summary>
 <div class="card"><h2>✉️ Email sync — trade confirmations</h2>
-<p class="muted"><b>Privacy:</b> parsing happens entirely on this device. Pasted text and email contents are never uploaded anywhere. Gmail access, when activated, is <b>read-only</b> and used only to find trade confirmations.</p>
+<p class="muted"><b>Privacy:</b> everything is read on this device. Nothing is uploaded. Gmail is read-only.</p>
 <h3>Paste a confirmation (works today, every broker)</h3>
-<p class="muted">Open a trade-confirmation email from Wealthsimple, Questrade, IBKR, Schwab/TD or similar, copy the text, paste it here. We extract ticker, buy/sell, quantity, price, date and option strike/expiry — then you review before anything is added.</p>
+<p class="muted">Copy a trade-confirmation email. Paste it here. You review before anything is added.</p>
 <textarea id="emailPaste" placeholder="e.g. You bought 2 contracts of QQQ $680 Call expiring Dec 24, 2026 at $1.25…" style="min-height:110px"></textarea>
 <div class="row"><button class="btn" id="emailParse">🔎 Parse confirmation</button></div>
 <div id="emailStatus" class="status" role="status"></div>
 <h3>Gmail auto-sync</h3>
 <div id="gmailBox"></div>
-<label class="check"><input type="checkbox" id="gmailAuto"><span><b>Auto-check Gmail on open</b> (ON by default after you connect): every time the app opens, silently search the last 30 days for trade confirmations. Refreshing never opens Google sign-in — if Google needs you, a Reconnect Gmail button appears here instead.</span></label>
-<label class="check"><input type="checkbox" id="gmailAutoImport"><span><b>Auto-import fills</b>: after your first Gmail sync preview, new fills are added automatically and the Calendar, Stats and Journal update immediately. Turn this off to review every sync first.</span></label>
+<label class="check"><input type="checkbox" id="gmailAuto"><span><b>Auto-check Gmail on open.</b> Checks the last 30 days. Refreshing never opens Google sign-in.</span></label>
+<label class="check"><input type="checkbox" id="gmailAutoImport"><span><b>Auto-import fills.</b> After your first preview, new fills add themselves. Turn off to review every sync.</span></label>
 <div class="row"><button class="btn" id="gmailConnect">Connect Gmail (read-only)</button>
 <button class="btn ghost" id="gmailSyncNow">↻ Sync Gmail now</button>
 <button class="btn ghost" id="gmailDisconnect">Disconnect Gmail</button></div>
 <div id="gmailStatus" class="status" role="status"></div>
 <h3>Email auto-sync is ready</h3>
-<p class="muted">Tap <b>Connect Gmail (read-only)</b> above — no setup needed. The Google app is currently in <b>Testing</b> mode, so only approved test users, including <b>gregorykarras7@gmail.com</b>, can connect until Google verification allows public access. Other mailboxes can still use paste-confirmation import above.</p>
-<p class="muted"><b>Optional — use your own Google Client ID:</b> the one-time Google Cloud setup below (about 10 minutes, free) creates a public Client ID for this exact website. There is no client secret to paste; save your ID in Journal → Settings to override the built-in one.</p>
-<ol class="steps">
-<li>Go to <b>console.cloud.google.com</b> and create or select a project, e.g. <b>Strike Line Journal</b>.</li>
-<li>Open <b>APIs &amp; Services → Library</b>, search <b>Gmail API</b>, and tap <b>Enable</b>.</li>
-<li>Open <b>APIs &amp; Services → OAuth consent screen</b> (Google Auth Platform): choose <b>External</b>, app name <b>The Strike Line MVP Trading Journal</b>, and your support email.</li>
-<li>In <b>Data access / Scopes</b>, add only <b>https://www.googleapis.com/auth/gmail.readonly</b>.</li>
-<li>While the app is in <b>Testing</b>, add the Gmail address that receives your broker confirmations as a <b>test user</b>. That is enough for your own use; offering Gmail sync to the public later requires Google publishing/verification for this restricted scope.</li>
-<li>Open <b>APIs &amp; Services → Credentials → Create credentials → OAuth client ID</b>. Application type: <b>Web application</b>.</li>
-<li>Under <b>Authorized JavaScript origins</b>, add exactly <b>https://strike-line-journal.pages.dev</b> (origin only — no path and no trailing page name). For local testing you may also add your localhost origin, e.g. <b>http://localhost:8791</b>. No redirect URI is needed for this sign-in flow.</li>
-<li>Create it, copy the <b>Client ID</b> ending in <b>.apps.googleusercontent.com</b>, then paste it in <b>Journal → Settings → Google OAuth Client ID</b> and tap <b>Save Client ID</b>.</li>
-<li>Come back here, tap <b>Connect Gmail (read-only)</b>, choose the mailbox that receives fills, and allow read-only access. Your first sync shows a preview once; confirm it and later fills auto-import.</li>
-</ol>
+<p class="muted">Tap <b>Connect Gmail</b> above. No setup needed. For now only approved test users can connect, including <b>gregorykarras7@gmail.com</b>. Google approval for everyone is in progress.</p>
+<p class="muted">Want your own Google Client ID? Create one in Google Cloud, enable the Gmail API, add the read-only Gmail scope, set the origin to <b>https://strike-line-journal.pages.dev</b>, then paste the Client ID in Journal → Email sync settings.</p>
 <h3>Outlook / Microsoft email</h3>
-<p class="muted"><b>Coming soon.</b> Outlook auto-sync needs Microsoft Graph OAuth setup and is not connected yet. Paste-confirmation import above works today for Outlook messages too.</p></div>
+<p class="muted"><b>Coming soon.</b> Paste import above works for Outlook today.</p></div>
 
 </details>
 <details class="cat"><summary>⬆ Import / Export <span class="hint">Tap to open</span></summary>
 <div class="card"><h2>⬆ CSV import — universal fallback</h2>
-<p class="muted">Works for every broker, no keys, no passwords. This is the route for Wealthsimple today.</p>
+<p class="muted">Works for every broker. No keys. No passwords.</p>
 <h3>Wealthsimple (web, not the app)</h3>
-<ol class="steps"><li>Log in to Wealthsimple in a browser → Profile menu (bottom left) → <b>Documents</b>.</li>
+<ol class="steps"><li>Wealthsimple in a browser → <b>Documents</b>.</li>
 <li><b>Generate document → Custom activity statement</b>.</li>
-<li>Pick the period (max ~1,000 activities per download — split long ranges), then <b>Next</b>.</li>
-<li>Select your investing account(s) → <b>Download CSV</b> (import the investing file, not chequing/credit-card files).</li>
-<li>Tap Import CSV below and pick the file.</li></ol>
-<h3>Questrade</h3>
-<ol class="steps"><li>Log in → account → <b>Activity / Trade history</b> (or Reports).</li>
-<li>Choose the date range and export/download as <b>CSV</b> if offered; otherwise use the email-confirmation paste above.</li>
+<li>Pick dates. Download the investing CSV.</li>
 <li>Tap Import CSV below.</li></ol>
+<h3>Questrade</h3>
+<ol class="steps"><li>Questrade → <b>Activity / Trade history</b>.</li>
+<li>Export as CSV. Tap Import CSV below.</li></ol>
 <div class="row"><button class="btn" id="brokerImportBtn">⬆ Import CSV</button>
 <button class="btn ghost" id="brokerExportBtn">⬇ Export journal CSV</button></div>
-<p class="muted">Import matches columns by name (date, ticker/symbol, type, strike, expiry, entry, exit, size/qty, fees, pnl, setup, notes). Broker files with different headers may need a quick rename in a spreadsheet first.</p></div>
+<p class="muted">Columns are matched by name.</p></div>
 </details></section>
 
 <section id="tab-pro" class="hidden">
@@ -263,12 +259,12 @@ details.cat>.card{margin-top:8px}
 <div class="stat" style="outline:2px solid #ffd166"><div class="k">Pro — planned</div><div class="amt">$12<span style="font-size:15px">/mo</span></div>
 <ul><li>Cloud sync across devices</li><li>Advanced analytics (time-of-day, gamma regime)</li><li>More brokers + Outlook auto-sync</li><li>PDF performance reports</li><li>Priority support</li></ul></div></div>
 <div class="row"><a class="btn" style="text-align:center;text-decoration:none" href="mailto:gregorykarras7@gmail.com?subject=The%20Strike%20Line%20MVP%20Trading%20Journal%20Pro%20waitlist&body=Put%20me%20on%20the%20Pro%20waitlist!">✉️ Join the Pro waitlist</a></div>
-<p class="muted">Pro isn't for sale yet — no fake checkout. Join the waitlist and you'll hear first when it launches.</p></div>
+<p class="muted">Pro is not for sale yet. Join the waitlist to hear first.</p></div>
 </section>
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice. Your data stays on this device.<br>
-<span id="ver">v1.0.8</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.0.9</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -278,13 +274,13 @@ Education and record-keeping only — not financial advice. Your data stays on t
 <div class="grid2"><div><label>Type</label><select id="tType">
 <option value="long-call">Long call</option><option value="long-put">Long put</option>
 <option value="shares">Shares (long)</option><option value="futures">Futures</option>
-<option value="forex">Forex</option><option value="perp">Perp</option></select></div>
+<option value="forex">Forex</option><option value="perp">Perp</option><option value="deposit">💵 Deposit</option><option value="withdrawal">💵 Withdrawal</option></select></div>
 <div><label>Currency</label><select id="tCurrency"><option>USD</option><option>CAD</option></select></div></div>
 <div class="grid2"><div><label>Strike (options)</label><input id="tStrike" type="number" inputmode="decimal" placeholder="680"></div>
 <div><label>Expiry (options)</label><input id="tExpiry" type="date"></div></div>
-<div class="grid3"><div><label>Entry</label><input id="tEntry" type="number" inputmode="decimal" step="any" placeholder="1.25"></div>
-<div><label>Exit</label><input id="tExit" type="number" inputmode="decimal" step="any" placeholder="1.90"></div>
-<div><label>Size / contracts</label><input id="tSize" type="number" inputmode="decimal" step="any" placeholder="2"></div></div>
+<div class="grid3"><div><label id="tEntryLabel">Entry</label><input id="tEntry" type="number" inputmode="decimal" step="any" placeholder="1.25"></div>
+<div><label id="tExitLabel">Exit</label><input id="tExit" type="number" inputmode="decimal" step="any" placeholder="1.90"></div>
+<div><label id="tSizeLabel">Size / contracts</label><input id="tSize" type="number" inputmode="decimal" step="any" placeholder="2"></div></div>
 <div class="grid2"><div><label>Fees</label><input id="tFees" type="number" inputmode="decimal" step="any" placeholder="0"></div>
 <div><label>P&amp;L override (optional)</label><input id="tPnl" type="number" inputmode="decimal" step="any" placeholder="auto"></div></div>
 <p class="muted" id="pnlPreview"></p>
@@ -300,19 +296,19 @@ Education and record-keeping only — not financial advice. Your data stays on t
 
 <div class="overlay" id="tourOverlay"><div class="sheet">
 <button class="x" data-close="tourOverlay">✕</button><h2>🧭 How to use</h2>
-<p><b>1. Log every trade</b> — ➕ Log a trade. Options P&amp;L auto-calculates ×100 per contract; override it if your broker says otherwise.</p>
-<p><b>2. Tap a calendar day</b> — see that day's trades, record gamma levels (call wall / put wall / flip) and your plan vs. what happened.</p>
-<p><b>3. Check Stats weekly</b> — expectancy and profit factor tell you if your edge is real. Review by setup: keep what pays, cut what doesn't.</p>
-<p><b>4. Watch Events</b> — FOMC, CPI, jobs and OPEX days move markets. Know them before the open.</p>
-<p><b>5. Connect &amp; sync</b> — Broker tab: Alpaca fills import, paste a trade-confirmation email from any broker, or connect Gmail so new fill emails update your Calendar automatically after a first preview.</p>
-<p><b>Privacy:</b> everything is stored only on this device. Broker keys stay in your browser session unless you opt in to remembering them.</p><p class="muted"> Export CSV regularly as your backup.</p>
+<p><b>1. Log your trades.</b> P&amp;L is worked out for you. Deposits and withdrawals count as cash, not profit.</p>
+<p><b>2. Tap a calendar day.</b> See that day's trades. Add gamma levels and notes.</p>
+<p><b>3. Check Stats weekly.</b> Keep what pays. Cut what doesn't.</p>
+<p><b>4. Watch Events.</b> FOMC, CPI, jobs and OPEX move markets.</p>
+<p><b>5. Sync your fills.</b> Broker tab: connect Alpaca, paste a confirmation, or connect Gmail. Fills then update your calendar.</p>
+<p><b>Privacy:</b> your data stays on this device. Export CSV now and then as a backup.</p>
 <div class="row"><button class="btn" data-close="tourOverlay">Got it — let's journal</button></div>
 </div></div>
 
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.0.8 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.0.9 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:''},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:''},p.settings||{});}}}catch(e){}
@@ -322,10 +318,22 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function num(v){var n=parseFloat(v);return isFinite(n)?n:null;}
 function todayStr(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function fmt(n,cur){if(n==null||!isFinite(n))return '—';var s=(n<0?'-$':'+$')+Math.abs(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});return cur?s+' '+cur:s;}
-function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';setTimeout(function(){t.style.display='none';},2600);}
+var toastTimer=null;
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display='none';},2600);}
+function toastUndo(m,onUndo){var t=$('toast');t.textContent=m;
+  var b=document.createElement('button');b.type='button';b.textContent='Undo';
+  b.addEventListener('click',function(){clearTimeout(toastTimer);t.style.display='none';onUndo();});
+  t.appendChild(b);t.style.display='block';
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display='none';},8000);}
 
 /* ---- P&L ---- */
+function isCash(t){return t&&(t.type==='deposit'||t.type==='withdrawal');}
+function cashAmount(t){if(!isCash(t))return null;var a=num(t.entry);
+  if(a==null)a=num(t.amount);if(a==null)return null;
+  return t.type==='withdrawal'?-Math.abs(a):Math.abs(a);}
 function tradePnl(t){
+  if(isCash(t))return null;
   if(t.pnlOverride!==''&&t.pnlOverride!=null&&isFinite(parseFloat(t.pnlOverride)))return parseFloat(t.pnlOverride);
   var e=num(t.entry),x=num(t.exit),s=num(t.size),f=num(t.fees)||0;
   if(e==null||x==null||s==null)return null;
@@ -393,7 +401,7 @@ function renderDash(){
     statBox('Journal streak','🔥 '+journalStreak()+'d');
   var note=[];
   if(state.demo)note.push('👀 Demo data showing — tap "Clear demo" below to start fresh.');
-  if(other>0)note.push(other+' trade(s) in the other currency not included above (never summed).');
+  if(other>0)note.push(other+' entr'+(other===1?'y':'ies')+' in the other currency not included above.');
   var dow=new Date().getDay();
   if((dow===0||dow===6)&&state.lastReview!==todayStr())note.push('🗓️ Weekend review: check Stats by setup — keep what pays, cut what doesn\'t.');
   var next=EVENTS.filter(function(e){return e.date>=todayStr();}).sort(function(a,b){return a.date<b.date?-1:1;})[0];
@@ -401,8 +409,13 @@ function renderDash(){
   $('dashNote').innerHTML=note.map(esc).join('<br>');
   $('demoBtn').textContent=state.demo?'🧹 Clear demo data':'▶ See demo data';
 }
-var TYPE_LABEL={'long-call':'Long call','long-put':'Long put',shares:'Shares',futures:'Futures',forex:'Forex',perp:'Perp'};
+var TYPE_LABEL={'long-call':'Long call','long-put':'Long put',shares:'Shares',futures:'Futures',forex:'Forex',perp:'Perp',deposit:'Deposit',withdrawal:'Withdrawal'};
 function tradeRow(t){
+  if(isCash(t)){var amt=cashAmount(t);
+    return '<div class="trade" data-id="'+t.id+'"><div class="main"><div class="t">💵 '+esc(TYPE_LABEL[t.type])+
+    ' <span class="chip">'+esc(t.currency||'USD')+'</span><span class="chip cash">CASH</span></div>'+
+    '<div class="d">'+esc([t.date,t.notes||''].filter(Boolean).join(' · '))+'</div></div>'+
+    '<div class="p '+(amt>0?'pos':amt<0?'neg':'')+'">'+fmt(amt)+'</div></div>';}
   var v=tradePnl(t);
   var detail=[t.date,TYPE_LABEL[t.type]||t.type,
     t.strike?('$'+t.strike):'',t.expiry?('exp '+t.expiry):'',
@@ -417,6 +430,13 @@ function fmtPrice(v){
   return '$'+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:4});
 }
 function dayTradeRow(t){
+  if(isCash(t)){var amt=cashAmount(t);
+    function ccell(k,val,cls){return '<div class="cell"><div class="k">'+k+'</div><div class="v '+(cls||'')+'">'+val+'</div></div>';}
+    return '<div class="trade day-trade" data-id="'+t.id+'"><div class="top"><div class="main"><div class="t">💵 '+esc(TYPE_LABEL[t.type])+
+    ' <span class="chip">'+esc(t.currency||'USD')+'</span><span class="chip cash">CASH</span></div>'+
+    '<div class="d">'+esc(t.notes||'Cash flow — not trading P&L')+'</div></div></div>'+
+    '<div class="day-prices">'+ccell('Type',esc(TYPE_LABEL[t.type]))+ccell('Amount',fmt(amt),amt>0?'pos':amt<0?'neg':'')+
+    ccell('Currency',esc(t.currency||'USD'))+ccell('P&L','—')+'</div></div>';}
   var v=tradePnl(t);
   var isOpt=(t.type==='long-call'||t.type==='long-put');
   var sub=[TYPE_LABEL[t.type]||t.type,
@@ -437,16 +457,43 @@ function dayTradeRow(t){
     cell('P&L',fmt(v),v>0?'pos':v<0?'neg':'')+
     '</div></div>';
 }
+var TRADE_FILTERS=[['all','All'],['buys','Buys'],['sells','Sells'],['deposits','Deposits'],
+  ['expired','Expired'],['wins','Wins'],['losses','Losses'],['open','Open']];
+var tradeFilter='all';
+function matchesTradeFilter(t,f){
+  f=f||tradeFilter;var v=tradePnl(t);
+  var hasEntry=t.entry!==''&&t.entry!=null,hasExit=t.exit!==''&&t.exit!=null;
+  switch(f){
+    case 'buys':return !isCash(t)&&hasEntry;
+    case 'sells':return !isCash(t)&&hasExit&&!t.expiredWorthless;
+    case 'deposits':return isCash(t);
+    case 'expired':return !!t.expiredWorthless;
+    case 'wins':return v!=null&&v>0;
+    case 'losses':return v!=null&&v<0;
+    case 'open':return !isCash(t)&&hasEntry&&!hasExit;
+    default:return true;
+  }
+}
+function renderTradeFilters(){
+  var box=$('tradeFilters');if(!box)return;
+  box.innerHTML=TRADE_FILTERS.map(function(f){
+    var n=state.trades.filter(function(t){return matchesTradeFilter(t,f[0]);}).length;
+    return '<button type="button" data-filter="'+f[0]+'" aria-pressed="'+(tradeFilter===f[0])+'">'+
+      f[1]+' <span class="n">'+n+'</span></button>';}).join('');
+  box.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){tradeFilter=b.dataset.filter;renderTrades();});});
+}
 function renderTrades(){
   var fs=$('fSetup').value,ft=$('fTicker').value.trim().toUpperCase();
   var setups={};state.trades.forEach(function(t){if(t.setup)setups[t.setup]=1;});
   var cur=$('fSetup').value;
   $('fSetup').innerHTML='<option value="">All setups</option>'+Object.keys(setups).sort().map(function(s){
     return '<option'+(s===cur?' selected':'')+'>'+esc(s)+'</option>';}).join('');
+  renderTradeFilters();
   var list=state.trades.slice().sort(function(a,b){return a.date<b.date?1:-1;})
-    .filter(function(t){return(!fs||t.setup===fs)&&(!ft||(t.ticker||'').toUpperCase().indexOf(ft)>-1);});
+    .filter(function(t){return matchesTradeFilter(t)&&(!fs||t.setup===fs)&&(!ft||(t.ticker||'').toUpperCase().indexOf(ft)>-1);});
   $('tradeList').innerHTML=list.length?list.map(tradeRow).join(''):
-    '<p class="muted">No trades yet. Log your first trade, or tap "See demo data" up top to preview.</p>';
+    '<p class="muted">'+(state.trades.length?'Nothing matches this filter.':'No trades yet. Log your first trade, or tap "See demo data" up top to preview.')+'</p>';
   document.querySelectorAll('.trade').forEach(function(el){
     el.addEventListener('click',function(){openTrade(el.dataset.id);});});
 }
@@ -466,8 +513,12 @@ function renderCal(){
     if(pnl!=null&&pnl!==0){var a=Math.min(.75,.18+Math.abs(pnl)/maxAbs*.57);
       bg='background:rgba('+(pnl>0?'46,229,157':'255,77,94')+','+a+');';}
     var dots=eventsOn(ds).map(function(e){return '<span class="dot" style="background:'+EV_COLOR[e.kind]+'" title="'+esc(e.label)+'"></span>';}).join('');
+    var cashDay=state.trades.filter(function(t){return isCash(t)&&t.date===ds&&(t.currency||'USD')===state.settings.currency;})
+      .reduce(function(a,t){return a+(cashAmount(t)||0);},0);
+    var hasCash=state.trades.some(function(t){return isCash(t)&&t.date===ds;});
     html+='<div class="day'+(out?' out':'')+(ds===todayStr()?' today':'')+(ds===selDay?' sel':'')+'" data-day="'+ds+'" style="'+bg+'">'+
       '<div class="n">'+d.getDate()+'</div>'+(pnl!=null?'<div class="pl">'+fmt(pnl)+'</div>':'')+
+      (hasCash?'<div class="pl">💵 '+fmt(cashDay)+'</div>':'')+
       '<div class="dots">'+dots+'</div></div>';
     if(i>27&&new Date(y,m,1-startDow+i+1).getMonth()!==m&&(i+1)%7===0)break;
   }
@@ -479,7 +530,12 @@ function renderDay(){
   var list=tradesOnDate(state.trades,selDay);
   var s=computeStats(list.filter(function(t){return (t.currency||'USD')===state.settings.currency;}));
   var evs=eventsOn(selDay);
-  $('dayTitle').textContent='🗓️ '+selDay+(list.length?' · '+fmt(s.total,state.settings.currency):'');
+  var cashTotal=list.filter(function(t){return isCash(t)&&(t.currency||'USD')===state.settings.currency;})
+    .reduce(function(a,t){return a+(cashAmount(t)||0);},0);
+  var hasCashDay=list.some(isCash);
+  $('dayTitle').textContent='🗓️ '+selDay+(list.length?' · P&L '+fmt(s.total,state.settings.currency):'')+
+    (hasCashDay?' · Cash '+fmt(cashTotal,state.settings.currency):'');
+  var delBtn=$('dayDelete');if(delBtn)delBtn.disabled=!list.length;
   $('dayBody').innerHTML=
     (evs.length?evs.map(function(e){return '<div class="ev"><span class="dot" style="background:'+EV_COLOR[e.kind]+';margin-top:5px"></span><div><b>'+esc(e.label)+'</b>'+(e.time?' <span class="muted">'+esc(e.time)+'</span>':'')+'</div></div>';}).join(''):'')+
     (list.length?list.map(dayTradeRow).join(''):'<p class="muted">No trades this day.</p>');
@@ -622,7 +678,7 @@ function openTrade(id,presetDate){
   $('tSetupCustom').classList.toggle('hidden',$('tSetup').value!=='custom');
   $('tNotes').value=t?(t.notes||''):'';$('tShot').value=t?(t.shot||''):'';
   $('tradeDelete').classList.toggle('hidden',!t);
-  updatePreview();
+  updateCashForm();updatePreview();
   $('tradeOverlay').classList.add('open');
 }
 function formTrade(){
@@ -635,17 +691,35 @@ function formTrade(){
     setup:$('tSetup').value==='custom'?($('tSetupCustom').value.trim()||'custom'):$('tSetup').value,
     notes:$('tNotes').value.trim(),shot:$('tShot').value.trim()};
 }
+function updateCashForm(){
+  var cash=($('tType').value==='deposit'||$('tType').value==='withdrawal');
+  $('tEntryLabel').textContent=cash?'Amount':'Entry';
+  $('tExitLabel').textContent=cash?'Exit (not used)':'Exit';
+  $('tSizeLabel').textContent=cash?'Size (not used)':'Size / contracts';
+  $('tradeTitle').textContent=editingId?(cash?'Edit cash entry':'Edit trade'):(cash?'Log cash':'Log a trade');
+}
 function updatePreview(){
+  if($('tType').value==='deposit'||$('tType').value==='withdrawal'){
+    var amt=cashAmount(formTrade());
+    $('pnlPreview').innerHTML=amt==null?'Enter the amount. Cash is not trading P&L.':
+      'Cash flow: <b class="'+(amt>0?'pos':'neg')+'">'+fmt(amt,$('tCurrency').value)+'</b> · not counted in trading P&L or stats.';
+    return;
+  }
   var v=tradePnl(formTrade());
   $('pnlPreview').innerHTML=v==null?'P&L preview: enter entry, exit and size (options ×100/contract).':
     'P&L preview: <b class="'+(v>0?'pos':v<0?'neg':'')+'">'+fmt(v,$('tCurrency').value)+'</b>'+(v>0?' · WIN':v<0?' · LOSS':'');
 }
 ['tEntry','tExit','tSize','tFees','tPnl','tType','tCurrency'].forEach(function(id){
-  $(id).addEventListener('input',updatePreview);$(id).addEventListener('change',updatePreview);});
+  $(id).addEventListener('input',function(){updateCashForm();updatePreview();});
+  $(id).addEventListener('change',function(){updateCashForm();updatePreview();});});
 $('tSetup').addEventListener('change',function(){$('tSetupCustom').classList.toggle('hidden',this.value!=='custom');});
 $('tradeSave').addEventListener('click',function(){
   var t=formTrade();
-  if(!t.ticker){toast('Enter a ticker first');return;}
+  if(isCash(t)){
+    if(cashAmount(t)==null||cashAmount(t)===0){toast('Enter the amount first');return;}
+    t.ticker='CASH';t.strike='';t.expiry='';t.exit='';t.size=1;t.fees='';t.pnlOverride='';
+    if(!t.setup||t.setup==='gamma pin')t.setup='cash flow';
+  }else if(!t.ticker){toast('Enter a ticker first');return;}
   if(editingId){
     var orig=state.trades.filter(function(x){return x.id===editingId;})[0];
     if(orig){
@@ -667,7 +741,7 @@ $('tradeSave').addEventListener('click',function(){
   }
   else state.trades.push(t);
   if(state.demo&&!editingId){/* keep demo flag until cleared */}
-  save();$('tradeOverlay').classList.remove('open');renderAll();toast('Trade saved ✓');
+  save();$('tradeOverlay').classList.remove('open');renderAll();toast(isCash(t)?'Cash saved ✓':'Trade saved ✓');
 });
 $('tradeDelete').addEventListener('click',function(){
   if(!editingId)return;
@@ -699,6 +773,30 @@ $('daySave').addEventListener('click',function(){
     flip:$('dFlip').value.trim(),notes:$('dNotes').value.trim()};
   save();renderDash();toast('Day saved ✓');
 });
+function deleteTradingDay(date){
+  var doomed=tradesOnDate(state.trades,date);
+  if(!doomed.length)return [];
+  var ids={};doomed.forEach(function(t){ids[t.id]=1;});
+  state.trades=state.trades.filter(function(t){return !ids[t.id];});
+  return doomed;
+}
+$('dayDelete').addEventListener('click',function(){
+  var list=tradesOnDate(state.trades,selDay);
+  if(!list.length){toast('No entries this day');return;}
+  var curList=list.filter(function(t){return (t.currency||'USD')===state.settings.currency;});
+  var pnl=computeStats(curList).total;
+  var cash=curList.filter(isCash).reduce(function(a,t){return a+(cashAmount(t)||0);},0);
+  var msg='Delete the whole trading day '+selDay+'?\n\n'+list.length+' entr'+(list.length===1?'y':'ies')+
+    ' will be removed.\nTrading P&L: '+fmt(pnl,state.settings.currency)+
+    (list.some(isCash)?'\nCash flow: '+fmt(cash,state.settings.currency):'')+
+    '\n\nDay notes and gamma levels stay. You can undo right after.';
+  if(!confirm(msg))return;
+  var snapshot=state.trades.slice();
+  var removed=deleteTradingDay(selDay);
+  save();renderAll();
+  toastUndo('Deleted '+removed.length+' entr'+(removed.length===1?'y':'ies')+' from '+selDay,function(){
+    state.trades=snapshot;save();renderAll();toast('Day restored ✓');});
+});
 $('setCurrency').value=state.settings.currency;
 $('setAccount').value=state.settings.accountSize||'';
 $('setCurrency').addEventListener('change',function(){state.settings.currency=this.value;save();renderAll();});
@@ -720,6 +818,10 @@ function demoTrades(){
     var d=new Date(base);d.setDate(d.getDate()-(rows.length-i)*2);
     out.push({id:'demo'+i,date:todayStr(d),ticker:r[0],type:r[1],currency:'USD',strike:r[2],
       expiry:'',entry:r[3],exit:r[4],size:r[5],fees:1.30,pnlOverride:'',setup:r[6],notes:r[7],shot:''});});
+  var dd=new Date(base);dd.setDate(dd.getDate()-rows.length*2-1);
+  out.push({id:'demoCash',date:todayStr(dd),ticker:'CASH',type:'deposit',currency:'USD',strike:'',
+    expiry:'',entry:1000,exit:'',size:1,fees:'',pnlOverride:'',setup:'cash flow',
+    notes:'Demo deposit — cash, not profit.',shot:''});
   return out;
 }
 $('demoBtn').addEventListener('click',function(){
@@ -1184,7 +1286,7 @@ function csvToTrades(text){
   var ix={date:idx(['date','tradedate','day']),ticker:idx(['ticker','symbol','underlying']),
     type:idx(['type','direction','instrument']),currency:idx(['currency','ccy']),
     strike:idx(['strike']),expiry:idx(['expiry','expiration','exp']),
-    entry:idx(['entry','entryprice','open','buyprice','price']),
+    entry:idx(['entry','entryprice','open','buyprice','price','amount']),
     exit:idx(['exit','exitprice','close','sellprice']),
     size:idx(['size','qty','quantity','contracts','shares']),
     fees:idx(['fees','fee','commission']),pnl:idx(['pnl','profit','profitloss','realizedpnl']),
@@ -1193,15 +1295,19 @@ function csvToTrades(text){
   rows.slice(1).forEach(function(r,i){
     function g(k){return ix[k]>-1?(r[ix[k]]||'').trim():'';}
     var typeRaw=g('type').toLowerCase();
-    var type=typeRaw.indexOf('put')>-1?'long-put':typeRaw.indexOf('call')>-1?'long-call':
+    var type=typeRaw.indexOf('withdraw')>-1?'withdrawal':typeRaw.indexOf('deposit')>-1?'deposit':
+      typeRaw.indexOf('put')>-1?'long-put':typeRaw.indexOf('call')>-1?'long-call':
       typeRaw.indexOf('future')>-1?'futures':typeRaw.indexOf('forex')>-1||typeRaw.indexOf('fx')>-1?'forex':
       typeRaw.indexOf('perp')>-1?'perp':'shares';
     var date=g('date').slice(0,10);
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){var d=new Date(g('date'));date=isNaN(d)?todayStr():todayStr(d);}
     out.push({id:'imp'+Date.now()+'_'+i,date:date,ticker:g('ticker').toUpperCase()||'—',type:type,
       currency:(g('currency')||'USD').toUpperCase()==='CAD'?'CAD':'USD',
-      strike:g('strike'),expiry:g('expiry').slice(0,10),entry:g('entry'),exit:g('exit'),
-      size:g('size')||1,fees:g('fees'),pnlOverride:(g('entry')&&g('exit'))?'':g('pnl'),
+      strike:(type==='deposit'||type==='withdrawal')?'':g('strike'),
+      expiry:(type==='deposit'||type==='withdrawal')?'':g('expiry').slice(0,10),
+      entry:g('entry'),exit:(type==='deposit'||type==='withdrawal')?'':g('exit'),
+      size:(type==='deposit'||type==='withdrawal')?1:(g('size')||1),
+      fees:g('fees'),pnlOverride:(type==='deposit'||type==='withdrawal')?'':((g('entry')&&g('exit'))?'':g('pnl')),
       setup:g('setup')||'custom',notes:g('notes'),shot:''});
   });
   return out;
@@ -1285,13 +1391,13 @@ $('importCancel').addEventListener('click',function(){
   pendingImports=[];pendingImportSource='';$('importPreviewCard').style.display='none';toast('Import cancelled — nothing added');
 });
 var BROKER_NOTES={
- alpaca:'Alpaca is available below. Paper keys only work on Paper, live keys only on Live.',
- wealthsimple:'Wealthsimple has no public API for individual investors, so no app can legitimately auto-connect without your password — and you should never give that out. Use Email sync (paste a confirmation) or the CSV steps below. Both work today.',
- questrade:'Questrade has an OAuth API, but it needs a registered app and token refresh flow — coming soon. Email paste + CSV work today.',
- tradier:'Tradier tokens are full-access (they can trade), so we will only add this with extra safeguards — coming soon. Email paste + CSV work today.',
- tastytrade:'tastytrade needs an OAuth application + refresh token — coming soon. Email paste + CSV work today.',
- schwab:'Schwab Trader API needs an approved developer app and re-login every 7 days — coming soon. Email paste + CSV work today.',
- ibkr:'Interactive Brokers needs the Client Portal Gateway running on your own computer — coming soon. Email paste + CSV work today.'};
+ alpaca:'Alpaca works below. Paper keys for Paper. Live keys for Live.',
+ wealthsimple:'Wealthsimple has no API. Never give out your password. Use email sync or CSV below.',
+ questrade:'Coming soon. Email paste and CSV work today.',
+ tradier:'Coming soon. Email paste and CSV work today.',
+ tastytrade:'Coming soon. Email paste and CSV work today.',
+ schwab:'Coming soon. Email paste and CSV work today.',
+ ibkr:'Coming soon. Email paste and CSV work today.'};
 document.querySelectorAll('#brokerGrid .broker').forEach(function(b){
   b.addEventListener('click',function(){
     document.querySelectorAll('#brokerGrid .broker').forEach(function(x){
@@ -1400,7 +1506,7 @@ function gmailRender(){
     $('googleClientId').value=stored;
   }
   if(!id){
-    box.innerHTML='<div class="warn"><b>Email auto-sync is not turned on yet.</b> Gmail connect needs a Google Cloud OAuth Web Client ID for this site. Follow “Turn on email auto-sync” below, paste the Client ID in Journal → Settings, then connect. Until then, paste confirmations above — same parser, works today.</div>';
+    box.innerHTML='<div class="warn"><b>Email sync is not on yet.</b> Add a Google Client ID in Journal → Email sync settings. Paste import above works today.</div>';
     $('gmailConnect').disabled=true;$('gmailConnect').style.opacity=.5;
     $('gmailSyncNow').disabled=true;$('gmailSyncNow').style.opacity=.5;
     return;
@@ -1408,19 +1514,17 @@ function gmailRender(){
   $('gmailConnect').disabled=false;$('gmailConnect').style.opacity=1;
   $('gmailSyncNow').disabled=false;$('gmailSyncNow').style.opacity=1;
   if(gmailToken){
-    box.innerHTML='<p class="muted">✅ <b>Gmail connected for this session</b> with read-only access. '+
+    box.innerHTML='<p class="muted">✅ <b>Gmail connected.</b> Read-only. '+
       (gmailSyncMode(state.settings)==='auto'
-        ?'New fill emails auto-import and update your Calendar immediately.'
-        :'Your first sync shows a preview once; confirm it to turn auto-import on.')+
-      ' Token stays in memory only.</p>';
+        ?'New fills add themselves.'
+        :'First sync shows a preview once.')+'</p>';
   }else if(state.settings.gmailConnected){
     box.innerHTML='<p class="muted">Gmail is connected on this device'+(state.settings.gmailEmail?' (<b>'+esc(state.settings.gmailEmail)+'</b>)':'')+
       (state.settings.gmailLastSync?'. Last sync: '+esc(new Date(state.settings.gmailLastSync).toLocaleString()):'')+
-      '. Auto-check on open reconnects silently — <b>refreshing never opens Google sign-in</b>.'+
-      (gmailNeedsReconnect?' Google needs you to reconnect: tap <b>Reconnect Gmail</b> when ready.':'')+
-      ' No token is stored.</p>';
+      '. Refreshing never opens Google sign-in.'+
+      (gmailNeedsReconnect?' Tap <b>Reconnect Gmail</b> when ready.':'')+'</p>';
   }else{
-    box.innerHTML='<p class="muted">✅ <b>Email auto-sync is ready.</b> Tap <b>Connect Gmail (read-only)</b>, choose the mailbox that receives broker fills, and allow read-only access. First sync previews once; after that, fills can auto-import. <b>Testing mode:</b> only approved test users, including gregorykarras7@gmail.com, can connect until Google verification allows public access.</p>';
+    box.innerHTML='<p class="muted">✅ <b>Email sync is ready.</b> Tap <b>Connect Gmail</b> and allow read-only access. First sync previews once. For now only approved test users can connect.</p>';
   }
   $('gmailConnect').textContent=(state.settings.gmailConnected&&!gmailToken)?'Reconnect Gmail':'Connect Gmail (read-only)';
 }
@@ -1712,7 +1816,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.0.8',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.0.9',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();

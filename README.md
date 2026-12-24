@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.0.8
+# The Strike Line MVP Trading Journal — v1.0.9
 
 Trading journal + market calendar for The Strike Line audience. Single-file, local-first
 (localStorage, no account), mobile-first PWA. Separate from PopMash Games.
@@ -175,6 +175,22 @@ HTTPS or localhost; plain file:// still runs the journal.
   a **Reconnect Gmail** button + status in Broker → Email sync. The Google account
   chooser only appears when Gregory taps Connect/Reconnect. Connected flag, mailbox
   email and last-sync time persist across refreshes; token stays memory-only.
+
+## v1.0.9 — Dec 24, 2026
+
+- Calendar day view: **Delete this day** removes only that day's entries
+  (confirm shows count, trading P&L and cash flow; day notes/gamma stay;
+  Undo toast restores).
+- Journal filter chips with counts: All / Buys / Sells / Deposits / Expired /
+  Wins / Losses / Open, combined with the existing setup + ticker filters.
+  Buys = entries with an entry fill, Sells = closed by a sell fill (expired
+  worthless is its own filter), Open = entry with no exit yet.
+- **Deposit / Withdrawal entry types** (cash flow): log them from Log a trade,
+  shown in Journal + Calendar (💵 marker, day cash total), excluded from
+  trading P&L, stats and the equity curve. CSV export/import round-trips them.
+- All guide/help text shortened to short plain sentences (email sync, broker
+  connect, CSV import, Pro, onboarding tour). No features removed; privacy
+  line kept.
 
 ## v1.0.8 — Dec 24, 2026
 
