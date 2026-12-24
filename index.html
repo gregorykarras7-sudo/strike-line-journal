@@ -95,6 +95,7 @@ details.cat>.card{margin-top:8px}
 .filters button{border:1px solid rgba(255,255,255,.25);background:#0d1528;color:#eef2fb;border-radius:999px;padding:8px 13px;font-weight:800;font-size:13px;cursor:pointer}
 .filters button[aria-pressed="true"]{background:#2ee59d;border-color:#2ee59d;color:#04240f}
 .filters button .n{opacity:.65;font-weight:700}
+details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;font-weight:900;font-size:15px;padding:10px 2px;display:flex;justify-content:space-between;align-items:center}details.mini>summary::-webkit-details-marker{display:none}details.mini>summary::after{content:'▸';opacity:.8}details.mini[open]>summary::after{content:'▾'}
 .toast button{margin-left:10px;border:0;background:#0a1020;color:#2ee59d;font-weight:900;border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit}
 </style></head><body>
 <div class="wrap">
@@ -155,11 +156,12 @@ details.cat>.card{margin-top:8px}
 <div class="cal" id="calGrid"></div>
 <p class="muted">Green = up day. Red = down day. Dots = market events. 💵 = cash in or out. Tap a day, then tap a trade to open it.</p></div>
 <div class="card" id="dayCard"><h2 id="dayTitle">Day</h2><div id="dayBody"></div>
-<h3>Gamma levels &amp; day notes</h3>
+<details class="mini" id="gammaBox"><summary>Gamma levels</summary>
 <div class="grid3"><div><label>Call wall</label><input id="dCall" inputmode="decimal" placeholder="680"></div>
 <div><label>Put wall</label><input id="dPut" inputmode="decimal" placeholder="675"></div>
-<div><label>Gamma flip</label><input id="dFlip" inputmode="decimal" placeholder="669"></div></div>
-<label>Day notes / plan / review</label><textarea id="dNotes" placeholder="What was the plan? What actually happened?"></textarea>
+<div><label>Gamma flip</label><input id="dFlip" inputmode="decimal" placeholder="669"></div></div></details>
+<details class="mini" id="notesBox"><summary>Day notes / plan / review</summary>
+<textarea id="dNotes" placeholder="What was the plan? What actually happened?"></textarea></details>
 <div class="row"><button class="btn small" id="daySave">💾 Save day</button>
 <button class="btn ghost small" id="dayAddTrade">➕ Log trade this day</button>
 <button class="btn red small" id="dayDelete">🗑 Delete this day</button></div>
@@ -267,7 +269,7 @@ details.cat>.card{margin-top:8px}
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice. Your data stays on this device.<br>
-<span id="ver">v1.0.13</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.0.14</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -311,7 +313,7 @@ Education and record-keeping only — not financial advice. Your data stays on t
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.0.13 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.0.14 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:''},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:''},p.settings||{});}}}catch(e){}
@@ -1846,7 +1848,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.0.13',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.0.14',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
