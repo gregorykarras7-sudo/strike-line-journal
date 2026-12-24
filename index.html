@@ -116,6 +116,13 @@ ol.steps{line-height:1.65;padding-left:20px}
 <div class="grid2"><div><label>Display currency</label><select id="setCurrency"><option>USD</option><option>CAD</option></select></div>
 <div><label>Account size (for R-multiple, optional)</label><input id="setAccount" type="number" inputmode="decimal" placeholder="e.g. 5000"></div></div>
 <p class="muted">Stats only ever sum trades in the selected currency — CAD and USD are never added together. Trades in the other currency are counted and shown separately.</p>
+<h3>✉️ Email auto-sync</h3>
+<label>Google OAuth Client ID (for Gmail auto-sync)</label>
+<input id="googleClientId" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="123456789012-abc123.apps.googleusercontent.com">
+<p class="muted">Paste the Web Client ID from Google Cloud (exact steps in Broker → Email sync → “Turn on email auto-sync”). It is stored only in this browser and is not a password or secret. Saving a valid ID activates Connect Gmail with no app update needed.</p>
+<div class="row"><button class="btn ghost small" id="googleClientSave">💾 Save Client ID</button>
+<button class="btn ghost small" id="googleClientClear">Clear Client ID</button></div>
+<div id="googleClientStatus" class="status" role="status"></div>
 <div class="row"><button class="btn ghost small" id="installBtn">📲 Install app</button>
 <button class="btn ghost small" data-support-feedback>💬 Support &amp; Feedback</button>
 <button class="btn ghost small" id="tourBtn">🧭 How to use</button></div>
@@ -193,10 +200,27 @@ ol.steps{line-height:1.65;padding-left:20px}
 <div id="emailStatus" class="status" role="status"></div>
 <h3>Gmail auto-sync</h3>
 <div id="gmailBox"></div>
-<label class="check"><input type="checkbox" id="gmailAuto"><span><b>Auto-check Gmail on open</b> (once connected): look for new confirmations and prompt to review — never adds silently.</span></label>
-<div class="row"><button class="btn ghost" id="gmailConnect">Connect Gmail (read-only)</button>
+<label class="check"><input type="checkbox" id="gmailAuto"><span><b>Auto-check Gmail on open</b> (ON by default after you connect): every time the app opens, search the last 60 days for trade confirmations.</span></label>
+<label class="check"><input type="checkbox" id="gmailAutoImport"><span><b>Auto-import fills</b>: after your first Gmail sync preview, new fills are added automatically and the Calendar, Stats and Journal update immediately. Turn this off to review every sync first.</span></label>
+<div class="row"><button class="btn" id="gmailConnect">Connect Gmail (read-only)</button>
+<button class="btn ghost" id="gmailSyncNow">↻ Sync Gmail now</button>
 <button class="btn ghost" id="gmailDisconnect">Disconnect Gmail</button></div>
-<div id="gmailStatus" class="status" role="status"></div></div>
+<div id="gmailStatus" class="status" role="status"></div>
+<h3>Turn on email auto-sync</h3>
+<p class="muted">One-time Google setup (about 10 minutes, free). This creates the public Client ID that lets this exact website ask Google for read-only Gmail permission. There is no client secret to paste.</p>
+<ol class="steps">
+<li>Go to <b>console.cloud.google.com</b> and create or select a project, e.g. <b>Strike Line Journal</b>.</li>
+<li>Open <b>APIs &amp; Services → Library</b>, search <b>Gmail API</b>, and tap <b>Enable</b>.</li>
+<li>Open <b>APIs &amp; Services → OAuth consent screen</b> (Google Auth Platform): choose <b>External</b>, app name <b>The Strike Line MVP Trading Journal</b>, and your support email.</li>
+<li>In <b>Data access / Scopes</b>, add only <b>https://www.googleapis.com/auth/gmail.readonly</b>.</li>
+<li>While the app is in <b>Testing</b>, add the Gmail address that receives your broker confirmations as a <b>test user</b>. That is enough for your own use; offering Gmail sync to the public later requires Google publishing/verification for this restricted scope.</li>
+<li>Open <b>APIs &amp; Services → Credentials → Create credentials → OAuth client ID</b>. Application type: <b>Web application</b>.</li>
+<li>Under <b>Authorized JavaScript origins</b>, add exactly <b>https://strike-line-journal.pages.dev</b> (origin only — no path and no trailing page name). For local testing you may also add your localhost origin, e.g. <b>http://localhost:8791</b>. No redirect URI is needed for this sign-in flow.</li>
+<li>Create it, copy the <b>Client ID</b> ending in <b>.apps.googleusercontent.com</b>, then paste it in <b>Journal → Settings → Google OAuth Client ID</b> and tap <b>Save Client ID</b>.</li>
+<li>Come back here, tap <b>Connect Gmail (read-only)</b>, choose the mailbox that receives fills, and allow read-only access. Your first sync shows a preview once; confirm it and later fills auto-import.</li>
+</ol>
+<h3>Outlook / Microsoft email</h3>
+<p class="muted"><b>Coming soon.</b> Outlook auto-sync needs Microsoft Graph OAuth setup and is not connected yet. Paste-confirmation import above works today for Outlook messages too.</p></div>
 
 <div class="card"><h2>⬆ CSV import — universal fallback</h2>
 <p class="muted">Works for every broker, no keys, no passwords. This is the route for Wealthsimple today.</p>
@@ -218,16 +242,16 @@ ol.steps{line-height:1.65;padding-left:20px}
 <section id="tab-pro" class="hidden">
 <div class="card"><h2>⭐ Free vs Pro</h2><div class="price">
 <div class="stat"><div class="k">Free — forever</div><div class="amt">$0</div>
-<ul><li>Unlimited trade journal (on-device)</li><li>Calendar heatmap + gamma levels</li><li>Core stats &amp; equity curve</li><li>Economic calendar</li><li>CSV export / import</li><li>Alpaca broker fill import</li><li>Email confirmation import</li></ul></div>
+<ul><li>Unlimited trade journal (on-device)</li><li>Calendar heatmap + gamma levels</li><li>Core stats &amp; equity curve</li><li>Economic calendar</li><li>CSV export / import</li><li>Alpaca broker fill import</li><li>Email confirmation + Gmail auto-sync*</li></ul></div>
 <div class="stat" style="outline:2px solid #ffd166"><div class="k">Pro — planned</div><div class="amt">$12<span style="font-size:15px">/mo</span></div>
-<ul><li>Cloud sync across devices</li><li>Advanced analytics (time-of-day, gamma regime)</li><li>More brokers + Gmail auto-sync</li><li>PDF performance reports</li><li>Priority support</li></ul></div></div>
+<ul><li>Cloud sync across devices</li><li>Advanced analytics (time-of-day, gamma regime)</li><li>More brokers + Outlook auto-sync</li><li>PDF performance reports</li><li>Priority support</li></ul></div></div>
 <div class="row"><a class="btn" style="text-align:center;text-decoration:none" href="mailto:gregorykarras7@gmail.com?subject=The%20Strike%20Line%20MVP%20Trading%20Journal%20Pro%20waitlist&body=Put%20me%20on%20the%20Pro%20waitlist!">✉️ Join the Pro waitlist</a></div>
 <p class="muted">Pro isn't for sale yet — no fake checkout. Join the waitlist and you'll hear first when it launches.</p></div>
 </section>
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice. Your data stays on this device.<br>
-<span id="ver">v1.0.2</span> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.0.3</span> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -263,7 +287,7 @@ Education and record-keeping only — not financial advice. Your data stays on t
 <p><b>2. Tap a calendar day</b> — see that day's trades, record gamma levels (call wall / put wall / flip) and your plan vs. what happened.</p>
 <p><b>3. Check Stats weekly</b> — expectancy and profit factor tell you if your edge is real. Review by setup: keep what pays, cut what doesn't.</p>
 <p><b>4. Watch Events</b> — FOMC, CPI, jobs and OPEX days move markets. Know them before the open.</p>
-<p><b>5. Connect &amp; sync</b> — Broker tab: Alpaca fills import automatically, or paste a trade-confirmation email from any broker. You always review before anything is added.</p>
+<p><b>5. Connect &amp; sync</b> — Broker tab: Alpaca fills import, paste a trade-confirmation email from any broker, or connect Gmail so new fill emails update your Calendar automatically after a first preview.</p>
 <p><b>Privacy:</b> everything is stored only on this device. Broker keys stay in your browser session unless you opt in to remembering them.</p><p class="muted"> Export CSV regularly as your backup.</p>
 <div class="row"><button class="btn" data-close="tourOverlay">Got it — let's journal</button></div>
 </div></div>
@@ -271,10 +295,10 @@ Education and record-keeping only — not financial advice. Your data stays on t
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.0.2 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.0.3 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
-var state={trades:[],days:{},settings:{currency:'USD',accountSize:''},demo:false,toured:false,lastReview:''};
-try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object')state=Object.assign(state,p);}}catch(e){}
+var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:''},demo:false,toured:false,lastReview:''};
+try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:''},p.settings||{});}}}catch(e){}
 function save(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -434,7 +458,7 @@ function renderCal(){
     el.addEventListener('click',function(){selDay=el.dataset.day;renderCal();renderDay();});});
 }
 function renderDay(){
-  var list=state.trades.filter(function(t){return t.date===selDay;});
+  var list=tradesOnDate(state.trades,selDay);
   var s=computeStats(list.filter(function(t){return (t.currency||'USD')===state.settings.currency;}));
   var evs=eventsOn(selDay);
   $('dayTitle').textContent='🗓️ '+selDay+(list.length?' · '+fmt(s.total,state.settings.currency):'');
@@ -765,6 +789,20 @@ function parseConfirmationEmail(text,fallbackDate){
   });
   return out;
 }
+function validGoogleClientId(id){
+  return /^[0-9]{6,}-[a-z0-9][a-z0-9_-]*\.apps\.googleusercontent\.com$/i.test(String(id||'').trim());
+}
+function gmailSyncMode(settings){
+  if(!settings||!settings.gmailFirstSyncDone)return 'preview';
+  return settings.gmailAutoImport===false?'preview':'auto';
+}
+function applyAutoImport(existing,incoming){
+  var res=dedupeImports(incoming||[],existing||[]);
+  return{trades:(existing||[]).concat(res.fresh),fresh:res.fresh,added:res.fresh.length,dupes:res.dupes};
+}
+function tradesOnDate(list,date){
+  return (list||[]).filter(function(t){return t.date===date;});
+}
 /*PURE-END*/
 
 /* CSV export / import */
@@ -838,14 +876,22 @@ $('importFile').addEventListener('change',function(){
 
 
 /* ---- Broker connect + Email sync ---- */
-/* Gregory: paste your Google Cloud OAuth Web Client ID here after creating it
-   for the deployed domain (see README "Activating Gmail sync"). Empty = scaffold off. */
+/* Optional built-in Google Cloud OAuth Web Client ID. Users can instead paste
+   their own Client ID in Settings; empty here never fakes a Gmail connection. */
 var GOOGLE_CLIENT_ID='';
 var pendingImports=[];
+var pendingImportSource='';
 var gmailToken=null;
+var gmailSyncing=false;
+function focusCalendarOnTrades(list){
+  if(!list||!list.length)return;
+  var latest=list.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;})[list.length-1];
+  if(latest&&latest.date){selDay=latest.date;var p=latest.date.split('-');
+    calCursor=new Date(+p[0],+p[1]-1,1);}
+}
 function showImportPreview(list,sourceLabel){
   var res=dedupeImports(list,state.trades);
-  pendingImports=res.fresh;
+  pendingImports=res.fresh;pendingImportSource=sourceLabel||'';
   var card=$('importPreviewCard');
   if(!res.fresh.length){
     card.style.display='none';
@@ -870,12 +916,19 @@ $('importConfirm').addEventListener('click',function(){
   document.querySelectorAll('#importPreview input[data-imp]').forEach(function(cb){
     if(cb.checked)picked.push(pendingImports[+cb.dataset.imp]);});
   if(!picked.length){toast('Nothing selected');return;}
-  state.trades=state.trades.concat(picked);save();
-  pendingImports=[];$('importPreviewCard').style.display='none';
+  state.trades=state.trades.concat(picked);
+  if(pendingImportSource==='Gmail'){
+    state.settings.gmailFirstSyncDone=true;
+    state.settings.gmailAutoImport=true;
+    if($('gmailAutoImport'))$('gmailAutoImport').checked=true;
+    $('gmailStatus').textContent='✅ First Gmail sync confirmed. Auto-import is ON — new fill emails will update your Calendar automatically.';
+  }
+  save();focusCalendarOnTrades(picked);
+  pendingImports=[];pendingImportSource='';$('importPreviewCard').style.display='none';
   renderAll();toast('Added '+picked.length+' trade(s) ✓');
 });
 $('importCancel').addEventListener('click',function(){
-  pendingImports=[];$('importPreviewCard').style.display='none';toast('Import cancelled — nothing added');
+  pendingImports=[];pendingImportSource='';$('importPreviewCard').style.display='none';toast('Import cancelled — nothing added');
 });
 var BROKER_NOTES={
  alpaca:'Alpaca is available below. Paper keys only work on Paper, live keys only on Live.',
@@ -977,93 +1030,262 @@ $('emailParse').addEventListener('click',function(){
   $('emailStatus').textContent=res.msg+' Parsed on-device — the text never left this browser.';
 });
 
-/* Gmail scaffold */
+/* ---- Gmail email auto-sync ---- */
+var GOOGLE_CLIENT_ID_KEY='strikejournal_google_client_id';
+function googleClientId(){
+  var stored='';
+  try{stored=localStorage.getItem(GOOGLE_CLIENT_ID_KEY)||'';}catch(e){}
+  stored=String(stored||'').trim();
+  if(validGoogleClientId(stored))return stored;
+  return validGoogleClientId(GOOGLE_CLIENT_ID)?GOOGLE_CLIENT_ID:'';
+}
 function gmailRender(){
-  var box=$('gmailBox');
-  if(!GOOGLE_CLIENT_ID){
-    box.innerHTML='<div class="warn"><b>Email auto-sync coming soon.</b> Gmail connect needs a Google Cloud OAuth client registered for this site\'s domain (Gregory: see README “Activating Gmail sync” — about 10 minutes, free). Until then, paste confirmations above — same parser, works today.</div>';
+  var box=$('gmailBox'),id=googleClientId();
+  if($('googleClientId')&&document.activeElement!==$('googleClientId')){
+    var stored='';try{stored=localStorage.getItem(GOOGLE_CLIENT_ID_KEY)||'';}catch(e){}
+    $('googleClientId').value=stored;
+  }
+  if(!id){
+    box.innerHTML='<div class="warn"><b>Email auto-sync is not turned on yet.</b> Gmail connect needs a Google Cloud OAuth Web Client ID for this site. Follow “Turn on email auto-sync” below, paste the Client ID in Journal → Settings, then connect. Until then, paste confirmations above — same parser, works today.</div>';
     $('gmailConnect').disabled=true;$('gmailConnect').style.opacity=.5;
+    $('gmailSyncNow').disabled=true;$('gmailSyncNow').style.opacity=.5;
+    return;
+  }
+  $('gmailConnect').disabled=false;$('gmailConnect').style.opacity=1;
+  $('gmailSyncNow').disabled=false;$('gmailSyncNow').style.opacity=1;
+  if(gmailToken){
+    box.innerHTML='<p class="muted">✅ <b>Gmail connected for this session</b> with read-only access. '+
+      (gmailSyncMode(state.settings)==='auto'
+        ?'New fill emails auto-import and update your Calendar immediately.'
+        :'Your first sync shows a preview once; confirm it to turn auto-import on.')+
+      ' Token stays in memory only.</p>';
+  }else if(state.settings.gmailConnected){
+    box.innerHTML='<p class="muted">Gmail was connected on this device. Auto-check on open will try to reconnect silently; if Google needs you, tap <b>Connect Gmail</b>. No token is stored.</p>';
   }else{
-    box.innerHTML='<p class="muted">Connect Gmail with <b>read-only</b> access. We search recent trade confirmations, parse them on-device, and you review before adding. Token stays in memory for this session only.</p>';
-    $('gmailConnect').disabled=false;$('gmailConnect').style.opacity=1;
+    box.innerHTML='<p class="muted">Client ID saved. Tap <b>Connect Gmail (read-only)</b>, choose the mailbox that receives broker fills, and allow read-only access. First sync previews once; after that, fills can auto-import.</p>';
   }
 }
 function gmailLoadGis(){
   return new Promise(function(resolve,reject){
     if(window.google&&google.accounts&&google.accounts.oauth2)return resolve();
     var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';
-    sc.onload=resolve;sc.onerror=function(){reject(new Error('GIS load failed'));};
+    sc.onload=function(){resolve();};
+    sc.onerror=function(){reject(new Error('GIS load failed'));};
     document.head.appendChild(sc);});
+}
+function gmailRequestToken(silent){
+  var id=googleClientId();
+  if(!id)return Promise.reject(new Error('NO_CLIENT_ID'));
+  return gmailLoadGis().then(function(){
+    return new Promise(function(resolve,reject){
+      var settled=false;
+      var client=google.accounts.oauth2.initTokenClient({
+        client_id:id,
+        scope:'https://www.googleapis.com/auth/gmail.readonly',
+        callback:function(resp){
+          if(settled)return;settled=true;
+          if(resp&&resp.access_token){gmailToken=resp.access_token;resolve(resp.access_token);}
+          else reject(new Error((resp&&resp.error)||'NO_TOKEN'));
+        },
+        error_callback:function(err){
+          if(settled)return;settled=true;
+          reject(new Error((err&&(err.type||err.message))||'GIS_ERROR'));
+        }});
+      client.requestAccessToken({prompt:silent?'':'consent'});
+    });
+  });
+}
+function gmailDecodeBody(data){
+  if(!data)return '';
+  try{
+    var bin=atob(String(data).replace(/-/g,'+').replace(/_/g,'/'));
+    var bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    if(window.TextDecoder)return new TextDecoder('utf-8').decode(bytes);
+    return bin;
+  }catch(e){return '';}
+}
+function gmailMessageText(msg){
+  var subject='',plain='',html='';
+  function walk(part){
+    if(!part)return;
+    (part.headers||[]).forEach(function(h){
+      if(String(h.name||'').toLowerCase()==='subject')subject=h.value||'';
+    });
+    if(part.body&&part.body.data){
+      if(part.mimeType==='text/plain')plain+=gmailDecodeBody(part.body.data)+'\n';
+      else if(part.mimeType==='text/html')html+=gmailDecodeBody(part.body.data)+'\n';
+    }
+    (part.parts||[]).forEach(walk);
+  }
+  walk(msg&&msg.payload);
+  var body=plain||html.replace(/<br\s*\/?>/gi,'\n').replace(/<\/p>/gi,'\n')
+    .replace(/<[^>]+>/g,' ').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&');
+  return (subject?subject+'\n':'')+(body||(msg&&msg.snippet)||'');
+}
+function gmailFinishSync(trades,foundCount){
+  var st=$('gmailStatus');
+  state.settings.gmailLastSync=new Date().toISOString();
+  if(!trades.length){
+    save();
+    st.textContent=foundCount
+      ?'Found confirmation emails but could not parse trades from them — paste one above to check the format.'
+      :'No trade-confirmation emails found in the last 60 days.';
+    return;
+  }
+  if(gmailSyncMode(state.settings)==='auto'){
+    var res=applyAutoImport(state.trades,trades);
+    state.trades=res.trades;save();
+    focusCalendarOnTrades(res.fresh);
+    renderAll();
+    if(res.added){
+      toast(res.added+' fill'+(res.added===1?'':'s')+' synced');
+      st.textContent='✅ '+res.added+' fill'+(res.added===1?'':'s')+' synced from Gmail. Calendar, Stats and Journal updated.'+
+        (res.dupes?' '+res.dupes+' duplicate(s) skipped.':'');
+    }else{
+      st.textContent='✅ Gmail checked — no new fills. '+res.dupes+' already in your journal.';
+    }
+    return;
+  }
+  save();
+  var preview=showImportPreview(trades,'Gmail');
+  st.textContent=preview.msg+' This first Gmail preview builds trust; confirm it and auto-import turns ON.';
 }
 function gmailSearchAndParse(){
   var st=$('gmailStatus');
-  st.textContent='Searching Gmail for trade confirmations…';
-  var q=encodeURIComponent('(trade confirmation OR "order filled" OR "you bought" OR "you sold") newer_than:60d');
-  return fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages?q='+q+'&maxResults=20',
+  if(gmailSyncing)return Promise.resolve();
+  if(!gmailToken){st.textContent='Connect Gmail first.';return Promise.resolve();}
+  gmailSyncing=true;
+  st.textContent='Searching Gmail for trade confirmations from the last 60 days…';
+  var q=encodeURIComponent('(trade confirmation OR "order filled" OR "fill confirmation" OR "you bought" OR "you sold" OR "order executed") newer_than:60d');
+  return fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages?q='+q+'&maxResults=50',
     {headers:{Authorization:'Bearer '+gmailToken}})
-  .then(function(r){if(!r.ok)throw new Error('Gmail HTTP '+r.status);return r.json();})
+  .then(function(r){
+    if(r.status===401||r.status===403)throw new Error('AUTH_EXPIRED');
+    if(!r.ok)throw new Error('Gmail HTTP '+r.status);
+    return r.json();
+  })
   .then(function(list){
     var msgs=(list&&list.messages)||[];
-    if(!msgs.length){st.textContent='No recent trade-confirmation emails found.';return;}
+    if(!msgs.length){gmailFinishSync([],0);return;}
     return Promise.all(msgs.map(function(m){
-      return fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/'+m.id+'?format=full',
+      return fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/'+encodeURIComponent(m.id)+'?format=full',
         {headers:{Authorization:'Bearer '+gmailToken}})
-        .then(function(r){return r.json();}).catch(function(){return null;});
+        .then(function(r){return r.ok?r.json():null;})
+        .catch(function(){return null;});
     })).then(function(full){
       var trades=[];
       full.forEach(function(msg){
         if(!msg||!msg.payload)return;
-        var text='';
-        (function walk(part){
-          if(!part)return;
-          if(part.mimeType==='text/plain'&&part.body&&part.body.data){
-            try{text+=atob(part.body.data.replace(/-/g,'+').replace(/_/g,'/'))+'\n';}catch(e){}
-          }
-          (part.parts||[]).forEach(walk);
-        })(msg.payload);
-        if(!text&&msg.snippet)text=msg.snippet;
-        trades=trades.concat(parseConfirmationEmail(text,todayStr()));
+        var fallback=msg.internalDate?todayStr(new Date(+msg.internalDate)):todayStr();
+        var parsed=parseConfirmationEmail(gmailMessageText(msg),fallback);
+        parsed.forEach(function(t,i){
+          t.source='Gmail';
+          t.sourceId='gmail:'+(msg.id||'')+':'+i+':'+(t.sourceId||'');
+          t.notes='Gmail fill confirmation · '+t.side+' '+t.size+' @ '+(t.entry!==''?t.entry:t.exit);
+          trades.push(t);
+        });
       });
-      if(!trades.length){st.textContent='Found confirmation emails but could not parse trades from them — paste one above to check the format.';return;}
-      var res=showImportPreview(trades,'Gmail');
-      st.textContent=res.msg;
+      gmailFinishSync(trades,msgs.length);
     });
   }).catch(function(err){
-    st.textContent='Gmail error: '+((err&&err.message)||'unknown')+'. Nothing was added. Paste-import above still works.';
+    if(err&&err.message==='AUTH_EXPIRED'){
+      gmailToken=null;gmailRender();
+      st.textContent='Gmail session expired. Tap Connect Gmail to reconnect — nothing was added.';
+    }else{
+      st.textContent='Gmail error: '+((err&&err.message)||'unknown')+'. Nothing was added. Paste-import above still works.';
+    }
+  }).then(function(){gmailSyncing=false;});
+}
+function gmailConnectFlow(silent){
+  var st=$('gmailStatus');
+  if(!googleClientId()){
+    st.textContent='Add a valid Google OAuth Client ID in Journal → Settings first.';
+    gmailRender();return Promise.resolve(false);
+  }
+  if(gmailToken)return gmailSearchAndParse().then(function(){return true;});
+  if(!silent)st.textContent='Opening Google sign-in…';
+  return gmailRequestToken(silent).then(function(){
+    state.settings.gmailConnected=true;
+    state.settings.emailAutoSync=true;
+    $('gmailAuto').checked=true;
+    save();gmailRender();
+    return gmailSearchAndParse().then(function(){return true;});
+  }).catch(function(err){
+    gmailToken=null;gmailRender();
+    if(silent){
+      st.textContent='Gmail auto-check needs you to reconnect. Tap Connect Gmail (read-only).';
+    }else{
+      st.textContent='Gmail sign-in was not completed. Nothing connected. Check the Client ID, authorized origin, test user and Gmail API enablement in the setup guide.';
+    }
+    return false;
   });
 }
-$('gmailConnect').addEventListener('click',function(){
-  if(!GOOGLE_CLIENT_ID)return;
-  gmailLoadGis().then(function(){
-    var client=google.accounts.oauth2.initTokenClient({
-      client_id:GOOGLE_CLIENT_ID,
-      scope:'https://www.googleapis.com/auth/gmail.readonly',
-      callback:function(resp){
-        if(resp&&resp.access_token){gmailToken=resp.access_token;
-          try{sessionStorage.setItem('strikejournal_gmail_connected','1');}catch(e){}
-          gmailSearchAndParse();}
-        else $('gmailStatus').textContent='Gmail sign-in was not completed. Nothing connected.';
-      }});
-    client.requestAccessToken();
-  }).catch(function(){$('gmailStatus').textContent='Could not load Google sign-in. Check connection and retry.';});
+$('gmailConnect').addEventListener('click',function(){gmailConnectFlow(false);});
+$('gmailSyncNow').addEventListener('click',function(){
+  if(gmailToken)gmailSearchAndParse();
+  else gmailConnectFlow(false);
 });
 $('gmailDisconnect').addEventListener('click',function(){
+  var hadToken=!!gmailToken;
   if(gmailToken&&window.google&&google.accounts&&google.accounts.oauth2&&google.accounts.oauth2.revoke){
     try{google.accounts.oauth2.revoke(gmailToken,function(){});}catch(e){}}
   gmailToken=null;
+  state.settings.gmailConnected=false;save();
   try{sessionStorage.removeItem('strikejournal_gmail_connected');}catch(e){}
-  $('gmailStatus').textContent='Gmail disconnected. Token wiped from memory.';
+  gmailRender();
+  $('gmailStatus').textContent=hadToken
+    ?'Gmail disconnected. Access revoked and token wiped from memory.'
+    :'Gmail disconnected on this device. No token was stored.';
+  toast('Gmail disconnected');
 });
-$('gmailAuto').checked=!!(state.settings&&state.settings.emailAutoSync);
+$('gmailAuto').checked=state.settings.emailAutoSync!==false;
 $('gmailAuto').addEventListener('change',function(){
-  state.settings.emailAutoSync=this.checked;save();});
+  state.settings.emailAutoSync=this.checked;save();
+  $('gmailStatus').textContent=this.checked
+    ?'Auto-check Gmail on open is ON.'
+    :'Auto-check Gmail on open is OFF. Use Sync Gmail now anytime.';
+});
+$('gmailAutoImport').checked=state.settings.gmailAutoImport!==false;
+$('gmailAutoImport').addEventListener('change',function(){
+  state.settings.gmailAutoImport=this.checked;save();gmailRender();
+  $('gmailStatus').textContent=this.checked
+    ?(state.settings.gmailFirstSyncDone?'Auto-import fills is ON.':'Auto-import will turn ON after your first Gmail preview is confirmed.')
+    :'Auto-import fills is OFF. Gmail syncs will show a preview first.';
+});
+$('googleClientSave').addEventListener('click',function(){
+  var id=$('googleClientId').value.trim(),st=$('googleClientStatus');
+  if(!validGoogleClientId(id)){
+    st.textContent='That does not look like a Google Web Client ID. It should end in .apps.googleusercontent.com.';
+    return;
+  }
+  var previous=googleClientId();
+  try{localStorage.setItem(GOOGLE_CLIENT_ID_KEY,id);}catch(e){}
+  if(previous&&previous!==id){
+    gmailToken=null;state.settings.gmailConnected=false;save();
+  }
+  gmailRender();
+  st.textContent='✅ Client ID saved in this browser. Go to Broker → Email sync and tap Connect Gmail.';
+  $('gmailStatus').textContent='Client ID saved. Tap Connect Gmail (read-only).';
+  toast('Gmail Client ID saved ✓');
+});
+$('googleClientClear').addEventListener('click',function(){
+  try{localStorage.removeItem(GOOGLE_CLIENT_ID_KEY);}catch(e){}
+  gmailToken=null;state.settings.gmailConnected=false;save();
+  $('googleClientId').value='';
+  $('googleClientStatus').textContent='Client ID cleared. Gmail auto-sync is off until a valid ID is saved.';
+  gmailRender();
+});
 gmailRender();
 
-/* Auto-check on open (prompt-only, never silent-add) */
+/* Auto-check on open: Alpaca prompts to review; Gmail auto-imports only after first preview. */
 (function(){
   var restored=alpRestore();
   if(restored&&restored.autoSync&&restored.key&&restored.secret){
     setTimeout(function(){alpSync(true);},800);
+  }
+  if(googleClientId()&&state.settings.gmailConnected&&state.settings.emailAutoSync!==false){
+    setTimeout(function(){gmailConnectFlow(true);},900);
   }
 })();
 
@@ -1122,7 +1344,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.0.2',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.0.3',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();

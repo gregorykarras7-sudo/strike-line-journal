@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.0.2
+# The Strike Line MVP Trading Journal — v1.0.3
 
 Trading journal + market calendar for The Strike Line audience. Single-file, local-first
 (localStorage, no account), mobile-first PWA. Separate from PopMash Games.
@@ -34,8 +34,18 @@ Domain/trademark checks still needed before public launch.
   IBKR (local Client Portal Gateway) = coming soon, never faked.
 - **Email sync:** paste trade-confirmation text (Wealthsimple/Questrade/IBKR/Schwab/TD styles)
   → on-device parser (ticker, buy/sell, qty, price, date, option strike/expiry) → preview/dedupe/confirm.
-  Gmail auto-sync scaffold: Google Identity Services, `gmail.readonly` scope, search + parse +
-  preview; **inactive until `GOOGLE_CLIENT_ID` is set** (shows "coming soon", never fakes connected).
+  **Gmail auto-sync (v1.0.3):** Google Identity Services, `gmail.readonly` scope. On connect and
+  on every app open (Auto-check toggle ON by default after connect; silent reconnect attempted,
+  explicit Connect tap if Google requires interaction) it searches the last 60 days for trade
+  confirmations, parses on-device, dedupes by Gmail message + fill fields, and — after the first
+  sync preview is manually confirmed — auto-imports new fills (Auto-import toggle, default ON after
+  that first confirm) with a “N fills synced” toast; Calendar/Stats/Journal re-render immediately
+  and Calendar focuses the latest imported day. Turning Auto-import off restores preview-every-sync.
+  Disconnect revokes the token when present and wipes it from memory + clears the connected flag.
+  Activation needs no code edit: paste a Google Cloud Web Client ID in Journal → Settings
+  (format-validated, stored in localStorage only). Empty/invalid ID = Connect disabled and honest
+  “not turned on yet” copy, never a fake connected state. Outlook/Microsoft Graph auto-sync is
+  labelled coming soon; paste-confirmation works for Outlook today.
 - **Security model:** broker keys session-only by default (sessionStorage), remember-on-device is
   explicit opt-in with warning, keys sent only to the broker API, never logged/analytics,
   Disconnect wipes session + remembered keys. Gmail token memory-only, disconnect revokes + wipes.
@@ -44,13 +54,25 @@ Domain/trademark checks still needed before public launch.
   activity statement → Download CSV, web only, ~1,000 activities/file) + Questrade steps in-app.
 
 ## Activating Gmail sync (Gregory, ~10 min, free)
-1. console.cloud.google.com → create/select project → APIs & Services → enable **Gmail API**.
-2. OAuth consent screen: External, app name "The Strike Line MVP Trading Journal",
-   scope `.../auth/gmail.readonly`; add yourself as test user (or publish for public use).
-3. Credentials → Create OAuth client ID → **Web application** → Authorized JavaScript origins:
-   the deployed origin (e.g. `https://strike-line-journal.pages.dev`) + `http://localhost:8791` for testing.
-4. Copy the Client ID into `GOOGLE_CLIENT_ID=''` in index.html (Broker section) and redeploy.
-   Client ID is public/safe to ship; there is no client secret in this flow.
+Exact steps also live in-app: Broker → Email sync → “Turn on email auto-sync”.
+1. console.cloud.google.com → create/select project (e.g. “Strike Line Journal”).
+2. APIs & Services → Library → **Gmail API** → Enable.
+3. APIs & Services → OAuth consent screen (Google Auth Platform): External, app name
+   “The Strike Line MVP Trading Journal”, support email; Data access/Scopes add only
+   `https://www.googleapis.com/auth/gmail.readonly`.
+4. While in Testing, add the Gmail address receiving broker confirmations as a test user.
+   Enough for Gregory's own use; public Gmail sync later requires Google publishing/verification
+   for this restricted scope.
+5. Credentials → Create credentials → OAuth client ID → **Web application** →
+   Authorized JavaScript origins: exactly `https://strike-line-journal.pages.dev`
+   (origin only, no path); optionally `http://localhost:8791` for local testing.
+   No redirect URI needed for the GIS token flow; no client secret is used.
+6. Copy the Client ID ending `.apps.googleusercontent.com` into the journal:
+   Journal → Settings → Google OAuth Client ID → Save Client ID (stored in that browser's
+   localStorage; activation needs no code edit or redeploy).
+7. Broker → Email sync → Connect Gmail (read-only) → choose mailbox → allow.
+   First sync previews once; confirm it, then Auto-import is ON and later fill emails
+   update the Calendar automatically on connect/app open.
 - Onboarding tour, install prompt, Support & Feedback (mailto gregorykarras7@gmail.com),
   GoatCounter (cribclash account) + `?src=` first-touch tagging (`/src/strikejournal/<src>`).
 
@@ -80,10 +102,16 @@ Domain/trademark checks still needed before public launch.
   (Wealthsimple call/shares, IBKR BOT/SLD, Questrade, Schwab put, TD CAD), multi-line, garbage→none,
   Gmail scaffold honesty (empty client ID → "coming soon"), v1.0.0 at the time.
   Local HTTP serve check: index 200.
+- Gmail auto-sync suite (v1.0.3, Dec 24, 2026): **35 assertions, all pass** — Client ID
+  validation/save/localStorage, honest disconnected state with empty ID, parser call/put/garbage,
+  first-sync preview → confirm → Auto-import ON, auto-import dedupe (existing + within batch),
+  Calendar day/grid rendering of imported fills, “1 fill synced” toast, mocked Gmail search
+  (`newer_than:60d`, base64url body parse, message-ID dedupe on re-search), disconnect wipes
+  token/flag. All 3 inline scripts + sw.js compile.
 - Not tested: real Alpaca keys (none available — live fetch/CORS unproven in-browser; Alpaca
   documents CORS allowed for Trading API, app detects TypeError and falls back honestly),
-  real Gmail OAuth (needs Gregory's client ID), real-phone rendering/tap feel, install prompt,
-  iOS Safari, GoatCounter hits.
+  real Gmail OAuth/silent reconnect (needs Gregory's Google Cloud Client ID + test-user consent),
+  real-phone rendering/tap feel, install prompt, iOS Safari, GoatCounter hits.
 
 ## Preview
 Open `index.html` in a browser (or serve the folder: `python3 -m http.server` then visit
@@ -107,3 +135,13 @@ HTTPS or localhost; plain file:// still runs the journal.
 ## v1.0.2 — Dec 24, 2026
 
 - Interactive equity curve: tap / hover / drag shows a crosshair + tooltip (date, cumulative P&L, trade P&L); axis labels **P&L** (Y) and **Date** (X); arrow keys work too.
+
+## v1.0.3 — Dec 24, 2026
+
+- Gmail email auto-sync: connect + auto-check on app open (toggle ON by default after connect),
+  60-day confirmation search, on-device parse, dedupe, first-sync preview once, then Auto-import
+  fills (default ON after first confirm) with “N fills synced” toast and immediate
+  Calendar/Stats/Journal update. Disconnect revokes/wipes token.
+- In-app “Turn on email auto-sync” Google Cloud guide + paste Client ID field in Settings
+  (validated, localStorage, no redeploy). Outlook/Microsoft labelled coming soon (Graph OAuth);
+  paste-confirmation works today.
