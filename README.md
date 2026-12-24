@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.0.24
+# The Strike Line MVP Trading Journal — v1.0.25
 
 Auto trading journal and market calendar for The Strike Line audience.
 Slogan (Gregory, Dec 24, 2026): **Auto trading journal and market calendar** — header tagline, meta description, OG description, manifest description. Single-file, local-first
@@ -177,6 +177,9 @@ HTTPS or localhost; plain file:// still runs the journal.
   a **Reconnect Gmail** button + status in Broker → Email sync. The Google account
   chooser only appears when Gregory taps Connect/Reconnect. Connected flag, mailbox
   email and last-sync time persist across refreshes; token stays memory-only.
+
+## v1.0.25 — Dec 24, 2026
+- Journal filter chips multi-select: toggle several at once (AND logic), All clears, counts update with selection.
 
 ## v1.0.24 — Dec 24, 2026
 - Header title on two lines: “The Strike Line” / “MVP Trading Journal”, slogan below.

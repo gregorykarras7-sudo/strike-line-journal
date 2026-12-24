@@ -302,7 +302,7 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.0.24</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.0.25</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -346,7 +346,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.0.24 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.0.25 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -505,9 +505,10 @@ function dayTradeRow(t){
 }
 var TRADE_FILTERS=[['all','All'],['buys','Buys'],['sells','Sells'],['deposits','Deposits'],
   ['expired','Expired'],['wins','Wins'],['losses','Losses'],['open','Open']];
-var tradeFilter='all';
+var tradeFilters=[]; /* multi-select, AND logic; empty = All */
 function matchesTradeFilter(t,f){
-  f=f||tradeFilter;var v=tradePnl(t);
+  if(!f)return tradeFilters.every(function(x){return matchesTradeFilter(t,x);});
+  var v=tradePnl(t);
   var hasEntry=t.entry!==''&&t.entry!=null,hasExit=t.exit!==''&&t.exit!=null;
   switch(f){
     case 'buys':return !isCash(t)&&hasEntry;
@@ -523,11 +524,19 @@ function matchesTradeFilter(t,f){
 function renderTradeFilters(){
   var box=$('tradeFilters');if(!box)return;
   box.innerHTML=TRADE_FILTERS.map(function(f){
-    var n=state.trades.filter(function(t){return matchesTradeFilter(t,f[0]);}).length;
-    return '<button type="button" data-filter="'+f[0]+'" aria-pressed="'+(tradeFilter===f[0])+'">'+
+    var sel=f[0]==='all'?!tradeFilters.length:tradeFilters.indexOf(f[0])>-1;
+    /* Count updates with selection: trades matching current AND-selection plus this chip. */
+    var n=state.trades.filter(function(t){
+      return matchesTradeFilter(t)&&(f[0]==='all'||matchesTradeFilter(t,f[0]));}).length;
+    if(f[0]==='all')n=state.trades.length;
+    return '<button type="button" data-filter="'+f[0]+'" aria-pressed="'+sel+'">'+
       f[1]+' <span class="n">'+n+'</span></button>';}).join('');
   box.querySelectorAll('button').forEach(function(b){
-    b.addEventListener('click',function(){tradeFilter=b.dataset.filter;renderTrades();});});
+    b.addEventListener('click',function(){
+      var f=b.dataset.filter;
+      if(f==='all')tradeFilters=[];
+      else{var i=tradeFilters.indexOf(f);if(i>-1)tradeFilters.splice(i,1);else tradeFilters.push(f);}
+      renderTrades();});});
 }
 function renderTrades(){
   var fs=$('fSetup').value,ft=$('fTicker').value.trim().toUpperCase();
@@ -539,7 +548,7 @@ function renderTrades(){
   var list=state.trades.slice().sort(function(a,b){return a.date<b.date?1:-1;})
     .filter(function(t){return matchesTradeFilter(t)&&(!fs||t.setup===fs)&&(!ft||(t.ticker||'').toUpperCase().indexOf(ft)>-1);});
   $('tradeList').innerHTML=list.length?list.map(tradeRow).join(''):
-    '<p class="muted">'+(state.trades.length?'Nothing matches this filter.':'No trades yet. Log your first trade, or tap "See demo data" up top to preview.')+'</p>';
+    '<p class="muted">'+(state.trades.length?'Nothing matches these filters.':'No trades yet. Log your first trade, or tap "See demo data" up top to preview.')+'</p>';
   document.querySelectorAll('.trade').forEach(function(el){
     el.addEventListener('click',function(){openTrade(el.dataset.id);});});
 }
@@ -1945,7 +1954,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.0.24',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.0.25',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
