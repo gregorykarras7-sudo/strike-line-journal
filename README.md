@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.0.1
+# The Strike Line MVP Trading Journal — v1.0.2
 
 Trading journal + market calendar for The Strike Line audience. Single-file, local-first
 (localStorage, no account), mobile-first PWA. Separate from PopMash Games.
@@ -103,3 +103,7 @@ HTTPS or localhost; plain file:// still runs the journal.
 ## v1.0.1 — Dec 24, 2026
 
 - Calendar day detail: every trade now shows a labelled **Strike price / Entry / Exit / P&L** section (strike shown for options, `—` when not applicable or not entered).
+
+## v1.0.2 — Dec 24, 2026
+
+- Interactive equity curve: tap / hover / drag shows a crosshair + tooltip (date, cumulative P&L, trade P&L); axis labels **P&L** (Y) and **Date** (X); arrow keys work too.
