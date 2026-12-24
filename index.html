@@ -17,8 +17,8 @@ header{display:flex;align-items:center;gap:12px;padding:6px 2px 12px}
 header img{width:52px;height:52px;border-radius:14px}
 h1{font-size:22px;margin:0;letter-spacing:.4px}h1 .red{color:#ff4d5e}h1 .grn{color:#2ee59d}
 .sub{opacity:.75;font-size:13px;margin-top:2px}
-.tabs{display:flex;gap:6px;position:sticky;top:0;z-index:20;background:rgba(10,16,32,.92);backdrop-filter:blur(8px);padding:8px 0}
-.tabs button{flex:1;padding:11px 2px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:#131c33;color:#eef2fb;font-weight:800;font-size:13px;cursor:pointer}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:20;background:rgba(10,16,32,.92);backdrop-filter:blur(8px);padding:8px 0}
+.tabs button{flex:1 0 auto;min-width:74px;padding:11px 2px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:#131c33;color:#eef2fb;font-weight:800;font-size:13px;cursor:pointer}
 .tabs button[aria-selected="true"]{background:#ff4d5e;border-color:#ff4d5e;color:#fff}
 .card{background:#111a30;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .card h2{margin:0 0 10px;font-size:17px}.card h3{margin:14px 0 8px;font-size:15px}
@@ -97,6 +97,8 @@ details.cat>.card{margin-top:8px}
 .filters button .n{opacity:.65;font-weight:700}
 details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;font-weight:900;font-size:15px;padding:10px 2px;display:flex;justify-content:space-between;align-items:center}details.mini>summary::-webkit-details-marker{display:none}details.mini>summary::after{content:'▸';opacity:.8}details.mini[open]>summary::after{content:'▾'}
 .toast button{margin-left:10px;border:0;background:#0a1020;color:#2ee59d;font-weight:900;border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit}
+#tvChart{height:68vh;min-height:480px;width:100%;border-radius:12px;overflow:hidden;background:#131722}
+@media(max-width:560px){#tvChart{height:62vh;min-height:430px}.tabs button{min-width:68px;font-size:12px;padding:10px 2px}}
 </style></head><body>
 <div class="wrap">
 <header><img src="icon.svg" alt="The Strike Line MVP Trading Journal logo">
@@ -115,6 +117,7 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <button data-tab="calendar" aria-selected="false">🗓️ Calendar</button>
 <button data-tab="stats" aria-selected="false">📊 Stats</button>
 <button data-tab="events" aria-selected="false">⚡ Events</button>
+<button data-tab="charts" aria-selected="false">📈 Charts</button>
 <button data-tab="broker" aria-selected="false">🔌 Broker</button>
 <button data-tab="pro" aria-selected="false">⭐ Pro</button>
 </nav>
@@ -176,6 +179,16 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <p class="muted">FOMC 2:00 p.m. ET. CPI and jobs 8:30 a.m. ET. Confirm dates before you trade an event.</p></div>
 </section>
 
+
+<section id="tab-charts" class="hidden">
+<div class="card"><h2>📈 Charts</h2>
+<p class="muted">TradingView chart. Search any symbol, change interval and draw right on it.</p>
+<div class="row"><input id="chartSymbol" placeholder="QQQ, SPY, NVDA, BTCUSD…" value="QQQ" style="flex:1;min-width:140px;text-transform:uppercase">
+<button class="btn" id="chartGo">Go</button></div>
+<div class="filters" id="chartQuick"></div>
+<div id="tvChart"><p class="muted" style="padding:16px">Tap Charts to load the chart…</p></div>
+<p class="muted">Chart by TradingView (free widget). Data may be delayed — check your broker before trading.</p>
+</div></section>
 
 <section id="tab-broker" class="hidden">
 <div class="card" id="importPreviewCard" style="display:none"><h2>👀 Review import</h2>
@@ -284,7 +297,7 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice. Your data stays on this device.<br>
-<span id="ver">v1.0.19</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.0.20</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -328,7 +341,7 @@ Education and record-keeping only — not financial advice. Your data stays on t
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.0.19 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.0.20 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:''},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:''},p.settings||{});}}}catch(e){}
@@ -808,13 +821,55 @@ document.querySelectorAll('[data-close]').forEach(function(b){
 document.querySelectorAll('.overlay').forEach(function(o){
   o.addEventListener('click',function(e){if(e.target===o)o.classList.remove('open');});});
 
+
+/* Charts — TradingView free widget, lazy-loaded only when tab opened */
+var tvLoaded=false,tvLoading=false,chartSym='NASDAQ:QQQ';
+function tvSymbol(raw){var v=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');
+  if(!v)return 'NASDAQ:QQQ';if(v.indexOf(':')>-1)return v;
+  if(v==='QQQ'||v==='SPY'||v==='IWM'||v==='DIA')return (v==='SPY'||v==='DIA'?'AMEX:':'NASDAQ:')+v;
+  if(/BTC|ETH|SOL|XRP|DOGE/.test(v)&&/USD|USDT/.test(v))return 'BINANCE:'+v.replace('USD','USDT');
+  return v;}
+function renderChart(){
+  var box=$('tvChart');if(!box||!window.TradingView)return;
+  box.innerHTML='';
+  new window.TradingView.widget({autosize:true,symbol:chartSym,interval:'15',
+    timezone:'America/Toronto',theme:'dark',style:'1',locale:'en',
+    toolbar_bg:'#131722',enable_publishing:false,allow_symbol_change:true,
+    hide_side_toolbar:false,details:false,hotlist:false,calendar:false,
+    container_id:'tvChart'});
+}
+function loadChart(){
+  if(tvLoaded){renderChart();return;}
+  if(tvLoading)return;tvLoading=true;
+  $('tvChart').innerHTML='<p class="muted" style="padding:16px">Loading TradingView chart…</p>';
+  var sc=document.createElement('script');
+  sc.src='https://s3.tradingview.com/tv.js';sc.async=true;
+  sc.onload=function(){tvLoaded=true;tvLoading=false;renderChart();};
+  sc.onerror=function(){tvLoading=false;
+    $('tvChart').innerHTML='<p class="muted" style="padding:16px">Chart could not load. Check your connection and tap Charts again.</p>';};
+  document.head.appendChild(sc);
+}
+(function(){
+  var quick=['QQQ','SPY','NVDA','TSLA','AAPL','BTCUSD'];
+  $('chartQuick').innerHTML=quick.map(function(q){
+    return '<button class="chip" data-chart-sym="'+q+'">'+q+'</button>';}).join('');
+  document.querySelectorAll('[data-chart-sym]').forEach(function(b){
+    b.addEventListener('click',function(){
+      $('chartSymbol').value=b.dataset.chartSym;chartSym=tvSymbol(b.dataset.chartSym);loadChart();});});
+  $('chartGo').addEventListener('click',function(){
+    chartSym=tvSymbol($('chartSymbol').value);loadChart();});
+  $('chartSymbol').addEventListener('keydown',function(e){
+    if(e.key==='Enter'){chartSym=tvSymbol(this.value);loadChart();}});
+})();
+
 /* Tabs */
 document.querySelectorAll('.tabs button').forEach(function(b){
   b.addEventListener('click',function(){
     document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false');});
-    ['journal','calendar','stats','events','broker','pro'].forEach(function(k){
+    ['journal','calendar','stats','events','charts','broker','pro'].forEach(function(k){
       $('tab-'+k).classList.toggle('hidden',k!==b.dataset.tab);});
     if(b.dataset.tab==='stats'){state.lastReview=todayStr();save();}
+    if(b.dataset.tab==='charts')loadChart();
     renderAll();
   });});
 $('fSetup').addEventListener('change',renderTrades);
@@ -1870,7 +1925,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.0.19',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.0.20',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();

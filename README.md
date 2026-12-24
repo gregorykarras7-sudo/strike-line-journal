@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.0.19
+# The Strike Line MVP Trading Journal — v1.0.20
 
 Trading journal + market calendar for The Strike Line audience. Single-file, local-first
 (localStorage, no account), mobile-first PWA. Separate from PopMash Games.
@@ -176,6 +176,9 @@ HTTPS or localhost; plain file:// still runs the journal.
   a **Reconnect Gmail** button + status in Broker → Email sync. The Google account
   chooser only appears when Gregory taps Connect/Reconnect. Connected flag, mailbox
   email and last-sync time persist across refreshes; token stays memory-only.
+
+## v1.0.20 — Dec 24, 2026
+- Charts tab: TradingView advanced chart widget (dark, QQQ default, symbol search/change, intervals, quick symbols), lazy-loaded on first open. Free-widget data may be delayed.
 
 ## v1.0.19 — Dec 24, 2026
 - Auto-filled trades (email/broker/CSV) notes start with fill timestamp + source; resync/reimport dedupes.
