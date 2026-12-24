@@ -78,6 +78,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.row .btn{flex:1}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#fff;color:#0a1020;font-weight:900;padding:12px 18px;border-radius:999px;z-index:99;display:none;max-width:92vw;text-align:center}
 footer{text-align:center;opacity:.65;font-size:12px;padding:18px 0 6px;line-height:1.7}
+.share-btn{margin-left:auto;flex:0 0 auto;border:1px solid rgba(255,255,255,.3);background:#131c33;color:#eef2fb;border-radius:999px;padding:10px 14px;font-weight:900;font-size:13px;cursor:pointer}
+.share-btn:active{transform:scale(.97)}
+footer .share-link{background:none;border:0;color:#7dd3fc;font:inherit;cursor:pointer;padding:0}
 a{color:#7dd3fc}
 .broker-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.broker-grid{grid-template-columns:1fr}}
 .broker{border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px;background:#0d1528;text-align:left;color:#eef2fb;cursor:pointer;font:inherit;width:100%}
@@ -116,7 +119,7 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <div class="wrap">
 <header><img src="icon.svg" alt="The Strike Line MVP Trading Journal logo">
 <div><h1><span style="display:block">The Strike <span class="red">Line</span></span><span style="display:block">MVP <span class="grn">Trading Journal</span></span></h1>
-<div class="sub">Auto trading journal and market calendar</div></div></header>
+<div class="sub">Auto trading journal and market calendar</div></div><button type="button" class="share-btn" data-share-journal aria-label="Share this journal">🔗 Share</button></header>
 
 <div class="card" id="dashCard">
 <div class="grid3" id="dashStats"></div>
@@ -310,7 +313,7 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.3.4</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.3.5</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -354,7 +357,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.3.4 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.3.5 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -1958,6 +1961,34 @@ gmailRender();
   }
 })();
 
+/* Share */
+function shareJournal(){
+  var shareText='The Strike Line MVP Trading Journal — Auto trading journal and market calendar';
+  var shareUrl='https://strike-line-journal.pages.dev/?src=share';
+  if(navigator.share){
+    navigator.share({title:'The Strike Line MVP Trading Journal',text:shareText,url:shareUrl}).catch(function(err){
+      if(err&&err.name==='AbortError')return;
+      copyShareLink(shareText,shareUrl);
+    });
+  }else copyShareLink(shareText,shareUrl);
+}
+function copyShareLink(shareText,shareUrl){
+  var full=shareText+'\n'+shareUrl;
+  function done(){toast('🔗 Link copied — paste it anywhere to share');}
+  function fallback(){
+    var ta=document.createElement('textarea');ta.value=full;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.focus();ta.select();
+    try{document.execCommand('copy');done();}catch(e){toast(shareUrl);}
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(full).then(done).catch(fallback);
+  }else fallback();
+}
+document.querySelectorAll('[data-share-journal]').forEach(function(b){
+  b.addEventListener('click',shareJournal);
+});
+
 /* Install */
 var deferredInstall=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;});
@@ -2013,7 +2044,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.3.4',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.3.5',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
