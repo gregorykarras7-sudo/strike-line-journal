@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.0.6
+# The Strike Line MVP Trading Journal — v1.0.7
 
 Trading journal + market calendar for The Strike Line audience. Single-file, local-first
 (localStorage, no account), mobile-first PWA. Separate from PopMash Games.
@@ -175,3 +175,21 @@ HTTPS or localhost; plain file:// still runs the journal.
   a **Reconnect Gmail** button + status in Broker → Email sync. The Google account
   chooser only appears when Gregory taps Connect/Reconnect. Connected flag, mailbox
   email and last-sync time persist across refreshes; token stays memory-only.
+
+## v1.0.7 — Dec 24, 2026
+
+- **Email parser fixed for real broker fill emails** (Gregory's live Wealthsimple
+  fill failed to parse in v1.0.6). Generic labelled-field parser: strips
+  HTML/entities/zero-width characters, reads Type/Action, Contracts/Shares/
+  Quantity, Average/Fill price, Expiry/Expiration, Total cost/proceeds,
+  Time/Date, ticker+strike+call/put headers and OCC symbols, BOT/SLD and
+  Bought/Sold lines, USD/CAD (US$/CA$). Formats covered with headless samples
+  (invented from known formats): Wealthsimple (exact live format), Questrade,
+  IBKR, TD Direct Investing, RBC Direct, BMO InvestorLine, Scotia iTRADE,
+  Schwab, Fidelity, Robinhood, E*TRADE, tastytrade, Webull, Alpaca.
+- Buy-to-Open + Sell-to-Close legs (same ticker/strike/expiry/size) pair into
+  one trade with entry+exit, whether they arrive in the same sync or a later
+  one; leg-level dedupe prevents re-import on every 60-day Gmail re-scan.
+- Gmail search broadened to broker senders (incl.
+  `from:notifications@o.wealthsimple.com subject:filled`) and
+  filled/confirmation/executed subjects; up to 100 messages per sync.

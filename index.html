@@ -253,7 +253,7 @@ ol.steps{line-height:1.65;padding-left:20px}
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice. Your data stays on this device.<br>
-<span id="ver">v1.0.6</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.0.7</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -297,7 +297,7 @@ Education and record-keeping only — not financial advice. Your data stays on t
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.0.6 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.0.7 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:''},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:''},p.settings||{});}}}catch(e){}
@@ -720,18 +720,24 @@ function alpacaFillToTrade(fill,env){
     brokerOrderId:fill.order_id||'',brokerActivityId:fill.id||''};
 }
 function importKey(t){
+  if(!t)return null;
   if(t.brokerActivityId)return 'act:'+t.brokerActivityId;
   if(t.brokerOrderId)return 'ord:'+t.brokerOrderId+':'+(t.side||'')+':'+t.size+':'+(t.entry||t.exit);
   if(t.sourceId)return 'src:'+t.sourceId;
   return null;
 }
+function importKeys(t){
+  var keys=[],k=importKey(t);if(k)keys.push(k);
+  ((t&&t.legSourceIds)||[]).forEach(function(id){if(id)keys.push('src:'+id);});
+  return keys;
+}
 function dedupeImports(incoming,existing){
   var seen={},fresh=[],dupes=0;
-  (existing||[]).forEach(function(t){var k=importKey(t);if(k)seen[k]=1;});
+  (existing||[]).forEach(function(t){importKeys(t).forEach(function(k){seen[k]=1;});});
   (incoming||[]).forEach(function(t){
-    if(!t)return;var k=importKey(t);
-    if(k&&seen[k]){dupes++;return;}
-    if(k)seen[k]=1;fresh.push(t);
+    if(!t)return;var keys=importKeys(t);
+    if(keys.some(function(k){return seen[k];})){dupes++;return;}
+    keys.forEach(function(k){seen[k]=1;});fresh.push(t);
   });
   return{fresh:fresh,dupes:dupes};
 }
@@ -740,17 +746,220 @@ function pad2(n){return String(n).padStart(2,'0');}
 function parseAnyDate(str){
   if(!str)return null;str=String(str).trim();
   var m=str.match(/(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+'-'+m[2]+'-'+m[3];
-  m=str.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return m[3]+'-'+pad2(m[1])+'-'+pad2(m[2]);
+  m=str.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(m){var yy=m[3].length===2?'20'+m[3]:m[3];return yy+'-'+pad2(m[1])+'-'+pad2(m[2]);}
   m=str.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/i);
   if(m)return m[3]+'-'+pad2(MONTHS[m[1].slice(0,3).toLowerCase()])+'-'+pad2(m[2]);
   m=str.match(/(\d{1,2})(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(\d{2,4})/i);
   if(m){var y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+pad2(MONTHS[m[2].toLowerCase()])+'-'+pad2(m[1]);}
   return null;
 }
+
+function cleanEmailText(text){
+  var s=String(text||'');
+  s=s.replace(/[\u200b-\u200f\ufeff\u00ad]/g,'');
+  s=s.replace(/<style[\s\S]*?<\/style>/gi,' ').replace(/<script[\s\S]*?<\/script>/gi,' ');
+  s=s.replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|tr|table|li|h[1-6])>/gi,'\n')
+     .replace(/<\/(td|th)>/gi,' ').replace(/<[^>]+>/g,' ');
+  s=s.replace(/&#x([0-9a-f]+);/gi,function(_,h){return String.fromCharCode(parseInt(h,16));})
+     .replace(/&#(\d+);/g,function(_,d){return String.fromCharCode(+d);})
+     .replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>')
+     .replace(/&quot;/gi,'"').replace(/&apos;/gi,"'").replace(/&dollar;/gi,'$')
+     .replace(/&minus;|&ndash;|&mdash;/gi,'-');
+  s=s.replace(/\u00a0/g,' ');
+  return s.split(/\r?\n/).map(function(l){return l.replace(/[ \t]+/g,' ').trim();}).join('\n');
+}
+var TICKER_STOP={THE:1,AND:1,FOR:1,YOU:1,YOUR:1,USD:1,CAD:1,CALL:1,PUT:1,EST:1,EDT:1,ET:1,AM:1,PM:1,TOTAL:1,TYPE:1,TIME:1,DATE:1,ACCOUNT:1,MARGIN:1,MARKET:1,LIMIT:1,ORDER:1,FILLED:1,SHARES:1,CONTRACTS:1,PRICE:1,EXPIRY:1};
+function parseLabelledConfirmation(text,fallbackDate){
+  var s=cleanEmailText(text);if(!s.trim())return null;
+  var flat=s.replace(/\n/g,' ');
+  var side=null,action='';
+  var am=flat.match(/\b(?:type|action|transaction(?: type)?|side|order type)\s*:?\s*((?:market|limit|stop(?: limit)?)?\s*(?:buy|sell)(?:\s+to\s+(?:open|close))?|bot|sld|bought|sold|purchase|sale)\b/i)
+    ||flat.match(/\b((?:buy|sell)\s+to\s+(?:open|close))\b/i)
+    ||flat.match(/\b(BOT|SLD)\b/)
+    ||flat.match(/\b(bought|sold|purchased)\b/i);
+  if(am){action=am[1];side=/sell|sld|sold|sale/i.test(action)?'sell':'buy';}
+  if(!side)return null;
+  var qm=flat.match(/\b(?:contracts?|shares?|quantity|qty|filled(?: quantity| qty)?|order quantity)\s*:?\s*([\d,]*\.?\d+)/i)
+    ||flat.match(/\b(?:buy|sell)\s+to\s+(?:open|close)\s+([\d,]*\.?\d+)/i)
+    ||flat.match(/\b(?:bought|sold|buy|sell|bot|sld|purchased)\s+([\d,]*\.?\d+)\s+(?:contracts?|shares?|units?)?\b/i)
+    ||flat.match(/\b([\d,]*\.?\d+)\s+(?:contracts?|shares?)\b/i);
+  var qty=qm?parseFloat(qm[1].replace(/,/g,'')):null;
+  var price=null,currency='';
+  var priceRe=/\b(?:average price|avg\.? price|fill price|filled price|execution price|executed price|price per share|share price|unit price|price)\s*:?\s*(US\$|CA\$|USD|CAD|\$)?\s*\$?\s*([\d,]*\.?\d+)\s*(USD|CAD)?/gi;
+  var pm;
+  while((pm=priceRe.exec(flat))!==null){
+    if(/strike\s*$/i.test(flat.slice(Math.max(0,pm.index-8),pm.index)))continue;
+    price=parseFloat(pm[2].replace(/,/g,''));
+    var cur=(pm[1]||'')+(pm[3]||'');
+    currency=/CA\$|CAD/i.test(cur)?'CAD':(/US\$|USD/i.test(cur)?'USD':'');
+    break;
+  }
+  if(price==null){
+    pm=flat.match(/\b(?:filled|executed)\s+at\s+(US\$|CA\$|USD|CAD|\$)?\s*\$?\s*([\d,]*\.?\d+)\s*(USD|CAD)?/i)
+      ||flat.match(/@\s*(US\$|CA\$|USD|CAD|\$)?\s*\$?\s*([\d,]*\.?\d+)\s*(USD|CAD)?/i)
+      ||flat.match(/\bat\s+(US\$|CA\$|USD|CAD|\$)\s*\$?\s*([\d,]*\.?\d+)\s*(USD|CAD)?/i);
+    if(pm){price=parseFloat(pm[2].replace(/,/g,''));
+      var cur2=(pm[1]||'')+(pm[3]||'');
+      currency=/CA\$|CAD/i.test(cur2)?'CAD':(/US\$|USD/i.test(cur2)?'USD':'');}
+  }
+  if(!currency){
+    var tm=flat.match(/\btotal\s+(?:cost|proceeds|value|amount)\s*:?\s*(US\$|CA\$|USD|CAD|\$)/i);
+    if(tm)currency=/CA\$|CAD/i.test(tm[1])?'CAD':(/US\$|USD/i.test(tm[1])?'USD':'');
+  }
+  if(!currency)currency=/\bCAD\b|CA\$/i.test(flat)?'CAD':'USD';
+  var ticker=null,strike='',optType=null,expiry='';
+  var occ=flat.match(/\b([A-Z]{1,6})(\d{6})([CP])(\d{8})\b/);
+  if(occ){var o=parseOccSymbol(occ[0]);ticker=o.ticker;strike=o.strike;optType=o.type;expiry=o.expiry;}
+  var DATEPAT='(?:\\d{1,2}\\/\\d{1,2}\\/\\d{2,4}|\\d{1,2}(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\d{2,4}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?\\s+\\d{1,2},?\\s+\\d{4}|\\d{4}-\\d{2}-\\d{2})';
+  if(!ticker){
+    var hm=flat.match(new RegExp('\\b([A-Z]{1,6}(?:\\.[A-Z]{1,3})?)\\s+('+DATEPAT+')\\s+\\$?\\s*([\\d,]+(?:\\.\\d+)?)\\s*([Cc]all|[Pp]ut|[CP])\\b','i'))
+      ||flat.match(/\b([A-Z]{1,6}(?:\.[A-Z]{1,3})?)\s+\$?\s*([\d,]+(?:\.\d+)?)\s+([Cc]all|[Pp]ut)\b/);
+    if(hm){
+      ticker=hm[1].toUpperCase();
+      if(hm.length>4){expiry=parseAnyDate(hm[2])||'';strike=hm[3].replace(/,/g,'');
+        optType=/^(call|c)$/i.test(hm[4])?'long-call':'long-put';}
+      else{strike=hm[2].replace(/,/g,'');
+        optType=/^call$/i.test(hm[3])?'long-call':'long-put';}
+    }
+  }
+  if(!ticker){
+    var sm=flat.match(/\b(?:symbol|ticker|underlying|security|stock|instrument)\s*:?\s*\(?([A-Z]{1,6}(?:\.[A-Z]{1,3})?)\)?\b/i);
+    if(sm&&sm[1]!==sm[1].toUpperCase())sm=null;
+    sm=sm||flat.match(/\(([A-Z]{1,6}(?:\.[A-Z]{1,3})?)\)/)
+      ||flat.match(/\b(?:[Bb]ought|[Ss]old|[Bb]uy|[Ss]ell|BOT|SLD|[Pp]urchased)\s+[\d,.]+\s+(?:contracts?|shares?|units?)?\s*(?:of\s+)?\$?([A-Z]{1,6}(?:\.[A-Z]{1,3})?)\b/)
+      ||flat.match(/\b(?:shares?|contracts?)\s+of\s+\$?([A-Z]{1,6}(?:\.[A-Z]{1,3})?)\b/);
+    if(sm)ticker=sm[1].toUpperCase();
+  }
+  if(!ticker){
+    var lines=s.split('\n');
+    for(var i=0;i<lines.length;i++){
+      var lm=lines[i].match(/^([A-Z]{1,6}(?:\.[A-Z]{1,3})?)$/);
+      if(lm&&!TICKER_STOP[lm[1]]){ticker=lm[1];break;}
+    }
+  }
+  if(!ticker||TICKER_STOP[ticker]||!qty||price==null||!isFinite(price))return null;
+  if(!strike){
+    var stm=flat.match(/\bstrike(?: price)?\s*:?\s*\$?\s*([\d,]+(?:\.\d+)?)/i);
+    if(stm)strike=stm[1].replace(/,/g,'');
+  }
+  if(!optType&&strike){
+    var cpm=flat.match(/\b(call|put)\b/i);
+    if(cpm)optType=/call/i.test(cpm[1])?'long-call':'long-put';
+  }
+  if(!expiry){
+    var em=flat.match(new RegExp('\\b(?:expiry|expiration|expires|exp\\.? date|expiry date)\\s*:?\\s*('+DATEPAT+')','i'))
+      ||flat.match(new RegExp('\\bexpir\\w*\\s+('+DATEPAT+')','i'));
+    if(em)expiry=parseAnyDate(em[1])||'';
+  }
+  var date='',timeStr='';
+  var dateRe=new RegExp('\\b(?:trade date|execution (?:date|time)|filled (?:at|on)|date\\/time|time|date)\\s*:?\\s*('+DATEPAT+')(?:,?\\s+(\\d{1,2}:\\d{2}(?::\\d{2})?\\s*(?:AM|PM)?))?','gi');
+  var dm;
+  while((dm=dateRe.exec(flat))!==null){
+    if(/(expiry|expiration|exp\.?)\s*$/i.test(flat.slice(Math.max(0,dm.index-12),dm.index)))continue;
+    date=parseAnyDate(dm[1])||'';timeStr=dm[2]||'';break;
+  }
+  if(!date)date=fallbackDate||parseAnyDate(flat)||'';
+  var type=optType||'shares';
+  if(type!=='shares'&&!strike)type='shares';
+  var sourceId=[date,timeStr,ticker,side,qty,price,strike,expiry].join('|');
+  return{id:'em_'+sourceId.replace(/[^A-Za-z0-9]+/g,'_'),
+    date:date,ticker:ticker,type:type,currency:currency,
+    strike:type==='shares'?'':strike,expiry:type==='shares'?'':expiry,
+    entry:side==='buy'?price:'',exit:side==='sell'?price:'',
+    size:qty,fees:'',pnlOverride:'',setup:'email import',
+    notes:'Email confirmation · '+(action||side)+' '+qty+' @ '+price,shot:'',
+    side:side,source:'Email',sourceId:sourceId};
+}
+function isOpenLeg(t){return t&&t.entry!==''&&t.entry!=null&&(t.exit===''||t.exit==null);}
+function isCloseLeg(t){return t&&t.exit!==''&&t.exit!=null&&(t.entry===''||t.entry==null);}
+function legMatch(a,b){
+  if(!a||!b)return false;
+  function num(v){return v===''||v==null?'':String(parseFloat(v));}
+  return String(a.ticker).toUpperCase()===String(b.ticker).toUpperCase()
+    &&a.type===b.type&&num(a.strike)===num(b.strike)
+    &&(a.expiry||'')===(b.expiry||'')
+    &&parseFloat(a.size)===parseFloat(b.size)
+    &&(a.currency||'USD')===(b.currency||'USD');
+}
+function pairLegs(openLeg,closeLeg){
+  var paired=Object.assign({},openLeg);
+  paired.exit=closeLeg.exit;
+  paired.date=closeLeg.date||openLeg.date;
+  paired.side='buy';
+  paired.legSourceIds=[openLeg.sourceId,closeLeg.sourceId].filter(Boolean);
+  paired.sourceId=paired.legSourceIds.join('+')||openLeg.sourceId;
+  paired.id=openLeg.id;
+  paired.notes='Email confirmation · opened '+(openLeg.date||'')+' @ '+openLeg.entry+
+    ' · closed '+(closeLeg.date||'')+' @ '+closeLeg.exit;
+  return paired;
+}
+function pairIncomingLegs(list){
+  var items=(list||[]).slice(),out=[],used={};
+  items.forEach(function(t,i){
+    if(used[i])return;
+    if(isOpenLeg(t)){
+      for(var j=0;j<items.length;j++){
+        if(j===i||used[j])continue;
+        var c=items[j];
+        if(isCloseLeg(c)&&legMatch(t,c)&&(!c.date||!t.date||c.date>=t.date)){
+          out.push(pairLegs(t,c));used[i]=1;used[j]=1;return;
+        }
+      }
+    }
+    if(isCloseLeg(t)){
+      for(var k=0;k<items.length;k++){
+        if(k===i||used[k])continue;
+        var o=items[k];
+        if(isOpenLeg(o)&&legMatch(o,t)&&(!t.date||!o.date||t.date>=o.date)){
+          out.push(pairLegs(o,t));used[i]=1;used[k]=1;return;
+        }
+      }
+    }
+    out.push(t);used[i]=1;
+  });
+  return out;
+}
+function prepareImportPreview(existing,incoming){
+  var res=dedupeImports(incoming||[],existing||[]);
+  return{fresh:pairIncomingLegs(res.fresh),dupes:res.dupes};
+}
+function mergeImportLegs(existing,incoming){
+  var trades=(existing||[]).map(function(t){return Object.assign({},t);});
+  var res=dedupeImports(incoming||[],trades);
+  var paired=pairIncomingLegs(res.fresh);
+  var fresh=[],merged=0,applied=0;
+  paired.forEach(function(t){
+    if(isCloseLeg(t)||isOpenLeg(t)){
+      for(var i=0;i<trades.length;i++){
+        var ex=trades[i];
+        var matches=isCloseLeg(t)
+          ?(isOpenLeg(ex)&&legMatch(ex,t)&&(!t.date||!ex.date||t.date>=ex.date))
+          :(isCloseLeg(ex)&&legMatch(t,ex)&&(!ex.date||!t.date||ex.date>=t.date));
+        if(matches){
+          var combined=isCloseLeg(t)?pairLegs(ex,t):pairLegs(t,ex);
+          combined.id=ex.id;
+          trades[i]=combined;fresh.push(combined);merged++;applied++;
+          return;
+        }
+      }
+    }
+    trades.push(t);fresh.push(t);
+    applied+=(t.legSourceIds&&t.legSourceIds.length>1)?2:1;
+  });
+  return{trades:trades,fresh:fresh,added:applied,dupes:res.dupes,merged:merged};
+}
+
 function parseConfirmationEmail(text,fallbackDate){
   if(!text)return[];
-  var out=[],lines=String(text).split(/\r?\n/);
-  var emailDate=parseAnyDate(text)||fallbackDate||'';
+  var cleaned=cleanEmailText(text);
+  var fillLineCount=cleaned.split('\n').filter(function(l){
+    return /\b(BOT|SLD|bought|sold)\b/i.test(l)&&/@|\bat\s+\$/.test(l);}).length;
+  if(fillLineCount<=1){
+    var labelled=parseLabelledConfirmation(cleaned,fallbackDate);
+    if(labelled)return[labelled];
+  }
+  var out=[],lines=cleaned.split(/\r?\n/);
+  var emailDate=fallbackDate||parseAnyDate(cleaned)||'';
   lines.forEach(function(rawLine,li){
     var line=rawLine.trim();if(line.length<8)return;
     var sideM=line.match(/\b(bought|buy|bot|purchased|purchase)\b/i)?'buy':
@@ -758,7 +967,7 @@ function parseConfirmationEmail(text,fallbackDate){
     if(!sideM)return;
     /* quantity + ticker, several broker styles */
     var qty=null,ticker=null,strike='',expiry='',optType=null;
-    var m=line.match(/\b(?:bought|sold|buy|sell|bot|sld|purchased)\s+([\d,]*\.?\d+)\s+(?:contracts?|shares?|units?)?\s*(?:of\s+)?\$?([A-Z]{1,6})\b/i);
+    var m=line.match(/\b(?:bought|sold|buy|sell|bot|sld|purchased)\s+([\d,]*\.?\d+)\s+(?:contracts?|shares?|units?)?\s*(?:of\s+)?\$?([A-Z]{1,6}(?:\.[A-Z]{1,3})?)\b/i);
     if(m){qty=parseFloat(m[1].replace(/,/g,''));ticker=m[2].toUpperCase();}
     if(!ticker){m=line.match(/\b(?:bot|sld)\s+([\d,]*\.?\d+)\s+([A-Z]{1,6})\s+(\d{1,2}(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\d{2,4})\s+([\d.]+)\s+([CP])\b/i);
       if(m){qty=parseFloat(m[1].replace(/,/g,''));ticker=m[2].toUpperCase();expiry=parseAnyDate(m[3])||'';strike=m[4];
@@ -773,13 +982,13 @@ function parseConfirmationEmail(text,fallbackDate){
     if(!expiry){var em=line.match(/expir\w*\s+([A-Za-z]{3,9}\.?\s+\d{1,2},?\s+\d{4}|\d{1,2}\/\d{1,2}\/\d{4}|\d{4}-\d{2}-\d{2})/i);
       if(em)expiry=parseAnyDate(em[1])||'';}
     /* price: "@ $1.25", "at $250.00", "for 1.25" */
-    var pm=line.match(/(?:@|at|for)\s*\$?\s*([\d,]*\.?\d+)/i);
+    var pm=line.match(/(?:@|filled at|executed at|at|for)\s*(?:US\$|CA\$)?\s*\$?\s*([\d,]*\.?\d+)/i);
     if(!pm)return;
     var price=parseFloat(pm[1].replace(/,/g,''));
     if(!qty||!isFinite(price))return;
     var lineDate=parseAnyDate(line);
     var date=(lineDate&&lineDate!==expiry)?lineDate:emailDate;
-    var currency=/\bCAD\b/.test(line)?'CAD':'USD';
+    var currency=/\bCAD\b|CA\$/.test(line)?'CAD':'USD';
     var sourceId=[date,ticker,sideM,qty,price,strike,expiry].join('|');
     out.push({id:'em_'+sourceId.replace(/[^A-Za-z0-9]+/g,'_'),
       date:date,ticker:ticker,type:optType||'shares',currency:currency,
@@ -799,8 +1008,7 @@ function gmailSyncMode(settings){
   return settings.gmailAutoImport===false?'preview':'auto';
 }
 function applyAutoImport(existing,incoming){
-  var res=dedupeImports(incoming||[],existing||[]);
-  return{trades:(existing||[]).concat(res.fresh),fresh:res.fresh,added:res.fresh.length,dupes:res.dupes};
+  return mergeImportLegs(existing||[],incoming||[]);
 }
 function tradesOnDate(list,date){
   return (list||[]).filter(function(t){return t.date===date;});
@@ -894,7 +1102,7 @@ function focusCalendarOnTrades(list){
     calCursor=new Date(+p[0],+p[1]-1,1);}
 }
 function showImportPreview(list,sourceLabel){
-  var res=dedupeImports(list,state.trades);
+  var res=prepareImportPreview(state.trades,list);
   pendingImports=res.fresh;pendingImportSource=sourceLabel||'';
   var card=$('importPreviewCard');
   if(!res.fresh.length){
@@ -920,7 +1128,8 @@ $('importConfirm').addEventListener('click',function(){
   document.querySelectorAll('#importPreview input[data-imp]').forEach(function(cb){
     if(cb.checked)picked.push(pendingImports[+cb.dataset.imp]);});
   if(!picked.length){toast('Nothing selected');return;}
-  state.trades=state.trades.concat(picked);
+  var mergeRes=mergeImportLegs(state.trades,picked);
+  state.trades=mergeRes.trades;
   if(pendingImportSource==='Gmail'){
     state.settings.gmailFirstSyncDone=true;
     state.settings.gmailAutoImport=true;
@@ -929,7 +1138,7 @@ $('importConfirm').addEventListener('click',function(){
   }
   save();focusCalendarOnTrades(picked);
   pendingImports=[];pendingImportSource='';$('importPreviewCard').style.display='none';
-  renderAll();toast('Added '+picked.length+' trade(s) ✓');
+  renderAll();toast('Added '+mergeRes.added+' fill(s)'+(mergeRes.merged?' ('+mergeRes.merged+' merged into open trade)':'')+' ✓');
 });
 $('importCancel').addEventListener('click',function(){
   pendingImports=[];pendingImportSource='';$('importPreviewCard').style.display='none';toast('Import cancelled — nothing added');
@@ -1130,8 +1339,7 @@ function gmailMessageText(msg){
     (part.parts||[]).forEach(walk);
   }
   walk(msg&&msg.payload);
-  var body=plain||html.replace(/<br\s*\/?>/gi,'\n').replace(/<\/p>/gi,'\n')
-    .replace(/<[^>]+>/g,' ').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&');
+  var body=plain?cleanEmailText(plain):cleanEmailText(html);
   return (subject?subject+'\n':'')+(body||(msg&&msg.snippet)||'');
 }
 function gmailFinishSync(trades,foundCount){
@@ -1168,8 +1376,8 @@ function gmailSearchAndParse(){
   if(!gmailToken){st.textContent='Connect Gmail first.';return Promise.resolve();}
   gmailSyncing=true;
   st.textContent='Searching Gmail for trade confirmations from the last 60 days…';
-  var q=encodeURIComponent('(trade confirmation OR "order filled" OR "fill confirmation" OR "you bought" OR "you sold" OR "order executed") newer_than:60d');
-  return fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages?q='+q+'&maxResults=50',
+  var q=encodeURIComponent('((from:notifications@o.wealthsimple.com subject:filled) OR from:(wealthsimple.com OR questrade.com OR interactivebrokers.com OR td.com OR rbc.com OR bmo.com OR scotiabank.com OR schwab.com OR fidelity.com OR robinhood.com OR etrade.com OR tastytrade.com OR webull.com OR alpaca.markets) OR subject:(filled OR confirmation OR executed OR "trade confirmation" OR "order filled") OR "trade confirmation" OR "order filled" OR "fill confirmation" OR "you bought" OR "you sold" OR "order executed") newer_than:60d');
+  return fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages?q='+q+'&maxResults=100',
     {headers:{Authorization:'Bearer '+gmailToken}})
   .then(function(r){
     if(r.status===401||r.status===403)throw new Error('AUTH_EXPIRED');
@@ -1363,7 +1571,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.0.6',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.0.7',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
