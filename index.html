@@ -51,6 +51,18 @@ textarea{min-height:64px}
 .day .pl{font-size:13px;font-weight:900;margin-top:4px;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.03em}.day .pl.pl-m{font-size:12px}.day .pl.pl-l{font-size:10.5px}.day .pl.pl-xl{font-size:9.5px}.day .pl .cents{font-size:.65em;vertical-align:super;line-height:0}
 .day .cnt{font-size:11px;font-weight:700;opacity:.78;margin-top:2px;line-height:1.15}
 @media(max-width:560px){.day{min-height:80px;padding:6px 2px 15px}.day .n{font-size:15px}.day .pl{font-size:12px}.day .pl.pl-m{font-size:11px}.day .pl.pl-l{font-size:9px}.day .pl.pl-xl{font-size:8px}.day .pl .cents{font-size:.65em;vertical-align:super;line-height:0;font-weight:800}.day .cnt{font-size:10px}.cal{gap:4px;margin-left:-4px;margin-right:-4px}}
+.day.holiday{background:rgba(168,85,247,.30)!important;border-color:rgba(192,132,252,.75)}
+.day.early{background:rgba(255,209,102,.22)!important;border-color:rgba(255,209,102,.8)}
+.day .mkt{display:inline-block;margin-top:3px;padding:1px 5px;border-radius:999px;font-size:9.5px;font-weight:900;line-height:1.25;white-space:nowrap}
+.day .mkt.closed{background:#a855f7;color:#fff}.day .mkt.earlyclose{background:#ffd166;color:#3a2a00}
+@media(max-width:560px){.day .mkt{font-size:8.5px;padding:1px 4px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:12px;opacity:.9}
+.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.mkt-banner{border-radius:12px;padding:10px 12px;margin:0 0 10px;font-weight:800;font-size:14px;line-height:1.45}
+.mkt-banner.holiday{background:rgba(168,85,247,.22);border:1px solid rgba(192,132,252,.8)}
+.mkt-banner.early{background:rgba(255,209,102,.16);border:1px solid rgba(255,209,102,.8)}
+.mkt-banner.open{background:rgba(46,229,157,.10);border:1px solid rgba(46,229,157,.45)}
+.mkt-banner.weekend{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2)}
 .day .dots{position:absolute;bottom:6px;left:6px;display:flex;gap:3px}
 .dot{width:7px;height:7px;border-radius:50%}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}td:last-child,th:last-child{text-align:right}
@@ -150,7 +162,14 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <div class="card"><div class="cal-head"><button class="btn ghost small" id="calPrev">‹</button>
 <h2 id="calTitle" style="margin:0"></h2><button class="btn ghost small" id="calNext">›</button></div>
 <div class="cal" id="calGrid"></div>
-<p class="muted">Green = up day. Red = down day. Dots = market events. 💵 = cash in or out. Tap a day, then tap a trade to open it.</p></div>
+<div class="legend" aria-label="Calendar legend">
+<span><i style="background:rgba(46,229,157,.65)"></i>Up day</span>
+<span><i style="background:rgba(255,77,94,.65)"></i>Down day</span>
+<span><i style="background:#a855f7"></i>Closed — NYSE holiday</span>
+<span><i style="background:#ffd166"></i>Early close 1 PM ET</span>
+<span><i style="background:#4fc3f7;border-radius:50%"></i>Market events</span>
+<span>💵 Cash in or out</span></div>
+<p class="muted">Tap a day, then tap a trade to open it.</p></div>
 <div class="card" id="dayCard"><h2 id="dayTitle">Day</h2><div id="dayBody"></div>
 <details class="mini" id="gammaBox"><summary>Gamma levels</summary>
 <div class="grid3"><div><label>Call wall</label><input id="dCall" inputmode="decimal" placeholder="680"></div>
@@ -302,7 +321,7 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.0.25</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.0.26</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -346,7 +365,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.0.25 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.0.26 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -422,8 +441,20 @@ addEv(["2026-01-16","2026-02-20","2026-03-20","2026-04-17","2026-05-15","2026-06
 addEv(["2026-01-01","2026-01-19","2026-02-16","2026-04-03","2026-05-25","2026-06-19","2026-07-03","2026-09-07","2026-11-26","2026-12-25",
 "2027-01-01","2027-01-18","2027-02-15","2027-03-26","2027-05-31","2027-06-18","2027-07-05","2027-09-06","2027-11-25","2027-12-24"],'holiday','Market closed','');
 addEv(["2026-11-27","2026-12-24","2027-11-26"],'half','Early close 1:00 p.m. ET','1:00 p.m. ET');
-var EV_COLOR={fomc:'#b388ff',cpi:'#ffb74d',jobs:'#4fc3f7',opex:'#ffd166',holiday:'#9e9e9e',half:'#81c784'};
+var EV_COLOR={fomc:'#b388ff',cpi:'#ffb74d',jobs:'#4fc3f7',opex:'#ffd166',holiday:'#a855f7',half:'#ffd166'};
 function eventsOn(date){return EVENTS.filter(function(e){return e.date===date;});}
+function marketStatus(ds){
+  var evs=eventsOn(ds);
+  if(evs.some(function(e){return e.kind==='holiday';}))
+    return {kind:'holiday',cell:'Closed',banner:'🟣 Market closed all day — NYSE holiday. Regular session 9:30 AM–4:00 PM ET does not open.'};
+  if(evs.some(function(e){return e.kind==='half';}))
+    return {kind:'early',cell:'Early close 1 PM',banner:'🟡 Early close — market opens 9:30 AM ET and closes 1:00 PM ET.'};
+  var d=new Date(ds+'T12:00:00'),dow=d.getDay();
+  if(dow===0||dow===6)return {kind:'weekend',cell:'',banner:'Market closed — weekend.'};
+  if(ds>='2026-01-01'&&ds<='2027-12-31')
+    return {kind:'open',cell:'',banner:'🟢 Market open 9:30 AM–4:00 PM ET.'};
+  return {kind:'',cell:'',banner:''};
+}
 
 /* ---- Rendering ---- */
 function statBox(k,v,cls){return '<div class="stat"><div class="k">'+k+'</div><div class="v '+(cls||'')+'">'+v+'</div></div>';}
@@ -583,8 +614,11 @@ function renderCal(){
     var dayEntries=tradesOnDate(state.trades,ds);
     var tradeCount=dayEntries.filter(function(t){return !isCash(t);}).length;
     var plTxt=pnl!=null?fmtCell(pnl):'';
-    html+='<div class="day'+(out?' out':'')+(ds===todayStr()?' today':'')+(ds===selDay?' sel':'')+'" data-day="'+ds+'" style="'+bg+'">'+
-      '<div class="n">'+d.getDate()+'</div>'+(pnl!=null?'<div class="pl'+plClass(plTxt)+'">'+fmtCellHtml(plTxt)+'</div>':'')+
+    var mkt=marketStatus(ds);
+    html+='<div class="day'+(out?' out':'')+(ds===todayStr()?' today':'')+(ds===selDay?' sel':'')+(mkt.kind==='holiday'?' holiday':mkt.kind==='early'?' early':'')+'" data-day="'+ds+'" style="'+bg+'">'+
+      '<div class="n">'+d.getDate()+'</div>'+
+      (mkt.cell?'<div><span class="mkt '+(mkt.kind==='holiday'?'closed':'earlyclose')+'">'+mkt.cell+'</span></div>':'')+
+      (pnl!=null?'<div class="pl'+plClass(plTxt)+'">'+fmtCellHtml(plTxt)+'</div>':'')+
       (tradeCount?'<div class="cnt">'+tradeCount+' trade'+(tradeCount===1?'':'s')+'</div>':'')+
       (hasCash?'<div class="cnt">💵 '+fmtCell(cashDay)+'</div>':'')+
       '<div class="dots">'+dots+'</div></div>';
@@ -604,7 +638,9 @@ function renderDay(){
   $('dayTitle').textContent='🗓️ '+selDay+(list.length?' · P&L '+fmt(s.total,state.settings.currency):'')+
     (hasCashDay?' · Cash '+fmt(cashTotal,state.settings.currency):'');
   var delBtn=$('dayDelete');if(delBtn)delBtn.disabled=!list.length;
+  var mkt=marketStatus(selDay);
   $('dayBody').innerHTML=
+    (mkt.banner?'<div class="mkt-banner '+mkt.kind+'">'+esc(mkt.banner)+'</div>':'')+
     (evs.length?evs.map(function(e){return '<div class="ev"><span class="dot" style="background:'+EV_COLOR[e.kind]+';margin-top:5px"></span><div><b>'+esc(e.label)+'</b>'+(e.time?' <span class="muted">'+esc(e.time)+'</span>':'')+'</div></div>';}).join(''):'')+
     (list.length?list.map(dayTradeRow).join(''):'<p class="muted">No trades this day.</p>');
   document.querySelectorAll('#dayBody .day-trade').forEach(function(el){
@@ -1954,7 +1990,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.0.25',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.0.26',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
