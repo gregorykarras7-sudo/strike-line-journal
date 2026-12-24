@@ -1,6 +1,6 @@
 {
   "background_color": "#0a1020",
-  "description": "The Strike Line MVP Trading Journal: trading journal and market calendar \u2014 log trades, calendar heatmap, expectancy stats, FOMC/CPI/OPEX events. Free and private.",
+  "description": "The Strike Line MVP Trading Journal \u2014 Auto trading journal and market calendar \u2014 log trades, calendar heatmap, expectancy stats, FOMC/CPI/OPEX events. Free.",
   "display": "standalone",
   "icons": [
     {
@@ -15,5 +15,5 @@
   "short_name": "Strike Line Journal",
   "start_url": "./index.html",
   "theme_color": "#0a1020",
-  "version": "1.0.22"
+  "version": "1.0.23"
 }

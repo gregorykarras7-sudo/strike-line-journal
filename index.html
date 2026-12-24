@@ -2,12 +2,12 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The Strike Line MVP Trading Journal</title>
-<meta name="description" content="The Strike Line MVP Trading Journal — log trades, see your calendar heatmap, track expectancy and never miss FOMC, CPI, jobs or OPEX. Free, private, local-first.">
+<meta name="description" content="The Strike Line MVP Trading Journal — Auto trading journal and market calendar. Log trades, see your calendar heatmap, track expectancy and never miss FOMC, CPI, jobs or OPEX. Free.">
 <meta name="theme-color" content="#0a1020">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <meta property="og:title" content="The Strike Line MVP Trading Journal">
-<meta property="og:description" content="The Strike Line MVP Trading Journal: log trades, calendar heatmap, expectancy stats, FOMC/CPI/OPEX calendar. Free and private.">
+<meta property="og:description" content="The Strike Line MVP Trading Journal — Auto trading journal and market calendar: log trades, calendar heatmap, expectancy stats, FOMC/CPI/OPEX calendar. Free.">
 <meta property="og:type" content="website"><meta property="og:image" content="og-card.svg">
 <style>
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -103,7 +103,7 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <div class="wrap">
 <header><img src="icon.svg" alt="The Strike Line MVP Trading Journal logo">
 <div><h1>THE STRIKE <span class="red">LINE</span> MVP <span class="grn">TRADING JOURNAL</span></h1>
-<div class="sub">Trading journal + market calendar · private, on your device</div></div></header>
+<div class="sub">Auto trading journal and market calendar</div></div></header>
 
 <div class="card" id="dashCard">
 <div class="grid3" id="dashStats"></div>
@@ -301,8 +301,8 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 </details>
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
-Education and record-keeping only — not financial advice. Your data stays on this device.<br>
-<span id="ver">v1.0.22</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+Education and record-keeping only — not financial advice.<br>
+<span id="ver">v1.0.23</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -346,7 +346,7 @@ Education and record-keeping only — not financial advice. Your data stays on t
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.0.22 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.0.23 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -1945,7 +1945,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.0.22',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.0.23',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();

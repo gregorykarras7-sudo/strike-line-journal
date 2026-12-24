@@ -1,6 +1,7 @@
-# The Strike Line MVP Trading Journal — v1.0.22
+# The Strike Line MVP Trading Journal — v1.0.23
 
-Trading journal + market calendar for The Strike Line audience. Single-file, local-first
+Auto trading journal and market calendar for The Strike Line audience.
+Slogan (Gregory, Dec 24, 2026): **Auto trading journal and market calendar** — header tagline, meta description, OG description, manifest description. Single-file, local-first
 (localStorage, no account), mobile-first PWA. Separate from PopMash Games.
 
 ## ⚠️ Name warning
@@ -176,6 +177,9 @@ HTTPS or localhost; plain file:// still runs the journal.
   a **Reconnect Gmail** button + status in Broker → Email sync. The Google account
   chooser only appears when Gregory taps Connect/Reconnect. Connected flag, mailbox
   email and last-sync time persist across refreshes; token stays memory-only.
+
+## v1.0.23 — Dec 24, 2026
+- Slogan “Auto trading journal and market calendar” as header tagline + meta/OG/manifest description; “private / data stays on this device” marketing lines removed from header/footer/tagline/meta (Privacy Policy link + page kept).
 
 ## v1.0.22 — Dec 24, 2026
 - Chart placement: Show chart on Journal / Calendar / Stats / Charts only (persisted, above trades/content), symbol persists, lazy-loads when its screen opens.
