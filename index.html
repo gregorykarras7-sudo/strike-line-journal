@@ -127,9 +127,8 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <nav class="tabs" role="tablist">
 <button data-tab="journal" aria-selected="true">📓 Journal</button>
 <button data-tab="calendar" aria-selected="false">🗓️ Calendar</button>
-<button data-tab="stats" aria-selected="false">📊 Stats</button>
-<button data-tab="events" aria-selected="false">⚡ Events</button>
 <button data-tab="charts" aria-selected="false">📈 Charts</button>
+<button data-tab="stats" aria-selected="false">📊 Stats</button>
 <button data-tab="broker" aria-selected="false">🔌 Broker</button>
 </nav>
 
@@ -181,6 +180,8 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <button class="btn ghost small" id="dayAddTrade">➕ Log trade this day</button>
 <button class="btn red small" id="dayDelete">🗑 Delete this day</button></div>
 <p class="muted">Delete this day removes only that day's entries. Your day notes stay. You can undo right after.</p></div>
+<div class="card" id="eventsCard"><h2>⚡ Market events — this month &amp; next</h2><div id="eventList"></div>
+<p class="muted">FOMC 2:00 p.m. ET. CPI and jobs 8:30 a.m. ET. Confirm dates before you trade an event.</p></div>
 </section>
 
 <section id="tab-stats" class="hidden">
@@ -190,11 +191,6 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <div class="card"><h2>🏷️ By ticker</h2><div id="byTicker"></div>
 <h2 style="margin-top:18px">📅 By weekday</h2><div id="byWeekday"></div></div>
 <div class="card"><h2>⭐ Pro — Coming soon</h2></div>
-</section>
-
-<section id="tab-events" class="hidden">
-<div class="card"><h2>⚡ Market events — this month &amp; next</h2><div id="eventList"></div>
-<p class="muted">FOMC 2:00 p.m. ET. CPI and jobs 8:30 a.m. ET. Confirm dates before you trade an event.</p></div>
 </section>
 
 
@@ -312,7 +308,7 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.3.2</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.3.3</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -356,7 +352,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.3.2 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.3.3 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -934,7 +930,7 @@ function loadChart(){
 document.querySelectorAll('.tabs button').forEach(function(b){
   b.addEventListener('click',function(){
     document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false');});
-    ['journal','calendar','stats','events','charts','broker'].forEach(function(k){
+    ['journal','calendar','charts','stats','broker'].forEach(function(k){
       $('tab-'+k).classList.toggle('hidden',k!==b.dataset.tab);});
     if(b.dataset.tab==='stats'){state.lastReview=todayStr();save();}
     currentTab=b.dataset.tab;maybeLoadChart();
@@ -1993,7 +1989,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.3.2',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.3.3',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
