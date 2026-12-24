@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.0.26
+# The Strike Line MVP Trading Journal — v1.0.27
 
 Auto trading journal and market calendar for The Strike Line audience.
 Slogan (Gregory, Dec 24, 2026): **Auto trading journal and market calendar** — header tagline, meta description, OG description, manifest description. Single-file, local-first
@@ -19,7 +19,7 @@ Domain/trademark checks still needed before public launch.
 - Calendar heatmap: green/red days by P&L, event dots, tap day → trades, day P&L,
   gamma levels (call wall / put wall / flip), day notes.
 - Stats: total P&L, win rate, avg win/loss, expectancy, profit factor, best/worst day,
-  equity curve (SVG), P&L by setup / ticker / weekday, journaling streak, weekend review prompt.
+  equity curve (SVG), P&L by ticker / weekday, journaling streak, weekend review prompt.
 - Economic calendar 2026–2027: FOMC decisions, CPI, jobs, monthly OPEX, NYSE holidays,
   early closes, Treasury auction note. Upcoming-events list.
 - CSV export + tolerant CSV import (header-name matching). Demo data button (labelled, one-tap clear).
@@ -177,6 +177,9 @@ HTTPS or localhost; plain file:// still runs the journal.
   a **Reconnect Gmail** button + status in Broker → Email sync. The Google account
   chooser only appears when Gregory taps Connect/Reconnect. Connected flag, mailbox
   email and last-sync time persist across refreshes; token stays memory-only.
+
+## v1.0.27 — Dec 24, 2026
+- Stats: By setup section removed (By ticker + By weekday kept; setup tags/filter unchanged).
 
 ## v1.0.26 — Dec 24, 2026
 - Calendar market status: purple NYSE holiday cells labelled Closed, gold early-close cells labelled Early close 1 PM, legend, day-view open/close times (regular 9:30 AM–4:00 PM ET, early 1:00 PM, holiday/weekend closed).

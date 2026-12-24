@@ -187,8 +187,7 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <div id="chartHost-stats"></div>
 <div class="card"><h2>📊 Performance</h2><div class="grid3" id="statGrid"></div>
 <h3>Equity curve</h3><div id="equity"></div></div>
-<div class="card"><h2>🎯 By setup</h2><div id="bySetup"></div>
-<h2 style="margin-top:18px">🏷️ By ticker</h2><div id="byTicker"></div>
+<div class="card"><h2>🏷️ By ticker</h2><div id="byTicker"></div>
 <h2 style="margin-top:18px">📅 By weekday</h2><div id="byWeekday"></div></div>
 <div class="card locked"><h2>🔬 Advanced analytics</h2>
 <div class="blur"><table><tr><td>Time-of-day edge</td><td>+$—</td></tr><tr><td>Gamma-regime expectancy</td><td>—R</td></tr><tr><td>Setup × ticker matrix</td><td>—</td></tr><tr><td>Drawdown &amp; risk of ruin</td><td>—%</td></tr></table></div>
@@ -321,7 +320,7 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.0.26</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.0.27</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -365,7 +364,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.0.26 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.0.27 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -472,7 +471,7 @@ function renderDash(){
   if(state.demo)note.push('👀 Demo data showing — tap "Clear demo" below to start fresh.');
   if(other>0)note.push(other+' entr'+(other===1?'y':'ies')+' in the other currency not included above.');
   var dow=new Date().getDay();
-  if((dow===0||dow===6)&&state.lastReview!==todayStr())note.push('🗓️ Weekend review: check Stats by setup — keep what pays, cut what doesn\'t.');
+  if((dow===0||dow===6)&&state.lastReview!==todayStr())note.push('🗓️ Weekend review: check Stats by ticker — keep what pays, cut what doesn\'t.');
   var next=EVENTS.filter(function(e){return e.date>=todayStr();}).sort(function(a,b){return a.date<b.date?-1:1;})[0];
   if(next)note.push('⚡ Next event: '+next.label+' — '+next.date+(next.time?' · '+next.time:''));
   $('dashNote').innerHTML=note.map(esc).join('<br>');
@@ -751,7 +750,6 @@ function renderStats(){
     statBox('Worst day',s.worstDay?fmt(s.worstDay.pnl):'—','neg')+
     (acct?statBox('Return on account',(s.total/acct*100).toFixed(1)+'%'):'');
   renderEquity(list,cur);
-  $('bySetup').innerHTML=groupTable(groupStats(list,function(t){return t.setup;}));
   $('byTicker').innerHTML=groupTable(groupStats(list,function(t){return (t.ticker||'').toUpperCase();}));
   var dowNames=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   $('byWeekday').innerHTML=groupTable(groupStats(list,function(t){
@@ -1990,7 +1988,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.0.26',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.0.27',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
