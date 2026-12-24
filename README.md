@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.4.4
+# The Strike Line MVP Trading Journal — v1.4.5
 
 Auto trading journal and market calendar for The Strike Line audience.
 Slogan (Gregory, Dec 24, 2026): **Auto trading journal and market calendar** — header tagline, meta description, OG description, manifest description. Single-file, local-first
@@ -12,7 +12,7 @@ Alternatives if wanted: StrikeLedger, Gamma Journal, StrikeLine Ledger, Wall & F
 Domain/trademark checks still needed before public launch.
 
 ## Features
-- **Intro video (v1.4.4):** 30-second captioned how-to MP4 (`how-to.mp4`, embedded lazy-loaded as `how-to-video.js` base64 so it pushes as text) opens in a modal on first visit, with Skip / Start journaling; replay any time from ❓ Help → ▶ Watch the 30-second how-to video. Existing users (already toured) are not forced to watch.
+- **Intro video (v1.4.5):** 66-second captioned how-to MP4 with slower slides (~10–13s each) and a British male narrator (`how-to.mp4`, embedded lazy-loaded as `how-to-video.js` base64 so it pushes as text) opens in a modal on first visit, with Skip / Start journaling; replay any time from ❓ Help → ▶ Watch the 1-minute how-to video. Existing users (already toured) are not forced to watch.
 - Trade log: add/edit/delete — date, ticker, type (long call/put, shares, futures, forex, perp),
   strike, expiry, entry/exit, size, fees, auto P&L (options ×100) + manual override,
   setup tags (gamma pin, wall rejection, auction fade, breakout, scalp, swing, custom),
@@ -135,6 +135,11 @@ HTTPS or localhost; plain file:// still runs the journal.
 4. Add slug to GoatCounter stats pipeline + App Analytics dashboard if desired.
 5. Polar account (Gregory: identity/payout verification) → Pro checkout wiring; never share secret keys in chat.
 6. Promote: Strike Line Shorts/Daily Zones descriptions + pinned comments with `?src=youtube`.
+
+## v1.4.5 — Dec 24, 2026
+- How-to video slowed down: slides ~10–13s each (66s total, was 30s) with a calm
+  British male narrator synced per slide, music ducked underneath. Help/modal copy
+  now says 1-minute video.
 
 ## v1.4.4 — Dec 24, 2026
 - QA fixes: Help follow copy adds X @TheStrikeLine; privacy policy notes Gmail sync
