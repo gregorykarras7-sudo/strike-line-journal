@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.0.27
+# The Strike Line MVP Trading Journal — v1.0.28
 
 Auto trading journal and market calendar for The Strike Line audience.
 Slogan (Gregory, Dec 24, 2026): **Auto trading journal and market calendar** — header tagline, meta description, OG description, manifest description. Single-file, local-first
@@ -302,3 +302,6 @@ HTTPS or localhost; plain file:// still runs the journal.
 - Gmail search broadened to broker senders (incl.
   `from:notifications@o.wealthsimple.com subject:filled`) and
   filled/confirmation/executed subjects; up to 100 messages per sync.
+
+## v1.0.28 — Dec 24, 2026
+Pro section stripped to '⭐ Pro — Coming soon' only, no pricing/features/waitlist until decided.

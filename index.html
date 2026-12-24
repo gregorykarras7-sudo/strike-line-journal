@@ -189,9 +189,7 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <h3>Equity curve</h3><div id="equity"></div></div>
 <div class="card"><h2>🏷️ By ticker</h2><div id="byTicker"></div>
 <h2 style="margin-top:18px">📅 By weekday</h2><div id="byWeekday"></div></div>
-<div class="card locked"><h2>🔬 Advanced analytics</h2>
-<div class="blur"><table><tr><td>Time-of-day edge</td><td>+$—</td></tr><tr><td>Gamma-regime expectancy</td><td>—R</td></tr><tr><td>Setup × ticker matrix</td><td>—</td></tr><tr><td>Drawdown &amp; risk of ruin</td><td>—%</td></tr></table></div>
-<div class="locktag">⭐ Pro feature — coming soon<br><span class="muted">Time-of-day edge, gamma-regime tagging, drawdown analysis, PDF reports.</span></div></div>
+<div class="card"><h2>⭐ Pro — Coming soon</h2></div>
 </section>
 
 <section id="tab-events" class="hidden">
@@ -308,19 +306,11 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <p class="muted">Columns are matched by name.</p></div>
 </details></section>
 
-<details class="cat" id="proBox"><summary>⭐ Pro <span class="hint">Coming soon</span></summary>
-<div class="card"><h2>⭐ Pro — Coming soon</h2><div class="price">
-<div class="stat"><div class="k">Free — forever</div><div class="amt">$0</div>
-<ul><li>Unlimited trade journal (on-device)</li><li>Calendar heatmap + gamma levels</li><li>Core stats &amp; equity curve</li><li>Economic calendar</li><li>CSV export / import</li><li>Alpaca broker fill import</li><li>Email confirmation + Gmail auto-sync*</li></ul></div>
-<div class="stat" style="outline:2px solid #ffd166"><div class="k">Pro — planned</div><div class="amt">$12<span style="font-size:15px">/mo</span></div>
-<ul><li>Cloud sync across devices</li><li>Advanced analytics (time-of-day, gamma regime)</li><li>More brokers + Outlook auto-sync</li><li>PDF performance reports</li><li>Priority support</li></ul></div></div>
-<div class="row"><a class="btn" style="text-align:center;text-decoration:none" href="mailto:gregorykarras7@gmail.com?subject=The%20Strike%20Line%20MVP%20Trading%20Journal%20Pro%20waitlist&body=Put%20me%20on%20the%20Pro%20waitlist!">✉️ Join the Pro waitlist</a></div>
-<p class="muted">Coming soon. Join the waitlist to hear first.</p></div>
-</details>
+<details class="cat" id="proBox"><summary>⭐ Pro — Coming soon</summary></details>
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.0.27</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.0.28</span> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -364,7 +354,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.0.27 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.0.28 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -1988,7 +1978,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.0.27',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.0.28',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
