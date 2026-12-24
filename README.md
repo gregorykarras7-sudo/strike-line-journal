@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.0.3
+# The Strike Line MVP Trading Journal — v1.0.4
 
 Trading journal + market calendar for The Strike Line audience. Single-file, local-first
 (localStorage, no account), mobile-first PWA. Separate from PopMash Games.
@@ -42,9 +42,11 @@ Domain/trademark checks still needed before public launch.
   that first confirm) with a “N fills synced” toast; Calendar/Stats/Journal re-render immediately
   and Calendar focuses the latest imported day. Turning Auto-import off restores preview-every-sync.
   Disconnect revokes the token when present and wipes it from memory + clears the connected flag.
-  Activation needs no code edit: paste a Google Cloud Web Client ID in Journal → Settings
-  (format-validated, stored in localStorage only). Empty/invalid ID = Connect disabled and honest
-  “not turned on yet” copy, never a fake connected state. Outlook/Microsoft Graph auto-sync is
+  **v1.0.4:** a built-in Google OAuth Web Client ID ships with the app, so email auto-sync is
+  ready — tap Connect Gmail. The Google app is in Testing mode: only approved test users,
+  including gregorykarras7@gmail.com, can connect until Google verification allows public
+  access. A valid Client ID pasted in Journal → Settings (format-validated, localStorage only)
+  overrides the built-in ID; clearing it falls back to built-in. Outlook/Microsoft Graph auto-sync is
   labelled coming soon; paste-confirmation works for Outlook today.
 - **Security model:** broker keys session-only by default (sessionStorage), remember-on-device is
   explicit opt-in with warning, keys sent only to the broker API, never logged/analytics,
@@ -53,8 +55,11 @@ Domain/trademark checks still needed before public launch.
 - CSV fallback with guided Wealthsimple (Profile → Documents → Generate document → Custom
   activity statement → Download CSV, web only, ~1,000 activities/file) + Questrade steps in-app.
 
-## Activating Gmail sync (Gregory, ~10 min, free)
-Exact steps also live in-app: Broker → Email sync → “Turn on email auto-sync”.
+## Gmail sync — ready (v1.0.4)
+Built-in Client ID is wired in: Broker → Email sync → **Connect Gmail (read-only)**.
+Google app is in Testing mode — only approved test users, including
+gregorykarras7@gmail.com, can connect until Google verification for public access.
+Optional own-Client-ID setup (exact steps also live in-app under “Email auto-sync is ready”):
 1. console.cloud.google.com → create/select project (e.g. “Strike Line Journal”).
 2. APIs & Services → Library → **Gmail API** → Enable.
 3. APIs & Services → OAuth consent screen (Google Auth Platform): External, app name
@@ -145,3 +150,11 @@ HTTPS or localhost; plain file:// still runs the journal.
 - In-app “Turn on email auto-sync” Google Cloud guide + paste Client ID field in Settings
   (validated, localStorage, no redeploy). Outlook/Microsoft labelled coming soon (Graph OAuth);
   paste-confirmation works today.
+
+## v1.0.4 — Dec 24, 2026
+
+- Built-in Google OAuth Web Client ID wired as the default, so Gmail email auto-sync is
+  ready out of the box: tap Connect Gmail (read-only). Settings Client ID still overrides
+  when a valid ID is saved; clearing the override falls back to the built-in ID.
+- Guide copy updated: Google app in Testing mode — only approved test users, including
+  gregorykarras7@gmail.com, can connect until Google verification allows public access.

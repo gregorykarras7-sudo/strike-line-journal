@@ -119,7 +119,7 @@ ol.steps{line-height:1.65;padding-left:20px}
 <h3>✉️ Email auto-sync</h3>
 <label>Google OAuth Client ID (for Gmail auto-sync)</label>
 <input id="googleClientId" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="123456789012-abc123.apps.googleusercontent.com">
-<p class="muted">Paste the Web Client ID from Google Cloud (exact steps in Broker → Email sync → “Turn on email auto-sync”). It is stored only in this browser and is not a password or secret. Saving a valid ID activates Connect Gmail with no app update needed.</p>
+<p class="muted"><b>Email auto-sync is ready</b> with a built-in Google Client ID — just tap <b>Broker → Email sync → Connect Gmail</b>. Optional: paste your own Web Client ID here to override the built-in one; it is stored only in this browser and is not a password or secret. Clear it to return to the built-in ID.</p>
 <div class="row"><button class="btn ghost small" id="googleClientSave">💾 Save Client ID</button>
 <button class="btn ghost small" id="googleClientClear">Clear Client ID</button></div>
 <div id="googleClientStatus" class="status" role="status"></div>
@@ -206,8 +206,9 @@ ol.steps{line-height:1.65;padding-left:20px}
 <button class="btn ghost" id="gmailSyncNow">↻ Sync Gmail now</button>
 <button class="btn ghost" id="gmailDisconnect">Disconnect Gmail</button></div>
 <div id="gmailStatus" class="status" role="status"></div>
-<h3>Turn on email auto-sync</h3>
-<p class="muted">One-time Google setup (about 10 minutes, free). This creates the public Client ID that lets this exact website ask Google for read-only Gmail permission. There is no client secret to paste.</p>
+<h3>Email auto-sync is ready</h3>
+<p class="muted">Tap <b>Connect Gmail (read-only)</b> above — no setup needed. The Google app is currently in <b>Testing</b> mode, so only approved test users, including <b>gregorykarras7@gmail.com</b>, can connect until Google verification allows public access. Other mailboxes can still use paste-confirmation import above.</p>
+<p class="muted"><b>Optional — use your own Google Client ID:</b> the one-time Google Cloud setup below (about 10 minutes, free) creates a public Client ID for this exact website. There is no client secret to paste; save your ID in Journal → Settings to override the built-in one.</p>
 <ol class="steps">
 <li>Go to <b>console.cloud.google.com</b> and create or select a project, e.g. <b>Strike Line Journal</b>.</li>
 <li>Open <b>APIs &amp; Services → Library</b>, search <b>Gmail API</b>, and tap <b>Enable</b>.</li>
@@ -251,7 +252,7 @@ ol.steps{line-height:1.65;padding-left:20px}
 
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice. Your data stays on this device.<br>
-<span id="ver">v1.0.3</span> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.0.4</span> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -295,7 +296,7 @@ Education and record-keeping only — not financial advice. Your data stays on t
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.0.3 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.0.4 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:''},demo:false,toured:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:''},p.settings||{});}}}catch(e){}
@@ -876,9 +877,10 @@ $('importFile').addEventListener('change',function(){
 
 
 /* ---- Broker connect + Email sync ---- */
-/* Optional built-in Google Cloud OAuth Web Client ID. Users can instead paste
-   their own Client ID in Settings; empty here never fakes a Gmail connection. */
-var GOOGLE_CLIENT_ID='';
+/* Built-in Google Cloud OAuth Web Client ID (public identifier, not a secret).
+   A valid Client ID saved in Settings overrides it; clearing the override
+   falls back to this built-in ID. */
+var GOOGLE_CLIENT_ID='793161270770-fpbcb0gpv7l9gmlvf9cm2mi9uf6vv9b1.apps.googleusercontent.com';
 var pendingImports=[];
 var pendingImportSource='';
 var gmailToken=null;
@@ -1062,7 +1064,7 @@ function gmailRender(){
   }else if(state.settings.gmailConnected){
     box.innerHTML='<p class="muted">Gmail was connected on this device. Auto-check on open will try to reconnect silently; if Google needs you, tap <b>Connect Gmail</b>. No token is stored.</p>';
   }else{
-    box.innerHTML='<p class="muted">Client ID saved. Tap <b>Connect Gmail (read-only)</b>, choose the mailbox that receives broker fills, and allow read-only access. First sync previews once; after that, fills can auto-import.</p>';
+    box.innerHTML='<p class="muted">✅ <b>Email auto-sync is ready.</b> Tap <b>Connect Gmail (read-only)</b>, choose the mailbox that receives broker fills, and allow read-only access. First sync previews once; after that, fills can auto-import. <b>Testing mode:</b> only approved test users, including gregorykarras7@gmail.com, can connect until Google verification allows public access.</p>';
   }
 }
 function gmailLoadGis(){
@@ -1273,7 +1275,7 @@ $('googleClientClear').addEventListener('click',function(){
   try{localStorage.removeItem(GOOGLE_CLIENT_ID_KEY);}catch(e){}
   gmailToken=null;state.settings.gmailConnected=false;save();
   $('googleClientId').value='';
-  $('googleClientStatus').textContent='Client ID cleared. Gmail auto-sync is off until a valid ID is saved.';
+  $('googleClientStatus').textContent='Override cleared. The built-in Client ID is active again — email auto-sync is ready; tap Connect Gmail in Broker → Email sync.';
   gmailRender();
 });
 gmailRender();
@@ -1344,7 +1346,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.0.3',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.0.4',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
