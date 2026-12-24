@@ -1,4 +1,4 @@
-# The Strike Line MVP Trading Journal — v1.4.3
+# The Strike Line MVP Trading Journal — v1.4.4
 
 Auto trading journal and market calendar for The Strike Line audience.
 Slogan (Gregory, Dec 24, 2026): **Auto trading journal and market calendar** — header tagline, meta description, OG description, manifest description. Single-file, local-first
@@ -12,6 +12,7 @@ Alternatives if wanted: StrikeLedger, Gamma Journal, StrikeLine Ledger, Wall & F
 Domain/trademark checks still needed before public launch.
 
 ## Features
+- **Intro video (v1.4.4):** 30-second captioned how-to MP4 (`how-to.mp4`, embedded lazy-loaded as `how-to-video.js` base64 so it pushes as text) opens in a modal on first visit, with Skip / Start journaling; replay any time from ❓ Help → ▶ Watch the 30-second how-to video. Existing users (already toured) are not forced to watch.
 - Trade log: add/edit/delete — date, ticker, type (long call/put, shares, futures, forex, perp),
   strike, expiry, entry/exit, size, fees, auto P&L (options ×100) + manual override,
   setup tags (gamma pin, wall rejection, auction fade, breakout, scalp, swing, custom),
@@ -135,7 +136,7 @@ HTTPS or localhost; plain file:// still runs the journal.
 5. Polar account (Gregory: identity/payout verification) → Pro checkout wiring; never share secret keys in chat.
 6. Promote: Strike Line Shorts/Daily Zones descriptions + pinned comments with `?src=youtube`.
 
-## v1.4.3 — Dec 24, 2026
+## v1.4.4 — Dec 24, 2026
 - QA fixes: Help follow copy adds X @TheStrikeLine; privacy policy notes Gmail sync
   coming soon for new users (already-connected keeps working, paste + CSV today);
   Pro details gets a one-line "Coming soon." body; og:url + absolute og:image +
