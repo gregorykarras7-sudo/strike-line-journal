@@ -277,12 +277,12 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 <div id="ofBuyBar" style="background:#26a69a;color:#fff;display:flex;align-items:center;padding:0 8px;width:50%;transition:width .3s;white-space:nowrap;overflow:hidden">🟢 Buyers 50%</div>
 <div id="ofSellBar" style="background:#ef5350;color:#fff;display:flex;align-items:center;justify-content:flex-end;padding:0 8px;flex:1;white-space:nowrap;overflow:hidden">Sellers 50% 🔴</div></div>
 <div id="ofChips" class="muted" style="margin:6px 0">Delta — · CVD — · last 60 seconds</div>
-<canvas id="ofCanvas" width="720" height="300" style="width:100%;background:#0b0e17;border-radius:12px"></canvas>
+<canvas id="ofCanvas" width="720" height="440" style="width:100%;background:#0b0e17;border-radius:12px"></canvas>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
 <div><h3 style="margin:4px 0">📚 Order book</h3><div id="ofBook" class="muted">—</div></div>
 <div><h3 style="margin:4px 0" id="ofTapeTitle">🐋 Big trades only (≥$5k)</h3><div id="ofTape" class="muted">—</div></div></div>
-<div id="ofBookBreak" class="muted" style="margin:10px 0 6px">📚 —</div>
-<canvas id="ofBookChart" width="720" height="200" style="width:100%;background:#0b0e17;border-radius:12px"></canvas>
+<div id="ofBookBreak" class="muted" style="margin:10px 0 6px;font-size:16px;line-height:1.5">📚 —</div>
+<canvas id="ofBookChart" width="720" height="560" style="width:100%;background:#0b0e17;border-radius:12px"></canvas>
 </div></details>
 </section>
 
@@ -385,10 +385,10 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 
 <div style="text-align:center;margin:18px 0 4px"><button type="button" class="social-btn" id="installHomeBtn">📲 Install on Home Screen</button></div>
 <div class="social-row"><a class="social-btn" href="https://youtube.com/@TheStrikeLine?src=journal" target="_blank" rel="noopener">▶️ YouTube</a><a class="social-btn" href="https://www.facebook.com/thestrikeline" target="_blank" rel="noopener">📘 Facebook</a><a class="social-btn" href="https://www.instagram.com/thestrikeline" target="_blank" rel="noopener">📸 Instagram @thestrikeline</a><a class="social-btn" href="https://x.com/TheStrikeLine" target="_blank" rel="noopener">𝕏 X @TheStrikeLine</a></div>
-<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.6%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.6%0A%0A">💬 Feedback</a></div>
+<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.7%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.7%0A%0A">💬 Feedback</a></div>
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.5.6</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.5.7</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -444,7 +444,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.5.6 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.5.7 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,introSeen:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -1103,55 +1103,55 @@ function rebuildBars(){bars=[];var run=cvdBase;
   run+=r[1];b.cvd=run;b.hi=Math.max(b.hi,r[2]);b.lo=Math.min(b.lo,r[2]);b.close=r[2];});
  cvd=run;draw();if(tradeLog.length)tapeSummary();}
 function draw(){var c=$('ofCanvas');if(!c)return;var x=c.getContext('2d'),W=c.width,H=c.height;
- x.clearRect(0,0,W,H);if(!bars.length){x.fillStyle='#8b93a7';x.font='16px sans-serif';x.fillText('Waiting for trades…',20,40);return;}
+ x.clearRect(0,0,W,H);if(!bars.length){x.fillStyle='#8b93a7';x.font='bold 28px sans-serif';x.fillText('Waiting for trades…',20,40);return;}
  var maxV=0.0001;bars.forEach(function(b){maxV=Math.max(maxV,b.buy+b.sell);});
- var bw=Math.min(46,(W-30)/bars.length),base=H-46,top=54;
+ var bw=Math.min(46,(W-30)/bars.length),base=H-76,top=84;
  var cvds=bars.map(function(b){return b.cvd;}),cmin=Math.min.apply(null,cvds),cmax=Math.max.apply(null,cvds);if(cmax===cmin)cmax=cmin+1;
- x.strokeStyle='#f5c542';x.lineWidth=2;x.beginPath();
- bars.forEach(function(b,i){var px=16+i*bw+bw/2,py=top-8-(b.cvd-cmin)/(cmax-cmin)*34;i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();
- x.fillStyle='#f5c542';x.font='12px sans-serif';x.fillText('CVD '+fmt(cvd),16,16);
- x.fillStyle='#8b93a7';x.textAlign='right';x.fillText(intLabel()+' bars',W-16,16);x.textAlign='left';
+ x.strokeStyle='#f5c542';x.lineWidth=4;x.beginPath();
+ bars.forEach(function(b,i){var px=16+i*bw+bw/2,py=top-14-(b.cvd-cmin)/(cmax-cmin)*52;i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();
+ x.fillStyle='#f5c542';x.font='bold 26px sans-serif';x.fillText('CVD '+fmt(cvd),16,30);
+ x.fillStyle='#8b93a7';x.textAlign='right';x.fillText(intLabel()+' bars',W-16,30);x.textAlign='left';
  bars.forEach(function(b,i){var px=16+i*bw,tot=b.buy+b.sell,h=Math.max(3,tot/maxV*(base-top));
   var bh=tot?h*b.buy/tot:0,sh=h-bh;
   x.fillStyle='#26a69a';x.fillRect(px+2,base-bh,bw-5,bh);
   x.fillStyle='#ef5350';x.fillRect(px+2,base-bh-sh,bw-5,sh);
-  var d=b.buy-b.sell;x.fillStyle=d>=0?'#26a69a':'#ef5350';x.font='11px sans-serif';x.textAlign='center';
-  x.fillText((d>=0?'+':'')+fmt(d),px+bw/2,base+16);
-  x.fillStyle='#8b93a7';x.fillText(b.close?b.close.toLocaleString(undefined,{maximumFractionDigits:b.close<10?3:0}):'',px+bw/2,base+32);x.textAlign='left';});
+  var d=b.buy-b.sell;x.fillStyle=d>=0?'#26a69a':'#ef5350';x.font='bold 20px sans-serif';x.textAlign='center';
+  x.fillText((d>=0?'+':'')+fmt(d),px+bw/2,base+28);
+  x.fillStyle='#8b93a7';x.font='20px sans-serif';x.fillText(b.close?b.close.toLocaleString(undefined,{maximumFractionDigits:b.close<10?3:0}):'',px+bw/2,base+56);x.textAlign='left';});
 }
 var bookChartAt=0;
 function drawBookChart(){
  var c=$('ofBookChart');if(!c)return;var x=c.getContext('2d'),W=c.width,H=c.height;
  x.clearRect(0,0,W,H);
  var bids=book.bids.slice(0,10),asks=book.asks.slice(0,10);
- if(!bids.length||!asks.length){x.fillStyle='#8b93a7';x.font='15px sans-serif';x.fillText('Waiting for order book…',18,34);return;}
+ if(!bids.length||!asks.length){x.fillStyle='#8b93a7';x.font='bold 30px sans-serif';x.fillText('Waiting for order book…',18,48);return;}
  var mid=(bids[0].price+asks[0].price)/2;
  function cum(a){var t=0;return a.map(function(r){t+=r.qty;return{price:r.price,cum:t};});}
  var bc=cum(bids),ac=cum(asks);
  var maxCum=Math.max(bc[bc.length-1].cum,ac[ac.length-1].cum,0.0001);
  var span=Math.max(mid-bc[bc.length-1].price,ac[ac.length-1].price-mid,mid*0.0001);
- var padL=14,padR=14,top=26,base=H-30,midX=W/2;
+ var padL=18,padR=18,top=64,base=H-64,midX=W/2;
  function X(price){return midX+(price-mid)/span*(W/2-padL);}
  function Y(q){return base-q/maxCum*(base-top);}
  x.strokeStyle='#2a3042';x.lineWidth=1;x.beginPath();x.moveTo(padL,base);x.lineTo(W-padR,base);x.stroke();
- x.strokeStyle='#f5c542';x.setLineDash([5,4]);x.beginPath();x.moveTo(midX,top-8);x.lineTo(midX,base);x.stroke();x.setLineDash([]);
+ x.strokeStyle='#f5c542';x.lineWidth=3;x.setLineDash([8,6]);x.beginPath();x.moveTo(midX,top-8);x.lineTo(midX,base);x.stroke();x.setLineDash([]);
  function line(pts,col,fill){x.beginPath();x.moveTo(midX,base);
   pts.forEach(function(pt){x.lineTo(X(pt.price),Y(pt.cum));});
   x.lineTo(X(pts[pts.length-1].price),base);x.closePath();x.fillStyle=fill;x.fill();
   x.beginPath();x.moveTo(midX,Y(0));
   pts.forEach(function(pt){x.lineTo(X(pt.price),Y(pt.cum));});
-  x.strokeStyle=col;x.lineWidth=2.5;x.stroke();}
+  x.strokeStyle=col;x.lineWidth=5;x.stroke();}
  line(bc,'#26a69a','#26a69a2e');line(ac,'#ef5350','#ef53502e');
- x.font='12px sans-serif';x.textAlign='left';x.fillStyle='#26a69a';
- x.fillText('🟢 Bids '+fmt(bc[bc.length-1].cum),padL,16);
+ x.font='bold 30px sans-serif';x.textAlign='left';x.fillStyle='#26a69a';
+ x.fillText('🟢 Bids '+fmt(bc[bc.length-1].cum),padL,38);
  x.textAlign='right';x.fillStyle='#ef5350';
- x.fillText('Asks '+fmt(ac[ac.length-1].cum)+' 🔴',W-padR,16);
+ x.fillText('Asks '+fmt(ac[ac.length-1].cum)+' 🔴',W-padR,38);
  x.textAlign='center';x.fillStyle='#f5c542';
- x.fillText('$'+mid.toLocaleString(undefined,{maximumFractionDigits:mid<10?3:1}),midX,H-10);
- x.fillStyle='#8b93a7';x.textAlign='left';
- x.fillText('$'+bc[bc.length-1].price.toLocaleString(undefined,{maximumFractionDigits:mid<10?3:0}),padL,H-10);
+ x.font='bold 30px sans-serif';x.fillText('$'+mid.toLocaleString(undefined,{maximumFractionDigits:mid<10?3:1}),midX,H-18);
+ x.fillStyle='#c7cede';x.font='26px sans-serif';x.textAlign='left';
+ x.fillText('$'+bc[bc.length-1].price.toLocaleString(undefined,{maximumFractionDigits:mid<10?3:0}),padL,H-18);
  x.textAlign='right';
- x.fillText('$'+ac[ac.length-1].price.toLocaleString(undefined,{maximumFractionDigits:mid<10?3:0}),W-padR,H-10);
+ x.fillText('$'+ac[ac.length-1].price.toLocaleString(undefined,{maximumFractionDigits:mid<10?3:0}),W-padR,H-18);
  x.textAlign='left';
 }
 function bookBreakdown(){
@@ -2515,7 +2515,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.5.6',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.5.7',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();

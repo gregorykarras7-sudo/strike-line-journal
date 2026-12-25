@@ -1,3 +1,10 @@
+## v1.5.7 — Bigger order-flow line chart + numbers (Dec 24, 2026)
+Order-book depth line chart is much taller (canvas 200→560) with big bold
+numbers: Bids/Asks totals and mid price ~30px, edge prices 26px, thicker
+green/red lines; breakdown line above it is 16px. Footprint/CVD chart
+also taller (300→440) with bigger CVD, delta and price labels so numbers
+are readable on a phone. Same live feed, no data changes.
+
 ## v1.5.6 — Order-flow interval selector (Dec 24, 2026)
 ⏱ Interval pills under the instrument in Live order flow: **10s / 30s / 1m /
 3m / 5m / 15m** (1m default, choice remembered on the device). Bars, the
