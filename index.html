@@ -241,10 +241,15 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 <option value="kr:BTC/USD">BTC/USD</option><option value="kr:ETH/USD">ETH/USD</option><option value="kr:SOL/USD">SOL/USD</option><option value="kr:XRP/USD">XRP/USD</option><option value="kr:DOGE/USD">DOGE/USD</option></optgroup></select>
 <button class="btn" id="ofBtn">▶ Start live</button></div>
 <div id="ofStats" class="muted" style="margin:8px 0">Tap Start live. Footprint bars = 1 minute each, split buy/sell volume, delta under each bar, CVD line on top.</div>
+<div id="ofVerdict" style="font-size:20px;font-weight:800;margin:6px 0 4px">⚖️ Tap Start live</div>
+<div style="display:flex;height:26px;border-radius:8px;overflow:hidden;background:#2a3042;font-size:13px;font-weight:700">
+<div id="ofBuyBar" style="background:#26a69a;color:#fff;display:flex;align-items:center;padding:0 8px;width:50%;transition:width .3s;white-space:nowrap;overflow:hidden">🟢 Buyers 50%</div>
+<div id="ofSellBar" style="background:#ef5350;color:#fff;display:flex;align-items:center;justify-content:flex-end;padding:0 8px;flex:1;white-space:nowrap;overflow:hidden">Sellers 50% 🔴</div></div>
+<div id="ofChips" class="muted" style="margin:6px 0">Delta — · CVD — · last 60 seconds</div>
 <canvas id="ofCanvas" width="720" height="300" style="width:100%;background:#0b0e17;border-radius:12px"></canvas>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
 <div><h3 style="margin:4px 0">📚 Order book</h3><div id="ofBook" class="muted">—</div></div>
-<div><h3 style="margin:4px 0">🐋 Big trades</h3><div id="ofTape" class="muted">—</div></div></div>
+<div><h3 style="margin:4px 0">🐋 Big trades only (≥$5k)</h3><div id="ofTape" class="muted">—</div></div></div>
 <div id="ofBookBreak" class="muted" style="margin:10px 0 6px">📚 Book breakdown appears here once live — who is stacked heavier, biggest walls, spread.</div>
 <canvas id="ofBookChart" width="720" height="200" style="width:100%;background:#0b0e17;border-radius:12px"></canvas>
 <p class="muted" style="margin:4px 0 0">Simple line chart: 🟢 green = bids stacked below price, 🔴 red = asks stacked above. Steeper/taller side = heavier wall. Gold line = middle price. Updates live from the same feed.</p>
@@ -350,10 +355,10 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 
 <div style="text-align:center;margin:18px 0 4px"><button type="button" class="social-btn" id="installHomeBtn">📲 Install on Home Screen</button></div>
 <div class="social-row"><a class="social-btn" href="https://youtube.com/@TheStrikeLine?src=journal" target="_blank" rel="noopener">▶️ YouTube</a><a class="social-btn" href="https://www.facebook.com/thestrikeline" target="_blank" rel="noopener">📘 Facebook</a><a class="social-btn" href="https://www.instagram.com/thestrikeline" target="_blank" rel="noopener">📸 Instagram @thestrikeline</a><a class="social-btn" href="https://x.com/TheStrikeLine" target="_blank" rel="noopener">𝕏 X @TheStrikeLine</a></div>
-<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.0%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.0%0A%0A">💬 Feedback</a></div>
+<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.1%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.1%0A%0A">💬 Feedback</a></div>
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.5.0</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.5.1</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -409,7 +414,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.5.0 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.5.1 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,introSeen:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -1037,7 +1042,7 @@ function loadChart(){
 
 /* Live order flow — Hyperliquid xyz perps (XYZ100/GOLD) + Kraken (QQQx/SPYx/PAXG/crypto), public WS, free, no key. Connects only on Start. */
 (function(){
-var ws=null,running=false,bars=[],cvd=0,lastPx=0,book={bids:[],asks:[]},tape=[];
+var ws=null,running=false,bars=[],cvd=0,lastPx=0,book={bids:[],asks:[]},tape=[],recent=[],sumAt=0;
 function fmt(n){return Math.abs(n)>=1000?(n/1000).toFixed(1)+'k':n.toFixed(Math.abs(n)<10?2:0);}
 function barFor(ts){var m=Math.floor(ts/60000);var b=bars[bars.length-1];
  if(!b||b.m!==m){b={m:m,buy:0,sell:0,hi:0,lo:1e18,close:0,cvd:cvd};bars.push(b);if(bars.length>14)bars.shift();}
@@ -1110,17 +1115,36 @@ function renderBook(){function rows(a,col){var mx=0.0001;a.forEach(function(r){m
   return a.slice(0,8).map(function(r){return '<div style="position:relative;padding:1px 4px"><span style="position:absolute;right:0;top:0;bottom:0;width:'+Math.round(r.qty/mx*100)+'%;background:'+col+'33"></span><span style="position:relative">'+r.price.toLocaleString()+' · '+fmt(r.qty)+'</span></div>';}).join('');}
  $('ofBook').innerHTML='<div style="color:#ef5350">'+rows(book.asks.slice().reverse(),'#ef5350')+'</div><div style="color:#26a69a">'+rows(book.bids,'#26a69a')+'</div>';
  var now=Date.now();if(now-bookChartAt>=200){bookChartAt=now;bookBreakdown();drawBookChart();}}
+function tapeSummary(){
+ var now=Date.now();recent=recent.filter(function(r){return now-r.ts<60000;});
+ var bq=0,sq=0;recent.forEach(function(r){if(r.side==='buy')bq+=r.q;else sq+=r.q;});
+ var tot=bq+sq,bp=tot?Math.round(bq/tot*100):50;
+ var bar=bars[bars.length-1],delta=bar?bar.buy-bar.sell:0;
+ var prev=bars.length>1?bars[bars.length-2].cvd:0,cvdDir=cvd-prev;
+ var verdict=bp>=58?'🟢 Buyers winning':bp<=42?'🔴 Sellers winning':'⚖️ Even — no clear winner';
+ $('ofVerdict').textContent=verdict;
+ $('ofVerdict').style.color=bp>=58?'#26a69a':bp<=42?'#ef5350':'#f5c542';
+ $('ofBuyBar').style.width=bp+'%';$('ofBuyBar').textContent='🟢 Buyers '+bp+'%';
+ $('ofSellBar').textContent='Sellers '+(100-bp)+'% 🔴';
+ function arrow(v){return v>0?'▲':v<0?'▼':'■';}
+ function col(v){return v>0?'#26a69a':v<0?'#ef5350':'#8b93a7';}
+ $('ofChips').innerHTML='Delta (1m) <b style="color:'+col(delta)+'">'+arrow(delta)+' '+fmt(delta)+'</b> · CVD <b style="color:'+col(cvdDir)+'">'+arrow(cvdDir)+' '+fmt(cvd)+'</b> · bar = last 60 seconds';
+}
 function onTrade(px,q,side,ts){if(!px||!q)return;lastPx=px;
  var b=barFor(ts||Date.now());
  if(side==='buy'){b.buy+=q;cvd+=q;}else{b.sell+=q;cvd-=q;}
+ recent.push({ts:Date.now(),side:side,q:q});if(recent.length>4000)recent.splice(0,recent.length-4000);
  b.hi=Math.max(b.hi,px);b.lo=Math.min(b.lo,px);b.close=px;b.cvd=cvd;
  if(px*q>=5000){tape.unshift({side:side,px:px,usd:px*q});tape=tape.slice(0,8);
-  $('ofTape').innerHTML=tape.map(function(r){return '<div style="color:'+(r.side==='buy'?'#26a69a':'#ef5350')+'">'+(r.side==='buy'?'🟢 BUY ':'🔴 SELL ')+'$'+fmt(r.usd)+' @ '+r.px.toLocaleString()+'</div>';}).join('');}
+  var mx=tape.reduce(function(a,r){return Math.max(a,r.usd);},1);
+  $('ofTape').innerHTML=tape.map(function(r){var c=r.side==='buy'?'#26a69a':'#ef5350';
+   return '<div style="position:relative;padding:2px 4px;color:'+c+'"><span style="position:absolute;left:0;top:0;bottom:0;width:'+Math.round(r.usd/mx*100)+'%;background:'+c+'2e"></span><span style="position:relative">'+(r.side==='buy'?'🟢 BUY ':'🔴 SELL ')+'$'+fmt(r.usd)+' @ '+r.px.toLocaleString()+'</span></div>';}).join('');}
  var tot=b.buy+b.sell;
  $('ofStats').innerHTML='<b>'+$('ofSym').selectedOptions[0].textContent+'</b> $'+px.toLocaleString()+' · 1m delta <b style="color:'+(b.buy>=b.sell?'#26a69a':'#ef5350')+'">'+fmt(b.buy-b.sell)+'</b> · buyers '+(tot?Math.round(b.buy/tot*100):50)+'% · CVD '+fmt(cvd);
+ var _n=Date.now();if(_n-sumAt>=250){sumAt=_n;tapeSummary();}
  draw();}
 function stop(){running=false;if(ws){try{ws.close();}catch(e){}ws=null;}$('ofBtn').textContent='▶ Start live';}
-function start(){stop();bars=[];cvd=0;tape=[];book={bids:[],asks:[]};bookChartAt=0;bookBreakdown();drawBookChart();running=true;$('ofBtn').textContent='⏹ Stop';
+function start(){stop();bars=[];cvd=0;tape=[];recent=[];sumAt=0;book={bids:[],asks:[]};bookChartAt=0;bookBreakdown();drawBookChart();running=true;$('ofBtn').textContent='⏹ Stop';
  $('ofStats').textContent='Connecting…';
  var sel=$('ofSym').value,hl=sel.indexOf('hl:')===0,sym=sel.slice(3);
  ws=new WebSocket(hl?'wss://api.hyperliquid.xyz/ws':'wss://ws.kraken.com/v2');
@@ -2299,7 +2323,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.5.0',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.5.1',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();

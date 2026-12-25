@@ -1,3 +1,6 @@
+## v1.5.1 — Easier order-flow tape (Dec 24, 2026)
+Plain verdict on top of Live order flow (🟢 Buyers winning / 🔴 Sellers winning / ⚖️ Even, from last-60-seconds volume), green/red Buyers vs Sellers % bar, Delta (1m) and CVD with ▲/▼ arrows. Big-trades tape labelled big-only (≥$5k) with size bars. Same live feed, updates in real time (throttled 250ms).
+
 ## v1.5.0 — Chart screen lock (Dec 24, 2026)
 🔓 Lock screen button beside the TradingView chart (in the symbol row): one tap locks the page (no scroll/pull-refresh, Wake Lock where allowed) so dragging moves the chart, not the page; double-tap unlocks; switching tabs unlocks. Short hint line under the button.
 
