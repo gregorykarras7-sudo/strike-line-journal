@@ -1,3 +1,6 @@
+## v1.5.0 — Chart screen lock (Dec 24, 2026)
+🔓 Lock screen button beside the TradingView chart (in the symbol row): one tap locks the page (no scroll/pull-refresh, Wake Lock where allowed) so dragging moves the chart, not the page; double-tap unlocks; switching tabs unlocks. Short hint line under the button.
+
 ## v1.4.9 — Order book breakdown + simple line chart (Dec 24, 2026)
 Under the live order book: plain breakdown (bids vs asks total/%, verdict buyers/sellers stacked heavier or balanced, spread, biggest bid/ask walls) plus a simple cumulative-depth line chart (green bids below price, red asks above, gold mid line). Same live feed, redraws in real time (throttled 200ms) from the same book updates as the ladder.
 

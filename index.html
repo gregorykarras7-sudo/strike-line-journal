@@ -121,6 +121,10 @@ details.cat>.card{margin-top:8px}
 .filters button .n{opacity:.65;font-weight:700}
 details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;font-weight:900;font-size:15px;padding:10px 2px;display:flex;justify-content:space-between;align-items:center}details.mini>summary::-webkit-details-marker{display:none}details.mini>summary::after{content:'▸';opacity:.8}details.mini[open]>summary::after{content:'▾'}
 .toast button{margin-left:10px;border:0;background:#0a1020;color:#2ee59d;font-weight:900;border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit}
+html.chart-locked,body.chart-locked{overflow:hidden;overscroll-behavior:none}
+body.chart-locked{touch-action:none}
+body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
+#chartLockBtn.locked{background:#ffd166;color:#0a1020;border-color:#ffd166}
 #tvChart{height:68vh;min-height:480px;width:100%;border-radius:12px;overflow:hidden;background:#131722}
 @media(max-width:560px){#tvChart{height:62vh;min-height:430px}.tabs button{min-width:68px;font-size:12px;padding:10px 2px}}
 </style></head><body>
@@ -217,7 +221,8 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <div class="card" id="chartCard"><h2>📈 Live chart</h2>
 <p class="muted">TradingView chart. Search any symbol, change interval and draw right on it.</p>
 <div class="row"><input id="chartSymbol" placeholder="QQQ, SPY, NVDA, BTCUSD…" value="QQQ" style="flex:1;min-width:140px;text-transform:uppercase">
-<button class="btn" id="chartGo">Go</button></div>
+<button class="btn" id="chartGo">Go</button><button class="btn ghost" id="chartLockBtn" type="button" aria-pressed="false">🔓 Lock screen</button></div>
+<p class="muted" id="chartLockHint" style="margin:6px 0 0">🔒 Lock screen for stable charting — page stays put while you move the chart. Double-tap to unlock.</p>
 <div class="filters" id="chartQuick"></div>
 <div id="tvChart"><p class="muted" style="padding:16px">Tap Charts to load the chart…</p></div>
 <p class="muted">Chart by TradingView (free widget). Data may be delayed — check your broker before trading.</p>
@@ -345,10 +350,10 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 
 <div style="text-align:center;margin:18px 0 4px"><button type="button" class="social-btn" id="installHomeBtn">📲 Install on Home Screen</button></div>
 <div class="social-row"><a class="social-btn" href="https://youtube.com/@TheStrikeLine?src=journal" target="_blank" rel="noopener">▶️ YouTube</a><a class="social-btn" href="https://www.facebook.com/thestrikeline" target="_blank" rel="noopener">📘 Facebook</a><a class="social-btn" href="https://www.instagram.com/thestrikeline" target="_blank" rel="noopener">📸 Instagram @thestrikeline</a><a class="social-btn" href="https://x.com/TheStrikeLine" target="_blank" rel="noopener">𝕏 X @TheStrikeLine</a></div>
-<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.4.9%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.4.9%0A%0A">💬 Feedback</a></div>
+<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.0%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.0%0A%0A">💬 Feedback</a></div>
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.4.9</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.5.0</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -404,7 +409,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.4.9 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.5.0 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,introSeen:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -998,6 +1003,35 @@ function loadChart(){
     chartSym=tvSymbol($('chartSymbol').value);state.settings.chartSymbol=$('chartSymbol').value.trim().toUpperCase();save();loadChart();});
   $('chartSymbol').addEventListener('keydown',function(e){
     if(e.key==='Enter'){chartSym=tvSymbol(this.value);state.settings.chartSymbol=this.value.trim().toUpperCase();save();loadChart();}});
+  /* Screen lock beside the chart: page stays put so dragging moves the chart, not the page. One tap locks, double-tap unlocks. */
+  var chartLocked=false,lockTapAt=0,wakeLock=null;
+  function setChartLock(on){
+    chartLocked=!!on;lockTapAt=0;
+    document.documentElement.classList.toggle('chart-locked',chartLocked);
+    document.body.classList.toggle('chart-locked',chartLocked);
+    var b=$('chartLockBtn');
+    b.textContent=chartLocked?'🔒 Screen locked':'🔓 Lock screen';
+    b.classList.toggle('locked',chartLocked);
+    b.setAttribute('aria-pressed',chartLocked?'true':'false');
+    b.setAttribute('aria-label',chartLocked?'Screen locked — double-tap to unlock':'Lock screen for stable charting');
+    if(chartLocked){
+      if(navigator.wakeLock&&navigator.wakeLock.request){navigator.wakeLock.request('screen').then(function(w){wakeLock=w;}).catch(function(){});}
+      toast('🔒 Screen locked — move the chart freely');
+    }else{
+      if(wakeLock){try{wakeLock.release();}catch(e){}wakeLock=null;}
+    }
+  }
+  window.__unlockChartScreen=function(){if(chartLocked)setChartLock(false);};
+  $('chartLockBtn').addEventListener('click',function(){
+    if(!chartLocked){setChartLock(true);return;}
+    var now=Date.now();
+    if(now-lockTapAt<500){setChartLock(false);toast('🔓 Screen unlocked');return;}
+    lockTapAt=now;this.textContent='🔒 Tap again to unlock';
+    var btn=this;setTimeout(function(){if(chartLocked&&Date.now()-lockTapAt>=500)btn.textContent='🔒 Screen locked';},550);
+  });
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden&&chartLocked&&navigator.wakeLock&&navigator.wakeLock.request){
+      navigator.wakeLock.request('screen').then(function(w){wakeLock=w;}).catch(function(){});}});
 })();
 
 
@@ -1123,6 +1157,7 @@ document.querySelectorAll('.tabs button').forEach(function(b){
     ['journal','calendar','charts','stats','broker'].forEach(function(k){
       $('tab-'+k).classList.toggle('hidden',k!==b.dataset.tab);});
     if(b.dataset.tab==='stats'){state.lastReview=todayStr();save();}
+    if(window.__unlockChartScreen)window.__unlockChartScreen();
     currentTab=b.dataset.tab;maybeLoadChart();
     renderAll();
   });});
@@ -2264,7 +2299,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.4.9',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.5.0',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
