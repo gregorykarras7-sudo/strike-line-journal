@@ -1,3 +1,6 @@
+## v1.5.4 — Big-trades tape follows instrument switches (Dec 24, 2026)
+Fixed big trades not updating when switching instruments in Live order flow. Three causes: (1) the old instrument's tape stayed on screen after a switch (tape array cleared, display not), so it looked frozen; (2) the old socket's close event fired after the new feed started and flipped the panel to stopped, so later switches did nothing — sockets are now generation-guarded and stale messages/closes from the previous instrument are ignored (plus coin/symbol checks on every trade/book update); (3) a fixed ≥$5k threshold rarely triggers on GOLD/tokenized symbols (live sample Dec 24 night: GOLD trades ~$350 max), so the big-trade threshold now scales per instrument — XYZ100/BTC/ETH ≥$5k, SOL/XRP/DOGE ≥$500, GOLD/QQQx/SPYx/PAXG/GLDx ≥$250 — with the heading and a "waiting… biggest so far" line updating on switch so the tape visibly follows the new instrument. Switching while live restarts the feed on the new instrument; switching while stopped clears the stale tape/book/verdict.
+
 ## v1.5.3 — Collapsible groups (Dec 24, 2026)
 Grouped into collapsible sections: 📈 Live chart and 🌊 Live order flow in Charts; 🧲 Gamma map and 📋 Major strikes table as separate collapsible groups in the Gamma tab. Tap a heading to collapse/open.
 

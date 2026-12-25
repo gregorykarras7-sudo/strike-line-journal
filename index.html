@@ -269,7 +269,7 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 <canvas id="ofCanvas" width="720" height="300" style="width:100%;background:#0b0e17;border-radius:12px"></canvas>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
 <div><h3 style="margin:4px 0">📚 Order book</h3><div id="ofBook" class="muted">—</div></div>
-<div><h3 style="margin:4px 0">🐋 Big trades only (≥$5k)</h3><div id="ofTape" class="muted">—</div></div></div>
+<div><h3 style="margin:4px 0" id="ofTapeTitle">🐋 Big trades only (≥$5k)</h3><div id="ofTape" class="muted">—</div></div></div>
 <div id="ofBookBreak" class="muted" style="margin:10px 0 6px">📚 Book breakdown appears here once live — who is stacked heavier, biggest walls, spread.</div>
 <canvas id="ofBookChart" width="720" height="200" style="width:100%;background:#0b0e17;border-radius:12px"></canvas>
 <p class="muted" style="margin:4px 0 0">Simple line chart: 🟢 green = bids stacked below price, 🔴 red = asks stacked above. Steeper/taller side = heavier wall. Gold line = middle price. Updates live from the same feed.</p>
@@ -375,10 +375,10 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 
 <div style="text-align:center;margin:18px 0 4px"><button type="button" class="social-btn" id="installHomeBtn">📲 Install on Home Screen</button></div>
 <div class="social-row"><a class="social-btn" href="https://youtube.com/@TheStrikeLine?src=journal" target="_blank" rel="noopener">▶️ YouTube</a><a class="social-btn" href="https://www.facebook.com/thestrikeline" target="_blank" rel="noopener">📘 Facebook</a><a class="social-btn" href="https://www.instagram.com/thestrikeline" target="_blank" rel="noopener">📸 Instagram @thestrikeline</a><a class="social-btn" href="https://x.com/TheStrikeLine" target="_blank" rel="noopener">𝕏 X @TheStrikeLine</a></div>
-<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.3%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.3%0A%0A">💬 Feedback</a></div>
+<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.4%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.4%0A%0A">💬 Feedback</a></div>
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.5.3</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.5.4</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -434,7 +434,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.5.3 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.5.4 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,introSeen:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -1062,7 +1062,22 @@ function loadChart(){
 
 /* Live order flow — Hyperliquid xyz perps (XYZ100/GOLD) + Kraken (QQQx/SPYx/PAXG/crypto), public WS, free, no key. Connects only on Start. */
 (function(){
-var ws=null,running=false,bars=[],cvd=0,lastPx=0,book={bids:[],asks:[]},tape=[],recent=[],sumAt=0;
+var ws=null,running=false,wantLive=false,gen=0,bars=[],cvd=0,lastPx=0,book={bids:[],asks:[]},tape=[],recent=[],sumAt=0,tapeMin=5000,maxSeen=0;
+function symName(){var s=$('ofSym');return s&&s.selectedOptions&&s.selectedOptions[0]?s.selectedOptions[0].textContent:'';}
+function tapeMinFor(sel){if(sel==='hl:xyz:GOLD')return 250;
+ if(sel.indexOf('kr:')===0){var s=sel.slice(3);
+  if(s.indexOf('QQQx')===0||s.indexOf('SPYx')===0||s.indexOf('PAXG')===0||s.indexOf('GLDx')===0)return 250;
+  if(s.indexOf('SOL')===0||s.indexOf('XRP')===0||s.indexOf('DOGE')===0)return 500;}
+ return 5000;}
+function fmtMin(v){return v>=1000?'$'+(v/1000)+'k':'$'+v;}
+function tapeWaiting(){$('ofTapeTitle').textContent='🐋 Big trades only (≥'+fmtMin(tapeMin)+')';
+ $('ofTape').textContent='🐋 Waiting for a ≥'+fmtMin(tapeMin)+' trade on '+symName()+'…'+(maxSeen?' Biggest so far $'+fmt(maxSeen)+'.':'');}
+function resetFlowUI(){bars=[];cvd=0;tape=[];recent=[];sumAt=0;lastPx=0;maxSeen=0;book={bids:[],asks:[]};bookChartAt=0;
+ tapeMin=tapeMinFor($('ofSym').value);tapeWaiting();$('ofBook').textContent='—';
+ $('ofVerdict').textContent='⚖️ Waiting for trades…';$('ofVerdict').style.color='#f5c542';
+ $('ofBuyBar').style.width='50%';$('ofBuyBar').textContent='🟢 Buyers 50%';$('ofSellBar').textContent='Sellers 50% 🔴';
+ $('ofChips').textContent='Delta — · CVD — · last 60 seconds';
+ bookBreakdown();drawBookChart();draw();}
 function fmt(n){return Math.abs(n)>=1000?(n/1000).toFixed(1)+'k':n.toFixed(Math.abs(n)<10?2:0);}
 function barFor(ts){var m=Math.floor(ts/60000);var b=bars[bars.length-1];
  if(!b||b.m!==m){b={m:m,buy:0,sell:0,hi:0,lo:1e18,close:0,cvd:cvd};bars.push(b);if(bars.length>14)bars.shift();}
@@ -1155,7 +1170,8 @@ function onTrade(px,q,side,ts){if(!px||!q)return;lastPx=px;
  if(side==='buy'){b.buy+=q;cvd+=q;}else{b.sell+=q;cvd-=q;}
  recent.push({ts:Date.now(),side:side,q:q});if(recent.length>4000)recent.splice(0,recent.length-4000);
  b.hi=Math.max(b.hi,px);b.lo=Math.min(b.lo,px);b.close=px;b.cvd=cvd;
- if(px*q>=5000){tape.unshift({side:side,px:px,usd:px*q});tape=tape.slice(0,8);
+ if(px*q>maxSeen){maxSeen=px*q;if(!tape.length)tapeWaiting();}
+ if(px*q>=tapeMin){tape.unshift({side:side,px:px,usd:px*q});tape=tape.slice(0,8);
   var mx=tape.reduce(function(a,r){return Math.max(a,r.usd);},1);
   $('ofTape').innerHTML=tape.map(function(r){var c=r.side==='buy'?'#26a69a':'#ef5350';
    return '<div style="position:relative;padding:2px 4px;color:'+c+'"><span style="position:absolute;left:0;top:0;bottom:0;width:'+Math.round(r.usd/mx*100)+'%;background:'+c+'2e"></span><span style="position:relative">'+(r.side==='buy'?'🟢 BUY ':'🔴 SELL ')+'$'+fmt(r.usd)+' @ '+r.px.toLocaleString()+'</span></div>';}).join('');}
@@ -1163,22 +1179,26 @@ function onTrade(px,q,side,ts){if(!px||!q)return;lastPx=px;
  $('ofStats').innerHTML='<b>'+$('ofSym').selectedOptions[0].textContent+'</b> $'+px.toLocaleString()+' · 1m delta <b style="color:'+(b.buy>=b.sell?'#26a69a':'#ef5350')+'">'+fmt(b.buy-b.sell)+'</b> · buyers '+(tot?Math.round(b.buy/tot*100):50)+'% · CVD '+fmt(cvd);
  var _n=Date.now();if(_n-sumAt>=250){sumAt=_n;tapeSummary();}
  draw();}
-function stop(){running=false;if(ws){try{ws.close();}catch(e){}ws=null;}$('ofBtn').textContent='▶ Start live';}
-function start(){stop();bars=[];cvd=0;tape=[];recent=[];sumAt=0;book={bids:[],asks:[]};bookChartAt=0;bookBreakdown();drawBookChart();running=true;$('ofBtn').textContent='⏹ Stop';
- $('ofStats').textContent='Connecting…';
+function stop(){gen++;wantLive=false;running=false;var old=ws;ws=null;
+ if(old){try{old.close();}catch(e){}}$('ofBtn').textContent='▶ Start live';}
+function start(){gen++;var myGen=gen;wantLive=true;running=true;var old=ws;ws=null;
+ if(old){try{old.close();}catch(e){}}
+ resetFlowUI();$('ofBtn').textContent='⏹ Stop';
+ $('ofStats').textContent='Connecting to '+symName()+'…';
  var sel=$('ofSym').value,hl=sel.indexOf('hl:')===0,sym=sel.slice(3);
- ws=new WebSocket(hl?'wss://api.hyperliquid.xyz/ws':'wss://ws.kraken.com/v2');
- ws.onopen=function(){
-  if(hl){ws.send(JSON.stringify({method:'subscribe',subscription:{type:'trades',coin:sym}}));
-   ws.send(JSON.stringify({method:'subscribe',subscription:{type:'l2Book',coin:sym}}));}
-  else{ws.send(JSON.stringify({method:'subscribe',params:{channel:'trade',symbol:[sym]}}));
-   ws.send(JSON.stringify({method:'subscribe',params:{channel:'book',symbol:[sym],depth:10}}));}};
- ws.onmessage=function(ev){var m;try{m=JSON.parse(ev.data);}catch(e){return;}
-  if(hl){if(m.channel==='trades'&&m.data)m.data.forEach(function(t){onTrade(+t.px,+t.sz,t.side==='B'?'buy':'sell',t.time);});
-   if(m.channel==='l2Book'&&m.data&&m.data.levels){book.bids=m.data.levels[0].map(function(r){return{price:+r.px,qty:+r.sz};});
+ var sock=new WebSocket(hl?'wss://api.hyperliquid.xyz/ws':'wss://ws.kraken.com/v2');ws=sock;
+ function live(){return myGen===gen&&ws===sock;}
+ sock.onopen=function(){if(!live())return;
+  if(hl){sock.send(JSON.stringify({method:'subscribe',subscription:{type:'trades',coin:sym}}));
+   sock.send(JSON.stringify({method:'subscribe',subscription:{type:'l2Book',coin:sym}}));}
+  else{sock.send(JSON.stringify({method:'subscribe',params:{channel:'trade',symbol:[sym]}}));
+   sock.send(JSON.stringify({method:'subscribe',params:{channel:'book',symbol:[sym],depth:10}}));}};
+ sock.onmessage=function(ev){if(!live())return;var m;try{m=JSON.parse(ev.data);}catch(e){return;}
+  if(hl){if(m.channel==='trades'&&m.data)m.data.forEach(function(t){if(t.coin&&t.coin!==sym)return;onTrade(+t.px,+t.sz,t.side==='B'?'buy':'sell',t.time);});
+   if(m.channel==='l2Book'&&m.data&&m.data.levels&&(!m.data.coin||m.data.coin===sym)){book.bids=m.data.levels[0].map(function(r){return{price:+r.px,qty:+r.sz};});
     book.asks=m.data.levels[1].map(function(r){return{price:+r.px,qty:+r.sz};});renderBook();}return;}
-  if(m.channel==='trade'&&m.data)m.data.forEach(function(t){onTrade(+t.price,+t.qty,t.side,Date.parse(t.timestamp));});
-  if(m.channel==='book'&&m.data&&m.data[0]){var d=m.data[0];
+  if(m.channel==='trade'&&m.data)m.data.forEach(function(t){if(t.symbol&&t.symbol!==sym)return;onTrade(+t.price,+t.qty,t.side,Date.parse(t.timestamp));});
+  if(m.channel==='book'&&m.data&&m.data[0]&&(!m.data[0].symbol||m.data[0].symbol===sym)){var d=m.data[0];
    function merge(cur,upd,desc){if(m.type==='snapshot')return upd.slice(0,10);
     var map={};cur.forEach(function(r){map[r.price]=r.qty;});
     upd.forEach(function(r){if(r.qty>0)map[r.price]=r.qty;else delete map[r.price];});
@@ -1186,10 +1206,14 @@ function start(){stop();bars=[];cvd=0;tape=[];recent=[];sumAt=0;book={bids:[],as
      .sort(function(a,b){return desc?b.price-a.price:a.price-b.price;}).slice(0,10);}
    if(d.bids)book.bids=merge(book.bids,d.bids,true);
    if(d.asks)book.asks=merge(book.asks,d.asks,false);renderBook();}};
- ws.onerror=function(){$('ofStats').textContent='Connection error — tap Start live to retry.';};
- ws.onclose=function(){if(running){running=false;$('ofBtn').textContent='▶ Start live';}};}
+ sock.onerror=function(){if(!live())return;$('ofStats').textContent='Connection error — tap Start live to retry.';};
+ sock.onclose=function(){if(!live())return;running=false;ws=null;$('ofBtn').textContent='▶ Start live';
+  if(wantLive)$('ofStats').textContent='Connection closed — tap Start live to reconnect, or switch instrument.';};}
 $('ofBtn').addEventListener('click',function(){running?stop():start();});
-$('ofSym').addEventListener('change',function(){if(running)start();});
+$('ofSym').addEventListener('change',function(){
+ if(wantLive||running){start();}
+ else{gen++;resetFlowUI();$('ofTape').textContent='—';
+  $('ofStats').textContent='Tap Start live for '+symName()+'. Footprint bars = 1 minute each, split buy/sell volume, delta under each bar, CVD line on top.';}});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&running)stop();});
 draw();drawBookChart();
 })();
@@ -2458,7 +2482,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.5.3',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.5.4',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
