@@ -125,8 +125,18 @@ html.chart-locked,body.chart-locked{overflow:hidden;overscroll-behavior:none}
 body.chart-locked{touch-action:none}
 body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 #chartLockBtn.locked{background:#ffd166;color:#0a1020;border-color:#ffd166}
-#tvChart{height:68vh;min-height:480px;width:100%;border-radius:12px;overflow:hidden;background:#131722}
-@media(max-width:560px){#tvChart{height:62vh;min-height:430px}.tabs button{min-width:68px;font-size:12px;padding:10px 2px}}
+#tvChart{height:68dvh;min-height:320px;width:100%;border-radius:12px;overflow:hidden;background:#131722}
+@media(max-width:560px){.tabs button{min-width:68px;font-size:12px;padding:10px 2px}}
+#tvWrap{position:relative}
+#tvWrap:fullscreen{background:#131722;width:100%;height:100%}
+#tvWrap:fullscreen #tvChart{height:100%!important;min-height:0;border-radius:0}
+#tvWrap.tv-full{position:fixed;inset:0;z-index:999;background:#131722}
+#tvWrap.tv-full #tvChart{height:100%!important;min-height:0;border-radius:0}
+#tvExitFull{display:none;position:absolute;top:10px;right:10px;z-index:5;background:rgba(10,16,32,.85);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:10px 16px;font-weight:900;cursor:pointer}
+#tvWrap:fullscreen #tvExitFull,#tvWrap.tv-full #tvExitFull{display:block}
+.tv-size-row{display:flex;align-items:center;gap:10px;margin:8px 0}
+.tv-size-row input[type=range]{flex:1;min-width:0;accent-color:#2ee59d;height:32px}
+#chartSizeVal{font-weight:900;min-width:48px;text-align:right}
 </style></head><body>
 <div class="wrap">
 <header><img src="icon.svg" alt="The Strike Line MVP Trading Journal logo">
@@ -254,10 +264,11 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 <details class="cat" id="chartSection" open><summary>📈 Live chart <span class="hint">Tap to collapse</span></summary><div class="card" id="chartCard"><h2>📈 Live chart</h2>
 <p class="muted">TradingView chart. Search any symbol, change interval and draw right on it.</p>
 <div class="row"><input id="chartSymbol" placeholder="QQQ, SPY, NVDA, BTCUSD…" value="QQQ" style="flex:1;min-width:140px;text-transform:uppercase">
-<button class="btn" id="chartGo">Go</button><button class="btn ghost" id="chartLockBtn" type="button" aria-pressed="false">🔓 Lock screen</button></div>
+<button class="btn" id="chartGo">Go</button><button class="btn ghost" id="chartLockBtn" type="button" aria-pressed="false">🔓 Lock screen</button><button class="btn ghost" id="chartFullBtn" type="button">⛶ Full screen</button></div>
+<div class="tv-size-row"><label for="chartSize" style="margin:0;white-space:nowrap">📐 Chart size</label><input type="range" id="chartSize" min="55" max="150" step="5" value="100" aria-label="Chart size percent"><span id="chartSizeVal">100%</span></div>
 <p class="muted" id="chartLockHint" style="margin:6px 0 0">🔒 Lock screen for stable charting — page stays put while you move the chart. Double-tap to unlock.</p>
 <div class="filters" id="chartQuick"></div>
-<div id="tvChart"><p class="muted" style="padding:16px">Tap Charts to load the chart…</p></div>
+<div id="tvWrap"><div id="tvChart"><p class="muted" style="padding:16px">Tap Charts to load the chart…</p></div><button type="button" id="tvExitFull">✕ Exit full screen</button></div>
 <p class="muted">Chart by TradingView (free widget). Data may be delayed — check your broker before trading.</p>
 </div></details><details class="cat" id="orderFlowSection" open><summary>🌊 Live order flow <span class="hint">Tap to collapse</span></summary><div class="card" id="ofCard"><h2>🌊 Live order flow</h2>
 <details class="mini" id="ofExplain"><summary>ℹ️ Explanation</summary>
@@ -401,10 +412,10 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 
 <div style="text-align:center;margin:18px 0 4px"><button type="button" class="social-btn" id="installHomeBtn">📲 Install on Home Screen</button></div>
 <div class="social-row"><a class="social-btn" href="https://youtube.com/@TheStrikeLine?src=journal" target="_blank" rel="noopener">▶️ YouTube</a><a class="social-btn" href="https://www.facebook.com/thestrikeline" target="_blank" rel="noopener">📘 Facebook</a><a class="social-btn" href="https://www.instagram.com/thestrikeline" target="_blank" rel="noopener">📸 Instagram @thestrikeline</a><a class="social-btn" href="https://x.com/TheStrikeLine" target="_blank" rel="noopener">𝕏 X @TheStrikeLine</a></div>
-<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.3%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.3%0A%0A">💬 Feedback</a></div>
+<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.4%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.4%0A%0A">💬 Feedback</a></div>
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.6.3</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.6.4</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -440,7 +451,7 @@ Education and record-keeping only — not financial advice.<br>
 <p><b>📓 Journal.</b> Your trades. Tap <b>Log a trade</b> to add one by hand, or let sync add them. Tap a trade to open it. P&amp;L is worked out for you.</p>
 <p><b>Filters.</b> Tap filter chips to narrow the list — Buys, Sells, Deposits, Expired, Wins, Losses, Open. Tap more than one at a time; they combine. <b>All</b> clears them. Filter by setup or ticker too.</p>
 <p><b>🗓️ Calendar.</b> Green day = up, red day = down. Purple = <b>Closed</b> (NYSE holiday). Gold = <b>EOD 1 PM</b> (end of day early — market closes 1 PM ET). Blue dot = market event. 💵 = deposit or withdrawal. Tap a day to see its trades, gamma levels and notes. Market events for this month and next sit at the bottom.</p>
-<p><b>📈 Charts.</b> Live TradingView chart — change the symbol or timeframe right on it. <b>🔓 Lock screen</b> beside it keeps the page still while you drag the chart (double-tap to unlock). <b>Show chart on</b> (in Charts) puts the chart on Journal, Calendar or Stats instead, so you can watch the chart and your trades together.</p>
+<p><b>📈 Charts.</b> Live TradingView chart — change the symbol or timeframe right on it. <b>🔓 Lock screen</b> beside it keeps the page still while you drag the chart (double-tap to unlock). <b>📐 Chart size</b> slider blows the chart up or shrinks it (55–150%, remembered), and <b>⛶ Full screen</b> fills the whole screen — tap ✕ Exit full screen to come back. <b>Show chart on</b> (in Charts) puts the chart on Journal, Calendar or Stats instead, so you can watch the chart and your trades together.</p>
 <p><b>🌊 Live order flow</b> (in Charts, under the chart). Tap <b>▶ Start live</b> — buyers vs sellers verdict + bar, <b>Delta</b> (buy volume minus sell volume) and <b>CVD</b> (delta added up since Start, the gold line), order book with a simple depth line chart, and big trades only. Pick the instrument (Nasdaq-style XYZ100, gold, tokenized QQQx/SPYx, crypto) and the bar interval (10s–15m). It keeps running 5 or 10 minutes while you look around, then restarts when you come back; <b>🔄 Refresh</b> restarts it fresh. Full plain-English guide: <b>ℹ️ Explanation</b> at the top of the panel.</p>
 <p><b>🧲 Gamma.</b> The 3-line map: 🟢 call wall on top, 🟡 gamma flip in the middle, 🔴 put wall at the bottom, ⚪ spot tracked separately — and whether you're in <b>positive or negative gamma</b>. Pick a symbol (QQQ, SPY, SPX, NVDA, GLD and more) or type <b>any ticker</b> in Custom, tap <b>↻ Auto fetch</b> or type your own levels and Save (saved per symbol). Underneath: the major strikes table — biggest call/put open interest and volume. Guide: <b>ℹ️ Explanation</b> in the Gamma tab.</p>
 <p><b>📊 Stats.</b> Win rate, expectancy, profit factor and your equity curve. Check weekly: keep what pays, cut what doesn't.</p>
@@ -463,7 +474,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.6.3 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.6.4 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,introSeen:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -1057,6 +1068,28 @@ function loadChart(){
     chartSym=tvSymbol($('chartSymbol').value);state.settings.chartSymbol=$('chartSymbol').value.trim().toUpperCase();save();loadChart();});
   $('chartSymbol').addEventListener('keydown',function(e){
     if(e.key==='Enter'){chartSym=tvSymbol(this.value);state.settings.chartSymbol=this.value.trim().toUpperCase();save();loadChart();}});
+  /* Chart size slider (55-150%, saved) + full screen (native, CSS fallback) */
+  function applyChartSize(pct){
+    pct=Math.max(55,Math.min(150,Math.round(+pct||100)));
+    $('chartSize').value=pct;$('chartSizeVal').textContent=pct+'%';
+    $('tvChart').style.height=(68*pct/100)+'dvh';
+    return pct;
+  }
+  applyChartSize(state.settings.chartSizePct||100);
+  $('chartSize').addEventListener('input',function(){
+    state.settings.chartSizePct=applyChartSize(this.value);save();});
+  function tvResize(){setTimeout(function(){window.dispatchEvent(new Event('resize'));},60);}
+  function exitTvFull(){
+    if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});
+    $('tvWrap').classList.remove('tv-full');tvResize();
+  }
+  $('chartFullBtn').addEventListener('click',function(){
+    var w=$('tvWrap');
+    if(w.requestFullscreen){w.requestFullscreen().then(tvResize).catch(function(){w.classList.add('tv-full');tvResize();});}
+    else{w.classList.add('tv-full');tvResize();}
+  });
+  $('tvExitFull').addEventListener('click',exitTvFull);
+  document.addEventListener('fullscreenchange',tvResize);
   /* Screen lock beside the chart: page stays put so dragging moves the chart, not the page. One tap locks, double-tap unlocks. */
   var chartLocked=false,lockTapAt=0,wakeLock=null;
   function setChartLock(on){
@@ -2604,7 +2637,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.6.3',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.6.4',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();

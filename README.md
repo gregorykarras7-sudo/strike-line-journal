@@ -1,3 +1,10 @@
+## v1.6.4 — TradingView chart size slider + full screen (Dec 24, 2026)
+📐 Chart size slider under the symbol row blows the TradingView chart up
+or shrinks it (55–150% of the default height, choice saved on device).
+⛶ Full screen button beside Lock screen fills the whole screen (native
+fullscreen, CSS fallback where the browser blocks it) with a ✕ Exit full
+screen button on the chart. Help copy updated.
+
 ## v1.6.3 — Slogan + social banners add live order flow (Dec 24, 2026)
 Slogan updated everywhere (header tagline, meta/OG/Twitter description,
 manifest, share text): **Auto trading journal, market calendar and live
