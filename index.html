@@ -247,7 +247,17 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 <div id="tvChart"><p class="muted" style="padding:16px">Tap Charts to load the chart…</p></div>
 <p class="muted">Chart by TradingView (free widget). Data may be delayed — check your broker before trading.</p>
 </div></details><details class="cat" id="orderFlowSection" open><summary>🌊 Live order flow <span class="hint">Tap to collapse</span></summary><div class="card" id="ofCard"><h2>🌊 Live order flow</h2>
-<p class="muted">Real tick-by-tick trades + order book, free, no key. Green = buyers lifting, red = sellers hitting.</p>
+<details class="mini" id="ofExplain"><summary>ℹ️ Explanation</summary>
+<p class="muted">Real tick-by-tick trades + order book, free, no key. 🟢 Green = buyers lifting the offer. 🔴 Red = sellers hitting the bid.</p>
+<p class="muted"><b>Verdict + bar</b> — who is winning the last 60 seconds, by volume. 58%+ = winning.</p>
+<p class="muted"><b>Delta</b> — buy volume minus sell volume. <b style="color:#26a69a">Positive (+)</b> = buyers stronger. <b style="color:#ef5350">Negative (−)</b> = sellers stronger. “Delta (1m)” is the current minute; the number under each bar is that bar's minute.</p>
+<p class="muted"><b>CVD (Cumulative Volume Delta)</b> — delta added up over time since you tapped Start live. It's the gold line on top of the bars. <b style="color:#26a69a">CVD rising ▲</b> = buyers keep piling in. <b style="color:#ef5350">CVD falling ▼</b> = sellers keep piling in. Price rising but CVD falling = the move isn't backed by buyers — be careful. CVD resets when you Start or switch instrument.</p>
+<p class="muted"><b>Bars</b> — 1 minute each, split green buy volume / red sell volume, price under each bar.</p>
+<p class="muted"><b>📚 Order book</b> — orders waiting: bids (buyers below price) vs asks (sellers above). Biggest wall = the largest waiting order each side. Spread = gap between best bid and best ask. Line chart underneath: 🟢 green = bids stacked below price, 🔴 red = asks stacked above, gold line = middle price. Steeper/taller side = heavier wall. Updates live from the same feed.</p>
+<p class="muted"><b>🐋 Big trades</b> — only large prints, with size bars. The minimum size adjusts per instrument so the tape keeps moving.</p>
+<p class="muted">Honest labels: XYZ100/GOLD are real perpetual-futures order flow on Hyperliquid (trade.xyz) tracking a Nasdaq-100-style index / gold — deep and live 24/7, but not the CME NQ or COMEX tape. QQQx/SPYx/PAXG are real tokenized-asset trades on Kraken (thinner). True QQQ/CME full tape is paid, so we don't fake it.</p>
+
+</details>
 <div class="row"><select id="ofSym" style="flex:1;min-width:120px">
 <optgroup label="🥇 Gold + Nasdaq (perps, Hyperliquid)">
 <option value="hl:xyz:XYZ100">📈 Nasdaq-100-style perp (XYZ100)</option>
@@ -260,7 +270,7 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 <optgroup label="Crypto (Kraken)">
 <option value="kr:BTC/USD">BTC/USD</option><option value="kr:ETH/USD">ETH/USD</option><option value="kr:SOL/USD">SOL/USD</option><option value="kr:XRP/USD">XRP/USD</option><option value="kr:DOGE/USD">DOGE/USD</option></optgroup></select>
 <button class="btn" id="ofBtn">▶ Start live</button></div>
-<div id="ofStats" class="muted" style="margin:8px 0">Tap Start live. Footprint bars = 1 minute each, split buy/sell volume, delta under each bar, CVD line on top.</div>
+<div id="ofStats" class="muted" style="margin:8px 0">Tap Start live.</div>
 <div id="ofVerdict" style="font-size:20px;font-weight:800;margin:6px 0 4px">⚖️ Tap Start live</div>
 <div style="display:flex;height:26px;border-radius:8px;overflow:hidden;background:#2a3042;font-size:13px;font-weight:700">
 <div id="ofBuyBar" style="background:#26a69a;color:#fff;display:flex;align-items:center;padding:0 8px;width:50%;transition:width .3s;white-space:nowrap;overflow:hidden">🟢 Buyers 50%</div>
@@ -270,10 +280,9 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
 <div><h3 style="margin:4px 0">📚 Order book</h3><div id="ofBook" class="muted">—</div></div>
 <div><h3 style="margin:4px 0" id="ofTapeTitle">🐋 Big trades only (≥$5k)</h3><div id="ofTape" class="muted">—</div></div></div>
-<div id="ofBookBreak" class="muted" style="margin:10px 0 6px">📚 Book breakdown appears here once live — who is stacked heavier, biggest walls, spread.</div>
+<div id="ofBookBreak" class="muted" style="margin:10px 0 6px">📚 —</div>
 <canvas id="ofBookChart" width="720" height="200" style="width:100%;background:#0b0e17;border-radius:12px"></canvas>
-<p class="muted" style="margin:4px 0 0">Simple line chart: 🟢 green = bids stacked below price, 🔴 red = asks stacked above. Steeper/taller side = heavier wall. Gold line = middle price. Updates live from the same feed.</p>
-<p class="muted">Honest labels: XYZ100/GOLD are real perpetual-futures order flow on Hyperliquid (trade.xyz) tracking a Nasdaq-100-style index / gold — deep and live 24/7, but not the CME NQ or COMEX tape. QQQx/SPYx/PAXG are real tokenized-asset trades on Kraken (thinner). True QQQ/CME full tape is paid, so we don't fake it.</p></div></details>
+</div></details>
 </section>
 
 <section id="tab-broker" class="hidden">
@@ -375,10 +384,10 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 
 <div style="text-align:center;margin:18px 0 4px"><button type="button" class="social-btn" id="installHomeBtn">📲 Install on Home Screen</button></div>
 <div class="social-row"><a class="social-btn" href="https://youtube.com/@TheStrikeLine?src=journal" target="_blank" rel="noopener">▶️ YouTube</a><a class="social-btn" href="https://www.facebook.com/thestrikeline" target="_blank" rel="noopener">📘 Facebook</a><a class="social-btn" href="https://www.instagram.com/thestrikeline" target="_blank" rel="noopener">📸 Instagram @thestrikeline</a><a class="social-btn" href="https://x.com/TheStrikeLine" target="_blank" rel="noopener">𝕏 X @TheStrikeLine</a></div>
-<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.4%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.4%0A%0A">💬 Feedback</a></div>
+<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.5%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.5%0A%0A">💬 Feedback</a></div>
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.5.4</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.5.5</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -434,7 +443,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.5.4 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.5.5 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,introSeen:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -1163,7 +1172,7 @@ function tapeSummary(){
  $('ofSellBar').textContent='Sellers '+(100-bp)+'% 🔴';
  function arrow(v){return v>0?'▲':v<0?'▼':'■';}
  function col(v){return v>0?'#26a69a':v<0?'#ef5350':'#8b93a7';}
- $('ofChips').innerHTML='Delta (1m) <b style="color:'+col(delta)+'">'+arrow(delta)+' '+fmt(delta)+'</b> · CVD <b style="color:'+col(cvdDir)+'">'+arrow(cvdDir)+' '+fmt(cvd)+'</b> · bar = last 60 seconds';
+ $('ofChips').innerHTML='Delta (1m) <b style="color:'+col(delta)+'">'+arrow(delta)+' '+fmt(delta)+'</b> · CVD <b style="color:'+col(cvdDir)+'">'+arrow(cvdDir)+' '+fmt(cvd)+'</b> · last 60 seconds';
 }
 function onTrade(px,q,side,ts){if(!px||!q)return;lastPx=px;
  var b=barFor(ts||Date.now());
@@ -1213,7 +1222,7 @@ $('ofBtn').addEventListener('click',function(){running?stop():start();});
 $('ofSym').addEventListener('change',function(){
  if(wantLive||running){start();}
  else{gen++;resetFlowUI();$('ofTape').textContent='—';
-  $('ofStats').textContent='Tap Start live for '+symName()+'. Footprint bars = 1 minute each, split buy/sell volume, delta under each bar, CVD line on top.';}});
+  $('ofStats').textContent='Tap Start live for '+symName()+'.';}});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&running)stop();});
 draw();drawBookChart();
 })();
@@ -2482,7 +2491,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.5.4',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.5.5',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();

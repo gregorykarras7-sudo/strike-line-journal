@@ -1,3 +1,15 @@
+## v1.5.5 — Order-flow Explanation collapsible (Dec 24, 2026)
+All explanatory text in Live order flow now lives inside one collapsed
+ℹ️ Explanation section at the top of the panel — nothing explanatory sits
+outside it; the live panel shows only controls and data. Explanation covers:
+green/red meaning, verdict + bar (last 60 seconds), **Delta** (buy volume
+minus sell volume; + buyers stronger, − sellers stronger; Delta (1m) and the
+number under each bar), **CVD** (Cumulative Volume Delta — delta added up
+since Start, gold line; rising = buyers piling in, falling = sellers; price
+up + CVD down divergence caution; resets on Start/switch), 1-minute bars,
+order book/walls/spread/depth line chart, big-trades tape, and the honest
+XYZ100/GOLD/tokenized labels.
+
 ## v1.5.4 — Big-trades tape follows instrument switches (Dec 24, 2026)
 Fixed big trades not updating when switching instruments in Live order flow. Three causes: (1) the old instrument's tape stayed on screen after a switch (tape array cleared, display not), so it looked frozen; (2) the old socket's close event fired after the new feed started and flipped the panel to stopped, so later switches did nothing — sockets are now generation-guarded and stale messages/closes from the previous instrument are ignored (plus coin/symbol checks on every trade/book update); (3) a fixed ≥$5k threshold rarely triggers on GOLD/tokenized symbols (live sample Dec 24 night: GOLD trades ~$350 max), so the big-trade threshold now scales per instrument — XYZ100/BTC/ETH ≥$5k, SOL/XRP/DOGE ≥$500, GOLD/QQQx/SPYx/PAXG/GLDx ≥$250 — with the heading and a "waiting… biggest so far" line updating on switch so the tape visibly follows the new instrument. Switching while live restarts the feed on the new instrument; switching while stopped clears the stale tape/book/verdict.
 
