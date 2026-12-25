@@ -1,3 +1,10 @@
+## v1.6.1 — CVD bars spread out, bottom numbers readable (Dec 24, 2026)
+Live order-flow footprint/CVD chart now shows only the last 8 bars, spread
+across the full width with wide gaps between bars. Delta under each bar is
+bigger/bold and the price under it is bigger/brighter, with more room
+reserved at the bottom — no more numbers squeezed together on a phone.
+CVD gold line, intervals and live feed unchanged.
+
 ## v1.6.0 — Gamma map: many more symbols (Dec 24, 2026)
 Gamma tab symbol picker expanded beyond QQQ/SPY: Index/ETF (QQQ, SPY, SPX,
 NDX, IWM, DIA, RUT, VIX), Big tech (NVDA, TSLA, AAPL, MSFT, AMZN, META,
