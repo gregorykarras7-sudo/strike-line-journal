@@ -254,6 +254,7 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 <p class="muted"><b>CVD (Cumulative Volume Delta)</b> — delta added up over time since you tapped Start live. It's the gold line on top of the bars. <b style="color:#26a69a">CVD rising ▲</b> = buyers keep piling in. <b style="color:#ef5350">CVD falling ▼</b> = sellers keep piling in. Price rising but CVD falling = the move isn't backed by buyers — be careful. CVD resets when you Start or switch instrument.</p>
 <p class="muted"><b>Bars + ⏱ Interval</b> — tap 10s, 30s, 1m, 3m, 5m or 15m under the instrument. Each bar is that long, split green buy volume / red sell volume, price under each bar. Changing interval rebuilds the bars from the trades since you tapped Start — the live feed keeps running and CVD stays the same. Short interval = fast tape, long interval = bigger picture.</p>
 <p class="muted"><b>📚 Order book</b> — orders waiting: bids (buyers below price) vs asks (sellers above). Biggest wall = the largest waiting order each side. Spread = gap between best bid and best ask. Line chart underneath: 🟢 green = bids stacked below price, 🔴 red = asks stacked above, gold line = middle price. Steeper/taller side = heavier wall. Updates live from the same feed.</p>
+<p class="muted"><b>⏱ Keeps running</b> — once started, order flow keeps going for <b>5 or 10 minutes</b> (pick under the interval pills) while you look around the app or step out of it. After that time away it pauses to save battery/data, and it <b>restarts by itself when you come back</b> to Charts or reopen the app. Tap <b>🔄 Refresh</b> to restart the feed fresh anytime. Tap <b>⏹ Stop</b> to turn it off completely.</p>
 <p class="muted"><b>🐋 Big trades</b> — only large prints, with size bars. The minimum size adjusts per instrument so the tape keeps moving.</p>
 <p class="muted">Honest labels: XYZ100/GOLD are real perpetual-futures order flow on Hyperliquid (trade.xyz) tracking a Nasdaq-100-style index / gold — deep and live 24/7, but not the CME NQ or COMEX tape. QQQx/SPYx/PAXG are real tokenized-asset trades on Kraken (thinner). True QQQ/CME full tape is paid, so we don't fake it.</p>
 
@@ -269,8 +270,9 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 <option value="kr:GLDx/USD">GLDx — tokenized GLD</option></optgroup>
 <optgroup label="Crypto (Kraken)">
 <option value="kr:BTC/USD">BTC/USD</option><option value="kr:ETH/USD">ETH/USD</option><option value="kr:SOL/USD">SOL/USD</option><option value="kr:XRP/USD">XRP/USD</option><option value="kr:DOGE/USD">DOGE/USD</option></optgroup></select>
-<button class="btn" id="ofBtn">▶ Start live</button></div>
+<button class="btn" id="ofBtn">▶ Start live</button><button class="btn ghost" id="ofRefresh" type="button">🔄 Refresh</button></div>
 <div class="filters" id="ofIntervals" role="group" aria-label="Order flow bar interval" style="align-items:center"><span class="muted" style="font-weight:800">⏱ Interval</span><button type="button" data-of-int="10000" aria-pressed="false">10s</button><button type="button" data-of-int="30000" aria-pressed="false">30s</button><button type="button" data-of-int="60000" aria-pressed="true">1m</button><button type="button" data-of-int="180000" aria-pressed="false">3m</button><button type="button" data-of-int="300000" aria-pressed="false">5m</button><button type="button" data-of-int="900000" aria-pressed="false">15m</button></div>
+<div class="filters" id="ofKeep" role="group" aria-label="Keep order flow running while away" style="align-items:center"><span class="muted" style="font-weight:800">⏸ Stop after away</span><button type="button" data-of-keep="300000" aria-pressed="true">5 min</button><button type="button" data-of-keep="600000" aria-pressed="false">10 min</button></div>
 <div id="ofStats" class="muted" style="margin:8px 0">Tap Start live.</div>
 <div id="ofVerdict" style="font-size:20px;font-weight:800;margin:6px 0 4px">⚖️ Tap Start live</div>
 <div style="display:flex;height:26px;border-radius:8px;overflow:hidden;background:#2a3042;font-size:13px;font-weight:700">
@@ -385,10 +387,10 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 
 <div style="text-align:center;margin:18px 0 4px"><button type="button" class="social-btn" id="installHomeBtn">📲 Install on Home Screen</button></div>
 <div class="social-row"><a class="social-btn" href="https://youtube.com/@TheStrikeLine?src=journal" target="_blank" rel="noopener">▶️ YouTube</a><a class="social-btn" href="https://www.facebook.com/thestrikeline" target="_blank" rel="noopener">📘 Facebook</a><a class="social-btn" href="https://www.instagram.com/thestrikeline" target="_blank" rel="noopener">📸 Instagram @thestrikeline</a><a class="social-btn" href="https://x.com/TheStrikeLine" target="_blank" rel="noopener">𝕏 X @TheStrikeLine</a></div>
-<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.7%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.7%0A%0A">💬 Feedback</a></div>
+<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.8%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.8%0A%0A">💬 Feedback</a></div>
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.5.7</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.5.8</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -444,7 +446,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.5.7 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.5.8 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,introSeen:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -1072,7 +1074,7 @@ function loadChart(){
 
 /* Live order flow — Hyperliquid xyz perps (XYZ100/GOLD) + Kraken (QQQx/SPYx/PAXG/crypto), public WS, free, no key. Connects only on Start. */
 (function(){
-var ws=null,running=false,wantLive=false,gen=0,bars=[],cvd=0,cvdBase=0,lastPx=0,book={bids:[],asks:[]},tape=[],recent=[],tradeLog=[],intervalMs=60000,sumAt=0,tapeMin=5000,maxSeen=0;
+var ws=null,running=false,wantLive=false,gen=0,awayTimer=null,autoStopped=false,KEEP_MS=5*60*1000,bars=[],cvd=0,cvdBase=0,lastPx=0,book={bids:[],asks:[]},tape=[],recent=[],tradeLog=[],intervalMs=60000,sumAt=0,tapeMin=5000,maxSeen=0;
 function intLabel(){return intervalMs<60000?(intervalMs/1000)+'s':(intervalMs/60000)+'m';}
 function symName(){var s=$('ofSym');return s&&s.selectedOptions&&s.selectedOptions[0]?s.selectedOptions[0].textContent:'';}
 function tapeMinFor(sel){if(sel==='hl:xyz:GOLD')return 250;
@@ -1203,12 +1205,26 @@ function onTrade(px,q,side,ts){if(!px||!q)return;lastPx=px;
  $('ofStats').innerHTML='<b>'+$('ofSym').selectedOptions[0].textContent+'</b> $'+px.toLocaleString()+' · '+intLabel()+' delta <b style="color:'+(b.buy>=b.sell?'#26a69a':'#ef5350')+'">'+fmt(b.buy-b.sell)+'</b> · buyers '+(tot?Math.round(b.buy/tot*100):50)+'% · CVD '+fmt(cvd);
  var _n=Date.now();if(_n-sumAt>=250){sumAt=_n;tapeSummary();}
  draw();}
-function stop(){gen++;wantLive=false;running=false;var old=ws;ws=null;
- if(old){try{old.close();}catch(e){}}$('ofBtn').textContent='▶ Start live';}
-function start(){gen++;var myGen=gen;wantLive=true;running=true;var old=ws;ws=null;
+function persistLive(on){try{if(on)localStorage.setItem('ofLive',$('ofSym').value);else localStorage.removeItem('ofLive');}catch(e){}}
+function clearAway(){if(awayTimer){clearTimeout(awayTimer);awayTimer=null;}}
+function awayNow(){return document.hidden||(typeof currentTab!=='undefined'&&currentTab!=='charts');}
+function scheduleAway(){if(awayTimer||(!running&&!wantLive))return;
+ awayTimer=setTimeout(function(){awayTimer=null;
+  if(running||wantLive){autoStopped=true;stop(true);
+   $('ofStats').textContent='⏸ Paused after '+(KEEP_MS/60000)+' minutes away — it restarts when you come back.';}},KEEP_MS);}
+function returnToFlow(){clearAway();
+ if(autoStopped||(wantLive&&!running)){autoStopped=false;start();
+  $('ofStats').textContent='🌊 Restarting order flow…';}
+ else if(running){draw();drawBookChart();tapeSummary();
+  $('ofStats').textContent='🌊 Kept running while you looked around — still live.';}}
+window.__ofTab=function(tab){if(tab==='charts')returnToFlow();else scheduleAway();};
+function stop(auto){gen++;running=false;var old=ws;ws=null;
+ if(old){try{old.close();}catch(e){}}$('ofBtn').textContent='▶ Start live';
+ if(!auto){wantLive=false;autoStopped=false;clearAway();persistLive(false);}}
+function start(){gen++;var myGen=gen;wantLive=true;running=true;autoStopped=false;clearAway();persistLive(true);var old=ws;ws=null;
  if(old){try{old.close();}catch(e){}}
  resetFlowUI();$('ofBtn').textContent='⏹ Stop';
- $('ofStats').textContent='Connecting to '+symName()+'…';
+ $('ofStats').textContent='Connecting to '+symName()+'…';if(awayNow())scheduleAway();
  var sel=$('ofSym').value,hl=sel.indexOf('hl:')===0,sym=sel.slice(3);
  var sock=new WebSocket(hl?'wss://api.hyperliquid.xyz/ws':'wss://ws.kraken.com/v2');ws=sock;
  function live(){return myGen===gen&&ws===sock;}
@@ -1232,7 +1248,9 @@ function start(){gen++;var myGen=gen;wantLive=true;running=true;var old=ws;ws=nu
    if(d.asks)book.asks=merge(book.asks,d.asks,false);renderBook();}};
  sock.onerror=function(){if(!live())return;$('ofStats').textContent='Connection error — tap Start live to retry.';};
  sock.onclose=function(){if(!live())return;running=false;ws=null;$('ofBtn').textContent='▶ Start live';
-  if(wantLive)$('ofStats').textContent='Connection closed — tap Start live to reconnect, or switch instrument.';};}
+  if(wantLive&&awayNow()){autoStopped=true;scheduleAway();
+   $('ofStats').textContent='⏸ Connection paused while away — it restarts when you come back.';}
+  else if(wantLive)$('ofStats').textContent='Connection closed — tap Start live to reconnect, or switch instrument.';};}
 function setIntervalMs(ms,saveIt){intervalMs=ms;
  document.querySelectorAll('#ofIntervals button').forEach(function(b){
   b.setAttribute('aria-pressed',+b.dataset.ofInt===ms?'true':'false');});
@@ -1243,12 +1261,29 @@ document.querySelectorAll('#ofIntervals button').forEach(function(b){
 try{var savedInt=+localStorage.getItem('ofInterval');
  if([10000,30000,60000,180000,300000,900000].indexOf(savedInt)>=0&&savedInt!==intervalMs)setIntervalMs(savedInt,false);}catch(e){}
 $('ofBtn').addEventListener('click',function(){running?stop():start();});
+$('ofRefresh').addEventListener('click',function(){start();
+ $('ofStats').textContent='🔄 Refreshing order flow…';});
+function setKeepMs(ms,saveIt){KEEP_MS=ms;
+ document.querySelectorAll('#ofKeep button').forEach(function(b){
+  b.setAttribute('aria-pressed',+b.dataset.ofKeep===ms?'true':'false');});
+ if(saveIt){try{localStorage.setItem('ofKeep',String(ms));}catch(e){}
+  if(awayTimer){clearAway();scheduleAway();}}}
+document.querySelectorAll('#ofKeep button').forEach(function(b){
+ b.addEventListener('click',function(){setKeepMs(+b.dataset.ofKeep,true);});});
+try{var savedKeep=+localStorage.getItem('ofKeep');
+ if(savedKeep===600000)setKeepMs(savedKeep,false);}catch(e){}
 $('ofSym').addEventListener('change',function(){
  if(wantLive||running){start();}
  else{gen++;resetFlowUI();$('ofTape').textContent='—';
   $('ofStats').textContent='Tap Start live for '+symName()+'.';}});
-document.addEventListener('visibilitychange',function(){if(document.hidden&&running)stop();});
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden){scheduleAway();}
+ else{returnToFlow();if(awayNow())scheduleAway();}});
 draw();drawBookChart();
+try{var savedLive=localStorage.getItem('ofLive');
+ if(savedLive){var selEl=$('ofSym');
+  for(var i=0;i<selEl.options.length;i++){if(selEl.options[i].value===savedLive){selEl.value=savedLive;break;}}
+  start();$('ofStats').textContent='🌊 Restarted order flow — tap ⏹ Stop to turn it off.';}}catch(e){}
 })();
 
 /* ---- Gamma map: own collapsible tab, 3 lines + spot ---- */
@@ -1374,7 +1409,7 @@ document.querySelectorAll('.tabs button').forEach(function(b){
       $('tab-'+k).classList.toggle('hidden',k!==b.dataset.tab);});
     if(b.dataset.tab==='stats'){state.lastReview=todayStr();save();}
     if(window.__unlockChartScreen)window.__unlockChartScreen();
-    currentTab=b.dataset.tab;maybeLoadChart();
+    currentTab=b.dataset.tab;maybeLoadChart();if(window.__ofTab)window.__ofTab(b.dataset.tab);
     renderAll();
   });});
 $('tradesSection').addEventListener('toggle',function(){
@@ -2515,7 +2550,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.5.7',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.5.8',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();

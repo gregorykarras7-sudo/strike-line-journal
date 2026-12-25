@@ -1,3 +1,12 @@
+## v1.5.8 — Order flow keeps running 5–10 minutes, Refresh + auto-restart (Dec 24, 2026)
+Once started, Live order flow no longer stops when you look around the app
+(other tabs) or step out of it: it keeps running while away, then
+pauses after 5 or 10 minutes (⏸ Stop after away pills, choice remembered) to save battery/data. Coming back to Charts, returning to the app, or
+reopening it restarts the feed by itself (instrument remembered); if the
+socket dies while away it also restarts on return. 🔄 Refresh restarts the feed fresh anytime. Tap ⏹ Stop to turn it off
+completely — manual stop clears the remembered live state. Explained in the
+ℹ️ Explanation collapsible.
+
 ## v1.5.7 — Bigger order-flow line chart + numbers (Dec 24, 2026)
 Order-book depth line chart is much taller (canvas 200→560) with big bold
 numbers: Bids/Asks totals and mid price ~30px, edge prices 26px, thicker
