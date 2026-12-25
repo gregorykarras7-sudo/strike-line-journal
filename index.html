@@ -209,14 +209,19 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 <div id="gammaVerdict" style="font-size:20px;font-weight:900;margin:6px 0">Enter levels or tap Auto fetch</div>
 <canvas id="gammaCanvas" width="720" height="280" style="width:100%;background:#0b0e17;border-radius:12px"></canvas>
 <p class="muted" style="margin:6px 0">🟢 Call wall top · 🟡 Gamma flip middle · 🔴 Put wall bottom · ⚪ Spot tracks separately. Strike prices at both ends move with your levels.</p>
-<div class="grid3"><div><label>Symbol</label><select id="gammaSym"><option>QQQ</option><option>SPY</option></select></div>
+<div class="grid3"><div><label>Symbol</label><select id="gammaSym">
+<optgroup label="Index / ETF"><option>QQQ</option><option>SPY</option><option>SPX</option><option>NDX</option><option>IWM</option><option>DIA</option><option>RUT</option><option>VIX</option></optgroup>
+<optgroup label="Big tech"><option>NVDA</option><option>TSLA</option><option>AAPL</option><option>MSFT</option><option>AMZN</option><option>META</option><option>GOOGL</option><option>AMD</option><option>AVGO</option><option>NFLX</option></optgroup>
+<optgroup label="More"><option>GLD</option><option>SLV</option><option>TLT</option><option>USO</option><option>XLF</option><option>SMH</option><option>COIN</option><option>MSTR</option><option>PLTR</option></optgroup>
+</select></div>
+<div><label>Custom ticker (optional)</label><input id="gammaCustom" placeholder="e.g. HOOD" style="text-transform:uppercase" autocomplete="off"></div>
 <div><label>🟢 Call wall</label><input id="gammaCall" inputmode="decimal" placeholder="700"></div>
 <div><label>🟡 Gamma flip</label><input id="gammaFlip" inputmode="decimal" placeholder="669"></div>
 <div><label>🔴 Put wall</label><input id="gammaPut" inputmode="decimal" placeholder="680"></div>
 <div><label>⚪ Spot</label><input id="gammaSpot" inputmode="decimal" placeholder="680"></div>
 <div><label>&nbsp;</label><button class="btn ghost" id="gammaSave" type="button" style="width:100%">💾 Save levels</button></div></div>
 <div class="row"><button class="btn" id="gammaAuto" type="button">↻ Auto fetch levels + spot</button></div>
-<div id="gammaStatus" class="muted" role="status">Uses your saved Calendar gamma levels if you have them. Auto fetch tries CBOE delayed options data and calculates walls/flip from gamma × open interest; if the feed blocks it, type levels from your morning brief.</div>
+<div id="gammaStatus" class="muted" role="status">Pick a symbol — or type any options ticker in Custom. Auto fetch tries CBOE delayed options data and calculates walls/flip from gamma × open interest; if the feed blocks it, type levels and Save (saved per symbol).</div>
 </div></details>
 <details class="cat" id="gammaTableBox" open><summary>📋 Major strikes — OI &amp; volume <span class="hint">Tap to collapse</span></summary>
 <div class="card"><div id="gammaTable" style="overflow-x:auto"><p class="muted">Tap Auto fetch above to load the biggest strikes by open interest.</p></div></div></details>
@@ -387,10 +392,10 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 
 <div style="text-align:center;margin:18px 0 4px"><button type="button" class="social-btn" id="installHomeBtn">📲 Install on Home Screen</button></div>
 <div class="social-row"><a class="social-btn" href="https://youtube.com/@TheStrikeLine?src=journal" target="_blank" rel="noopener">▶️ YouTube</a><a class="social-btn" href="https://www.facebook.com/thestrikeline" target="_blank" rel="noopener">📘 Facebook</a><a class="social-btn" href="https://www.instagram.com/thestrikeline" target="_blank" rel="noopener">📸 Instagram @thestrikeline</a><a class="social-btn" href="https://x.com/TheStrikeLine" target="_blank" rel="noopener">𝕏 X @TheStrikeLine</a></div>
-<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.9%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.9%0A%0A">💬 Feedback</a></div>
+<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.0%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.0%0A%0A">💬 Feedback</a></div>
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.5.9</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.6.0</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -446,7 +451,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.5.9 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.6.0 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,introSeen:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -1287,7 +1292,22 @@ try{var savedLive=localStorage.getItem('ofLive');
 })();
 
 /* ---- Gamma map: own collapsible tab, 3 lines + spot ---- */
-var gammaInit=false,gammaSource='';
+var gammaInit=false,gammaSource='',gammaLoadedSym='';
+var GAMMA_INDEX={SPX:1,NDX:1,RUT:1,VIX:1,DJX:1,XSP:1,MRUT:1};
+function gammaSymNow(){var c=($('gammaCustom').value||'').trim().toUpperCase().replace(/^\^/,'').replace(/[^A-Z0-9.]/g,'');
+  return c||$('gammaSym').value;}
+function gammaFeedCode(sym){return (GAMMA_INDEX[sym]?'_':'')+sym.replace('.','');}
+function gammaStore(){try{return JSON.parse(localStorage.getItem('strikeGammaLevelsV1')||'{}');}catch(e){return{};}}
+function gammaLoadSym(sym){
+  gammaLoadedSym=sym;var all=gammaStore(),sv=all[sym];
+  if(!sv&&sym==='QQQ'){var cal=gammaLatestSaved();if(cal)sv={call:cal.call,put:cal.put,flip:cal.flip,source:'Saved levels · '+cal.date};}
+  $('gammaCall').value=sv&&isFinite(sv.call)?sv.call:'';
+  $('gammaPut').value=sv&&isFinite(sv.put)?sv.put:'';
+  $('gammaFlip').value=sv&&isFinite(sv.flip)?sv.flip:'';
+  $('gammaSpot').value=sv&&isFinite(sv.spot)?sv.spot:'';
+  gammaSource=sv?(sv.source||('Saved '+sym+' levels')):('No saved '+sym+' levels yet — Auto fetch or type them');
+  $('gammaTable').innerHTML='<p class="muted">Tap Auto fetch above to load the biggest '+sym+' strikes by open interest.</p>';
+}
 function gammaNum(id){var v=parseFloat($(id).value);return isFinite(v)&&v>0?v:null;}
 function gammaLatestSaved(){
   var dates=Object.keys(state.days||{}).sort().reverse();
@@ -1297,16 +1317,17 @@ function gammaLatestSaved(){
 }
 function renderGamma(){
   if(!$('gammaCanvas'))return;
-  if(!gammaInit){gammaInit=true;var sv=gammaLatestSaved();
-    if(sv){if(isFinite(sv.call))$('gammaCall').value=sv.call;if(isFinite(sv.put))$('gammaPut').value=sv.put;
-      if(isFinite(sv.flip))$('gammaFlip').value=sv.flip;gammaSource='Saved levels · '+sv.date;}}
+  if(!gammaInit){gammaInit=true;try{var last=localStorage.getItem('strikeGammaSymV1');
+      if(last){var known=false;for(var i=0;i<$('gammaSym').options.length;i++)if($('gammaSym').options[i].value===last)known=true;
+        if(known)$('gammaSym').value=last;else $('gammaCustom').value=last;}}catch(e){}
+    gammaLoadSym(gammaSymNow());}
   var call=gammaNum('gammaCall'),put=gammaNum('gammaPut'),flip=gammaNum('gammaFlip'),spot=gammaNum('gammaSpot');
   var cv=$('gammaCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
   ctx.clearRect(0,0,W,H);ctx.fillStyle='#0b0e17';ctx.fillRect(0,0,W,H);
   var vals=[call,put,flip,spot].filter(function(v){return v!=null;});
   if(vals.length<2){ctx.fillStyle='#aeb9d4';ctx.font='700 24px system-ui';ctx.textAlign='center';
     ctx.fillText('Add call wall, flip and put wall',W/2,H/2);
-    $('gammaVerdict').textContent='🧲 Gamma map — levels needed';return;}
+    $('gammaVerdict').textContent='🧲 '+gammaSymNow()+' gamma — levels needed';return;}
   var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),pad=Math.max((mx-mn)*0.18,2);mn-=pad;mx+=pad;
   var top=34,bottom=H-34,Y=function(v){return bottom-(v-mn)/(mx-mn)*(bottom-top);};
   // regime shading around flip
@@ -1326,19 +1347,21 @@ function renderGamma(){
     ctx.beginPath();ctx.moveTo(92,sy);ctx.lineTo(W-92,sy);ctx.stroke();ctx.restore();
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(W/2,sy,8,0,7);ctx.fill();
     ctx.font='900 20px system-ui';ctx.textAlign='center';ctx.fillText('⚪ Spot '+spot.toFixed(2),W/2,sy+30);}
-  var regime='Regime — add flip + spot',cls='';
+  var regime=gammaSymNow()+' · Regime — add flip + spot',cls='';
   if(flip!=null&&spot!=null){var pos=spot>=flip;
-    regime=(pos?'🟢 Positive gamma':'🔴 Negative gamma')+' · Spot '+spot.toFixed(2)+' '+(pos?'above':'below')+' flip '+flip.toFixed(flip%1?1:0);
+    regime=gammaSymNow()+' · '+(pos?'🟢 Positive gamma':'🔴 Negative gamma')+' · Spot '+spot.toFixed(2)+' '+(pos?'above':'below')+' flip '+flip.toFixed(flip%1?1:0);
     cls=pos?'#2ee59d':'#ff4d5e';}
   $('gammaVerdict').textContent=regime;$('gammaVerdict').style.color=cls||'';
   if(gammaSource)$('gammaStatus').textContent=gammaSource+(spot!=null?' · Spot shown separately':' · Add spot or Auto fetch');
 }
 function gammaCompute(data,sym){
-  var spot=parseFloat(data.current_price||data.price||data.last);
+  var spot=parseFloat(data.current_price||data.price||data.last||data.close);
   var opts=data.options||[],by={},now=Date.now();
   opts.forEach(function(o){
     var code=String(o.option||o.symbol||'');
-    var m=code.match(/(\d{6})([CP])(\d{8})$/);if(!m)return;
+    var m=code.match(/^([A-Z0-9.]+?)(\d{6})([CP])(\d{8})$/);if(!m)return;
+    var root=m[1];if(root!==sym&&root!==sym+'W'&&root!==sym+'P')return;
+    m=[m[0],m[2],m[3],m[4]];
     var exp=new Date(2000+ +m[1].slice(0,2),+m[1].slice(2,4)-1,+m[1].slice(4,6)).getTime();
     if(exp<now-864e5||exp>now+45*864e5)return;
     var strike=parseInt(m[3],10)/1000,gamma=parseFloat(o.gamma),oi=parseFloat(o.open_interest||o.openInterest);
@@ -1375,23 +1398,34 @@ function renderGammaTable(rows,call,put){
   $('gammaTable').innerHTML='<table style="font-size:13px;min-width:560px"><tr><th>Strike</th><th>🟢 Call OI</th><th>Call vol</th><th>🔴 Put OI</th><th>Put vol</th><th>Net GEX</th></tr>'+
    rows.map(function(r){var tag=r.strike===call?' 🟢':r.strike===put?' 🔴':'';
     return '<tr><td><b>'+r.strike+tag+'</b></td><td>'+gammaFmtN(r.callOI)+'</td><td>'+gammaFmtN(r.callVol)+'</td><td>'+gammaFmtN(r.putOI)+'</td><td>'+gammaFmtN(r.putVol)+'</td><td class="'+(r.net>0?'pos':r.net<0?'neg':'')+'">'+(r.net>=0?'+':'−')+'$'+gammaFmtN(Math.abs(r.net)/1000)+'k</td></tr>';}).join('')+'</table>'+
-   '<p class="muted" style="margin:4px 0">Top 8 strikes by total open interest, next 45 days. 🟢 = call wall · 🔴 = put wall.</p>';}
+   '<p class="muted" style="margin:4px 0">'+gammaSymNow()+' top 8 strikes by total open interest, next 45 days. 🟢 = call wall · 🔴 = put wall.</p>';}
 ['gammaCall','gammaPut','gammaFlip','gammaSpot'].forEach(function(id){
   document.addEventListener('input',function(e){if(e.target&&e.target.id===id){gammaSource='Typed levels';renderGamma();}});});
 $('gammaSave').addEventListener('click',function(){
-  var today=todayStr(),old=state.days[today]||{};
-  state.days[today]={callWall:$('gammaCall').value.trim(),putWall:$('gammaPut').value.trim(),
-    flip:$('gammaFlip').value.trim(),notes:old.notes||''};
-  save();gammaSource='Saved levels · '+today;renderGamma();toast('Gamma levels saved ✓');});
+  var sym=gammaSymNow(),today=todayStr();
+  var all=gammaStore();all[sym]={call:parseFloat($('gammaCall').value),put:parseFloat($('gammaPut').value),
+    flip:parseFloat($('gammaFlip').value),spot:parseFloat($('gammaSpot').value),
+    source:'Saved '+sym+' levels · '+today};
+  try{localStorage.setItem('strikeGammaLevelsV1',JSON.stringify(all));
+    localStorage.setItem('strikeGammaSymV1',sym);}catch(e){}
+  if(sym==='QQQ'){var old=state.days[today]||{};
+    state.days[today]={callWall:$('gammaCall').value.trim(),putWall:$('gammaPut').value.trim(),
+      flip:$('gammaFlip').value.trim(),notes:old.notes||''};save();}
+  gammaSource='Saved '+sym+' levels · '+today;renderGamma();toast(sym+' gamma levels saved ✓');});
+function gammaSwitch(){var sym=gammaSymNow();if(sym===gammaLoadedSym)return;
+  try{localStorage.setItem('strikeGammaSymV1',sym);}catch(e){}
+  gammaLoadSym(sym);renderGamma();}
+$('gammaSym').addEventListener('change',function(){$('gammaCustom').value='';gammaSwitch();});
+$('gammaCustom').addEventListener('change',gammaSwitch);
 $('gammaAuto').addEventListener('click',function(){
-  var sym=$('gammaSym').value,btn=this;btn.disabled=true;btn.textContent='↻ Fetching…';
+  var sym=gammaSymNow(),btn=this;if(sym!==gammaLoadedSym)gammaLoadSym(sym);btn.disabled=true;btn.textContent='↻ Fetching…';
   $('gammaStatus').textContent='Trying CBOE delayed '+sym+' options data…';
-  fetch('https://cdn-api.cboe.com/api/global/delayed_quotes/options/'+sym+'.json')
+  fetch('https://cdn-api.cboe.com/api/global/delayed_quotes/options/'+encodeURIComponent(gammaFeedCode(sym))+'.json')
     .then(function(r){if(!r.ok)throw new Error('feed '+r.status);return r.json();})
     .then(function(j){var lv=gammaCompute(j.data||j,sym);
       $('gammaCall').value=lv.call;$('gammaPut').value=lv.put;$('gammaFlip').value=lv.flip;
       if(lv.spot)$('gammaSpot').value=lv.spot.toFixed(2);
-      gammaSource='Auto: CBOE delayed chain, gamma × open interest · '+new Date().toLocaleTimeString();
+      gammaSource='Auto '+sym+': CBOE delayed chain, gamma × open interest · '+new Date().toLocaleTimeString();
       renderGamma();renderGammaTable(lv.rows,lv.call,lv.put);})
     .catch(function(e){$('gammaStatus').textContent='Auto feed unavailable ('+e.message+'). Type levels from your morning brief, then Save — spot line tracks what you enter.';})
     .then(function(){btn.disabled=false;btn.textContent='↻ Auto fetch levels + spot';});});
@@ -2550,7 +2584,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.5.9',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.6.0',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();

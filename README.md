@@ -1,3 +1,15 @@
+## v1.6.0 — Gamma map: many more symbols (Dec 24, 2026)
+Gamma tab symbol picker expanded beyond QQQ/SPY: Index/ETF (QQQ, SPY, SPX,
+NDX, IWM, DIA, RUT, VIX), Big tech (NVDA, TSLA, AAPL, MSFT, AMZN, META,
+GOOGL, AMD, AVGO, NFLX), More (GLD, SLV, TLT, USO, XLF, SMH, COIN, MSTR,
+PLTR) — plus a Custom ticker box for any other options ticker. Index symbols
+use CBOE's underscore feed code (_SPX etc.); adjusted-contract roots are
+filtered out of the gamma math. Levels save per symbol on the device (QQQ
+also still saves to the Calendar day), switching symbols loads that symbol's
+saved levels and clears the strikes table, and the verdict/table name the
+symbol. Auto fetch remains CBOE delayed chain, gamma × open interest, with
+typed-levels fallback if the feed blocks.
+
 ## v1.5.9 — Trades & Filters collapsed by default (Dec 24, 2026)
 Journal tab: 📓 Trades & Filters section now starts collapsed (tap to open); hint text follows open/closed state. Nothing removed.
 
