@@ -250,9 +250,9 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 <details class="mini" id="ofExplain"><summary>ℹ️ Explanation</summary>
 <p class="muted">Real tick-by-tick trades + order book, free, no key. 🟢 Green = buyers lifting the offer. 🔴 Red = sellers hitting the bid.</p>
 <p class="muted"><b>Verdict + bar</b> — who is winning the last 60 seconds, by volume. 58%+ = winning.</p>
-<p class="muted"><b>Delta</b> — buy volume minus sell volume. <b style="color:#26a69a">Positive (+)</b> = buyers stronger. <b style="color:#ef5350">Negative (−)</b> = sellers stronger. “Delta (1m)” is the current minute; the number under each bar is that bar's minute.</p>
+<p class="muted"><b>Delta</b> — buy volume minus sell volume. <b style="color:#26a69a">Positive (+)</b> = buyers stronger. <b style="color:#ef5350">Negative (−)</b> = sellers stronger. The Delta chip is the current bar — its label matches the interval you pick (e.g. Delta (5m)); the number under each bar is that bar's delta.</p>
 <p class="muted"><b>CVD (Cumulative Volume Delta)</b> — delta added up over time since you tapped Start live. It's the gold line on top of the bars. <b style="color:#26a69a">CVD rising ▲</b> = buyers keep piling in. <b style="color:#ef5350">CVD falling ▼</b> = sellers keep piling in. Price rising but CVD falling = the move isn't backed by buyers — be careful. CVD resets when you Start or switch instrument.</p>
-<p class="muted"><b>Bars</b> — 1 minute each, split green buy volume / red sell volume, price under each bar.</p>
+<p class="muted"><b>Bars + ⏱ Interval</b> — tap 10s, 30s, 1m, 3m, 5m or 15m under the instrument. Each bar is that long, split green buy volume / red sell volume, price under each bar. Changing interval rebuilds the bars from the trades since you tapped Start — the live feed keeps running and CVD stays the same. Short interval = fast tape, long interval = bigger picture.</p>
 <p class="muted"><b>📚 Order book</b> — orders waiting: bids (buyers below price) vs asks (sellers above). Biggest wall = the largest waiting order each side. Spread = gap between best bid and best ask. Line chart underneath: 🟢 green = bids stacked below price, 🔴 red = asks stacked above, gold line = middle price. Steeper/taller side = heavier wall. Updates live from the same feed.</p>
 <p class="muted"><b>🐋 Big trades</b> — only large prints, with size bars. The minimum size adjusts per instrument so the tape keeps moving.</p>
 <p class="muted">Honest labels: XYZ100/GOLD are real perpetual-futures order flow on Hyperliquid (trade.xyz) tracking a Nasdaq-100-style index / gold — deep and live 24/7, but not the CME NQ or COMEX tape. QQQx/SPYx/PAXG are real tokenized-asset trades on Kraken (thinner). True QQQ/CME full tape is paid, so we don't fake it.</p>
@@ -270,6 +270,7 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 <optgroup label="Crypto (Kraken)">
 <option value="kr:BTC/USD">BTC/USD</option><option value="kr:ETH/USD">ETH/USD</option><option value="kr:SOL/USD">SOL/USD</option><option value="kr:XRP/USD">XRP/USD</option><option value="kr:DOGE/USD">DOGE/USD</option></optgroup></select>
 <button class="btn" id="ofBtn">▶ Start live</button></div>
+<div class="filters" id="ofIntervals" role="group" aria-label="Order flow bar interval" style="align-items:center"><span class="muted" style="font-weight:800">⏱ Interval</span><button type="button" data-of-int="10000" aria-pressed="false">10s</button><button type="button" data-of-int="30000" aria-pressed="false">30s</button><button type="button" data-of-int="60000" aria-pressed="true">1m</button><button type="button" data-of-int="180000" aria-pressed="false">3m</button><button type="button" data-of-int="300000" aria-pressed="false">5m</button><button type="button" data-of-int="900000" aria-pressed="false">15m</button></div>
 <div id="ofStats" class="muted" style="margin:8px 0">Tap Start live.</div>
 <div id="ofVerdict" style="font-size:20px;font-weight:800;margin:6px 0 4px">⚖️ Tap Start live</div>
 <div style="display:flex;height:26px;border-radius:8px;overflow:hidden;background:#2a3042;font-size:13px;font-weight:700">
@@ -384,10 +385,10 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 
 <div style="text-align:center;margin:18px 0 4px"><button type="button" class="social-btn" id="installHomeBtn">📲 Install on Home Screen</button></div>
 <div class="social-row"><a class="social-btn" href="https://youtube.com/@TheStrikeLine?src=journal" target="_blank" rel="noopener">▶️ YouTube</a><a class="social-btn" href="https://www.facebook.com/thestrikeline" target="_blank" rel="noopener">📘 Facebook</a><a class="social-btn" href="https://www.instagram.com/thestrikeline" target="_blank" rel="noopener">📸 Instagram @thestrikeline</a><a class="social-btn" href="https://x.com/TheStrikeLine" target="_blank" rel="noopener">𝕏 X @TheStrikeLine</a></div>
-<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.5%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.5%0A%0A">💬 Feedback</a></div>
+<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.6%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.6%0A%0A">💬 Feedback</a></div>
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.5.5</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.5.6</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -443,7 +444,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.5.5 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.5.6 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,introSeen:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -1071,7 +1072,8 @@ function loadChart(){
 
 /* Live order flow — Hyperliquid xyz perps (XYZ100/GOLD) + Kraken (QQQx/SPYx/PAXG/crypto), public WS, free, no key. Connects only on Start. */
 (function(){
-var ws=null,running=false,wantLive=false,gen=0,bars=[],cvd=0,lastPx=0,book={bids:[],asks:[]},tape=[],recent=[],sumAt=0,tapeMin=5000,maxSeen=0;
+var ws=null,running=false,wantLive=false,gen=0,bars=[],cvd=0,cvdBase=0,lastPx=0,book={bids:[],asks:[]},tape=[],recent=[],tradeLog=[],intervalMs=60000,sumAt=0,tapeMin=5000,maxSeen=0;
+function intLabel(){return intervalMs<60000?(intervalMs/1000)+'s':(intervalMs/60000)+'m';}
 function symName(){var s=$('ofSym');return s&&s.selectedOptions&&s.selectedOptions[0]?s.selectedOptions[0].textContent:'';}
 function tapeMinFor(sel){if(sel==='hl:xyz:GOLD')return 250;
  if(sel.indexOf('kr:')===0){var s=sel.slice(3);
@@ -1081,16 +1083,25 @@ function tapeMinFor(sel){if(sel==='hl:xyz:GOLD')return 250;
 function fmtMin(v){return v>=1000?'$'+(v/1000)+'k':'$'+v;}
 function tapeWaiting(){$('ofTapeTitle').textContent='🐋 Big trades only (≥'+fmtMin(tapeMin)+')';
  $('ofTape').textContent='🐋 Waiting for a ≥'+fmtMin(tapeMin)+' trade on '+symName()+'…'+(maxSeen?' Biggest so far $'+fmt(maxSeen)+'.':'');}
-function resetFlowUI(){bars=[];cvd=0;tape=[];recent=[];sumAt=0;lastPx=0;maxSeen=0;book={bids:[],asks:[]};bookChartAt=0;
+function resetFlowUI(){bars=[];cvd=0;cvdBase=0;tape=[];recent=[];tradeLog=[];sumAt=0;lastPx=0;maxSeen=0;book={bids:[],asks:[]};bookChartAt=0;
  tapeMin=tapeMinFor($('ofSym').value);tapeWaiting();$('ofBook').textContent='—';
  $('ofVerdict').textContent='⚖️ Waiting for trades…';$('ofVerdict').style.color='#f5c542';
  $('ofBuyBar').style.width='50%';$('ofBuyBar').textContent='🟢 Buyers 50%';$('ofSellBar').textContent='Sellers 50% 🔴';
  $('ofChips').textContent='Delta — · CVD — · last 60 seconds';
  bookBreakdown();drawBookChart();draw();}
 function fmt(n){return Math.abs(n)>=1000?(n/1000).toFixed(1)+'k':n.toFixed(Math.abs(n)<10?2:0);}
-function barFor(ts){var m=Math.floor(ts/60000);var b=bars[bars.length-1];
- if(!b||b.m!==m){b={m:m,buy:0,sell:0,hi:0,lo:1e18,close:0,cvd:cvd};bars.push(b);if(bars.length>14)bars.shift();}
+function barFor(ts){var m=Math.floor(ts/intervalMs);var b=bars[bars.length-1];
+ if(b&&b.m===m)return b;
+ if(b&&m<b.m){for(var i=bars.length-1;i>=0;i--)if(bars[i].m===m)return bars[i];}
+ b={m:m,buy:0,sell:0,hi:0,lo:1e18,close:0,cvd:cvd};bars.push(b);if(bars.length>14)bars.shift();
  return b;}
+function rebuildBars(){bars=[];var run=cvdBase;
+ tradeLog.slice().sort(function(a,b){return a[0]-b[0];}).forEach(function(r){
+  var m=Math.floor(r[0]/intervalMs),b=bars[bars.length-1];
+  if(!b||b.m!==m){b={m:m,buy:0,sell:0,hi:0,lo:1e18,close:0,cvd:run};bars.push(b);if(bars.length>14)bars.shift();}
+  if(r[1]>=0)b.buy+=r[1];else b.sell+=-r[1];
+  run+=r[1];b.cvd=run;b.hi=Math.max(b.hi,r[2]);b.lo=Math.min(b.lo,r[2]);b.close=r[2];});
+ cvd=run;draw();if(tradeLog.length)tapeSummary();}
 function draw(){var c=$('ofCanvas');if(!c)return;var x=c.getContext('2d'),W=c.width,H=c.height;
  x.clearRect(0,0,W,H);if(!bars.length){x.fillStyle='#8b93a7';x.font='16px sans-serif';x.fillText('Waiting for trades…',20,40);return;}
  var maxV=0.0001;bars.forEach(function(b){maxV=Math.max(maxV,b.buy+b.sell);});
@@ -1099,6 +1110,7 @@ function draw(){var c=$('ofCanvas');if(!c)return;var x=c.getContext('2d'),W=c.wi
  x.strokeStyle='#f5c542';x.lineWidth=2;x.beginPath();
  bars.forEach(function(b,i){var px=16+i*bw+bw/2,py=top-8-(b.cvd-cmin)/(cmax-cmin)*34;i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();
  x.fillStyle='#f5c542';x.font='12px sans-serif';x.fillText('CVD '+fmt(cvd),16,16);
+ x.fillStyle='#8b93a7';x.textAlign='right';x.fillText(intLabel()+' bars',W-16,16);x.textAlign='left';
  bars.forEach(function(b,i){var px=16+i*bw,tot=b.buy+b.sell,h=Math.max(3,tot/maxV*(base-top));
   var bh=tot?h*b.buy/tot:0,sh=h-bh;
   x.fillStyle='#26a69a';x.fillRect(px+2,base-bh,bw-5,bh);
@@ -1172,10 +1184,13 @@ function tapeSummary(){
  $('ofSellBar').textContent='Sellers '+(100-bp)+'% 🔴';
  function arrow(v){return v>0?'▲':v<0?'▼':'■';}
  function col(v){return v>0?'#26a69a':v<0?'#ef5350':'#8b93a7';}
- $('ofChips').innerHTML='Delta (1m) <b style="color:'+col(delta)+'">'+arrow(delta)+' '+fmt(delta)+'</b> · CVD <b style="color:'+col(cvdDir)+'">'+arrow(cvdDir)+' '+fmt(cvd)+'</b> · last 60 seconds';
+ $('ofChips').innerHTML='Delta ('+intLabel()+') <b style="color:'+col(delta)+'">'+arrow(delta)+' '+fmt(delta)+'</b> · CVD <b style="color:'+col(cvdDir)+'">'+arrow(cvdDir)+' '+fmt(cvd)+'</b> · last 60 seconds';
 }
 function onTrade(px,q,side,ts){if(!px||!q)return;lastPx=px;
- var b=barFor(ts||Date.now());
+ var t=ts||Date.now();
+ tradeLog.push([t,side==='buy'?q:-q,px]);
+ if(tradeLog.length>30000)tradeLog.splice(0,5000).forEach(function(r){cvdBase+=r[1];});
+ var b=barFor(t);
  if(side==='buy'){b.buy+=q;cvd+=q;}else{b.sell+=q;cvd-=q;}
  recent.push({ts:Date.now(),side:side,q:q});if(recent.length>4000)recent.splice(0,recent.length-4000);
  b.hi=Math.max(b.hi,px);b.lo=Math.min(b.lo,px);b.close=px;b.cvd=cvd;
@@ -1185,7 +1200,7 @@ function onTrade(px,q,side,ts){if(!px||!q)return;lastPx=px;
   $('ofTape').innerHTML=tape.map(function(r){var c=r.side==='buy'?'#26a69a':'#ef5350';
    return '<div style="position:relative;padding:2px 4px;color:'+c+'"><span style="position:absolute;left:0;top:0;bottom:0;width:'+Math.round(r.usd/mx*100)+'%;background:'+c+'2e"></span><span style="position:relative">'+(r.side==='buy'?'🟢 BUY ':'🔴 SELL ')+'$'+fmt(r.usd)+' @ '+r.px.toLocaleString()+'</span></div>';}).join('');}
  var tot=b.buy+b.sell;
- $('ofStats').innerHTML='<b>'+$('ofSym').selectedOptions[0].textContent+'</b> $'+px.toLocaleString()+' · 1m delta <b style="color:'+(b.buy>=b.sell?'#26a69a':'#ef5350')+'">'+fmt(b.buy-b.sell)+'</b> · buyers '+(tot?Math.round(b.buy/tot*100):50)+'% · CVD '+fmt(cvd);
+ $('ofStats').innerHTML='<b>'+$('ofSym').selectedOptions[0].textContent+'</b> $'+px.toLocaleString()+' · '+intLabel()+' delta <b style="color:'+(b.buy>=b.sell?'#26a69a':'#ef5350')+'">'+fmt(b.buy-b.sell)+'</b> · buyers '+(tot?Math.round(b.buy/tot*100):50)+'% · CVD '+fmt(cvd);
  var _n=Date.now();if(_n-sumAt>=250){sumAt=_n;tapeSummary();}
  draw();}
 function stop(){gen++;wantLive=false;running=false;var old=ws;ws=null;
@@ -1218,6 +1233,15 @@ function start(){gen++;var myGen=gen;wantLive=true;running=true;var old=ws;ws=nu
  sock.onerror=function(){if(!live())return;$('ofStats').textContent='Connection error — tap Start live to retry.';};
  sock.onclose=function(){if(!live())return;running=false;ws=null;$('ofBtn').textContent='▶ Start live';
   if(wantLive)$('ofStats').textContent='Connection closed — tap Start live to reconnect, or switch instrument.';};}
+function setIntervalMs(ms,saveIt){intervalMs=ms;
+ document.querySelectorAll('#ofIntervals button').forEach(function(b){
+  b.setAttribute('aria-pressed',+b.dataset.ofInt===ms?'true':'false');});
+ if(saveIt){try{localStorage.setItem('ofInterval',String(ms));}catch(e){}}
+ rebuildBars();}
+document.querySelectorAll('#ofIntervals button').forEach(function(b){
+ b.addEventListener('click',function(){setIntervalMs(+b.dataset.ofInt,true);});});
+try{var savedInt=+localStorage.getItem('ofInterval');
+ if([10000,30000,60000,180000,300000,900000].indexOf(savedInt)>=0&&savedInt!==intervalMs)setIntervalMs(savedInt,false);}catch(e){}
 $('ofBtn').addEventListener('click',function(){running?stop():start();});
 $('ofSym').addEventListener('change',function(){
  if(wantLive||running){start();}
@@ -2491,7 +2515,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.5.5',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.5.6',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();

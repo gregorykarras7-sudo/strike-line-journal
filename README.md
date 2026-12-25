@@ -1,3 +1,13 @@
+## v1.5.6 — Order-flow interval selector (Dec 24, 2026)
+⏱ Interval pills under the instrument in Live order flow: **10s / 30s / 1m /
+3m / 5m / 15m** (1m default, choice remembered on the device). Bars, the
+Delta chip label and the stats line follow the picked interval; the canvas
+labels e.g. "5m bars". Changing interval mid-feed rebuilds the bars from the
+trades recorded since Start live (kept in memory, capped with a CVD base
+offset) — the live feed keeps running, CVD total is unchanged, and the
+verdict/bar still read the last 60 seconds. Explanation updated (Delta chip
+label matches interval; short interval = fast tape, long = bigger picture).
+
 ## v1.5.5 — Order-flow Explanation collapsible (Dec 24, 2026)
 All explanatory text in Live order flow now lives inside one collapsed
 ℹ️ Explanation section at the top of the panel — nothing explanatory sits
