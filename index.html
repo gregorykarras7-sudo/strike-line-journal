@@ -222,6 +222,14 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 <div><label>&nbsp;</label><button class="btn ghost" id="gammaSave" type="button" style="width:100%">💾 Save levels</button></div></div>
 <div class="row"><button class="btn" id="gammaAuto" type="button">↻ Auto fetch levels + spot</button></div>
 <div id="gammaStatus" class="muted" role="status">Pick a symbol — or type any options ticker in Custom. Auto fetch tries CBOE delayed options data and calculates walls/flip from gamma × open interest; if the feed blocks it, type levels and Save (saved per symbol).</div>
+<details class="mini" id="gammaExplain"><summary>ℹ️ Explanation</summary>
+<p class="muted"><b>The 3 lines</b> — 🟢 <b>Call wall</b> (top): the strike with the heaviest call gamma — price often slows or rejects near it. 🔴 <b>Put wall</b> (bottom): heaviest put gamma — often acts like support. 🟡 <b>Gamma flip</b> (middle, dashed): the level where dealer hedging flips character. Strike prices at both ends move with your levels.</p>
+<p class="muted"><b>⚪ Spot</b> — current price, tracked on its own white line so you can see where price sits between the walls.</p>
+<p class="muted"><b>Regime</b> — spot <b>above</b> the flip = 🟢 <b>positive gamma</b>: dealers hedge against the move, price tends to pin and chop. Spot <b>below</b> the flip = 🔴 <b>negative gamma</b>: hedging chases the move, swings get bigger. The verdict line at the top says which one you're in.</p>
+<p class="muted"><b>Symbols</b> — pick from the list (index/ETF, big tech, GLD, COIN and more) or type <b>any options ticker</b> in Custom. Levels save per symbol on this device; switching symbols loads that symbol's levels.</p>
+<p class="muted"><b>↻ Auto fetch</b> — tries CBOE delayed options data and calculates the walls/flip from gamma × open interest (next 45 days). If the feed blocks it, type levels from your morning brief and tap 💾 Save levels — the map, regime and spot still work.</p>
+<p class="muted"><b>📋 Major strikes</b> — underneath, the top 8 strikes by total open interest: call OI, call volume, put OI, put volume and net GEX. 🟢 tags the call wall, 🔴 the put wall. Fills in on Auto fetch.</p>
+</details>
 </div></details>
 <details class="cat" id="gammaTableBox" open><summary>📋 Major strikes — OI &amp; volume <span class="hint">Tap to collapse</span></summary>
 <div class="card"><div id="gammaTable" style="overflow-x:auto"><p class="muted">Tap Auto fetch above to load the biggest strikes by open interest.</p></div></div></details>
@@ -254,6 +262,7 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 </div></details><details class="cat" id="orderFlowSection" open><summary>🌊 Live order flow <span class="hint">Tap to collapse</span></summary><div class="card" id="ofCard"><h2>🌊 Live order flow</h2>
 <details class="mini" id="ofExplain"><summary>ℹ️ Explanation</summary>
 <p class="muted">Real tick-by-tick trades + order book, free, no key. 🟢 Green = buyers lifting the offer. 🔴 Red = sellers hitting the bid.</p>
+<p class="muted"><b>Instruments</b> — 📈 Nasdaq-100-style perp (XYZ100) and 🥇 gold perp run live 24/7; QQQx/SPYx/PAXG/GLDx are tokenized ETFs/gold; BTC/ETH/SOL/XRP/DOGE are crypto. Switching instrument restarts the tape on the new one — the big-trades minimum adjusts per instrument so it keeps moving.</p>
 <p class="muted"><b>Verdict + bar</b> — who is winning the last 60 seconds, by volume. 58%+ = winning.</p>
 <p class="muted"><b>Delta</b> — buy volume minus sell volume. <b style="color:#26a69a">Positive (+)</b> = buyers stronger. <b style="color:#ef5350">Negative (−)</b> = sellers stronger. The Delta chip is the current bar — its label matches the interval you pick (e.g. Delta (5m)); the number under each bar is that bar's delta.</p>
 <p class="muted"><b>CVD (Cumulative Volume Delta)</b> — delta added up over time since you tapped Start live. It's the gold line on top of the bars. <b style="color:#26a69a">CVD rising ▲</b> = buyers keep piling in. <b style="color:#ef5350">CVD falling ▼</b> = sellers keep piling in. Price rising but CVD falling = the move isn't backed by buyers — be careful. CVD resets when you Start or switch instrument.</p>
@@ -392,10 +401,10 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 
 <div style="text-align:center;margin:18px 0 4px"><button type="button" class="social-btn" id="installHomeBtn">📲 Install on Home Screen</button></div>
 <div class="social-row"><a class="social-btn" href="https://youtube.com/@TheStrikeLine?src=journal" target="_blank" rel="noopener">▶️ YouTube</a><a class="social-btn" href="https://www.facebook.com/thestrikeline" target="_blank" rel="noopener">📘 Facebook</a><a class="social-btn" href="https://www.instagram.com/thestrikeline" target="_blank" rel="noopener">📸 Instagram @thestrikeline</a><a class="social-btn" href="https://x.com/TheStrikeLine" target="_blank" rel="noopener">𝕏 X @TheStrikeLine</a></div>
-<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.1%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.1%0A%0A">💬 Feedback</a></div>
+<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.2%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.2%0A%0A">💬 Feedback</a></div>
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.6.1</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.6.2</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -427,11 +436,13 @@ Education and record-keeping only — not financial advice.<br>
 
 <div class="overlay" id="tourOverlay" role="dialog" aria-modal="true" aria-label="Help"><div class="sheet help-list">
 <button class="x" data-close="tourOverlay">✕</button><h2>❓ Help — how it works</h2>
-<div class="row"><button class="btn" id="replayIntroBtn" type="button">▶ Watch the 2-minute feature tour</button></div>
+<div class="row"><button class="btn" id="replayIntroBtn" type="button">▶ Watch the 3-minute feature tour</button></div>
 <p><b>📓 Journal.</b> Your trades. Tap <b>Log a trade</b> to add one by hand, or let sync add them. Tap a trade to open it. P&amp;L is worked out for you.</p>
 <p><b>Filters.</b> Tap filter chips to narrow the list — Buys, Sells, Deposits, Expired, Wins, Losses, Open. Tap more than one at a time; they combine. <b>All</b> clears them. Filter by setup or ticker too.</p>
 <p><b>🗓️ Calendar.</b> Green day = up, red day = down. Purple = <b>Closed</b> (NYSE holiday). Gold = <b>EOD 1 PM</b> (end of day early — market closes 1 PM ET). Blue dot = market event. 💵 = deposit or withdrawal. Tap a day to see its trades, gamma levels and notes. Market events for this month and next sit at the bottom.</p>
-<p><b>📈 Charts.</b> Live TradingView chart — change the symbol or timeframe right on it. <b>Show chart on</b> (in Charts) puts the chart on Journal, Calendar or Stats instead, so you can watch the chart and your trades together.</p>
+<p><b>📈 Charts.</b> Live TradingView chart — change the symbol or timeframe right on it. <b>🔓 Lock screen</b> beside it keeps the page still while you drag the chart (double-tap to unlock). <b>Show chart on</b> (in Charts) puts the chart on Journal, Calendar or Stats instead, so you can watch the chart and your trades together.</p>
+<p><b>🌊 Live order flow</b> (in Charts, under the chart). Tap <b>▶ Start live</b> — buyers vs sellers verdict + bar, <b>Delta</b> (buy volume minus sell volume) and <b>CVD</b> (delta added up since Start, the gold line), order book with a simple depth line chart, and big trades only. Pick the instrument (Nasdaq-style XYZ100, gold, tokenized QQQx/SPYx, crypto) and the bar interval (10s–15m). It keeps running 5 or 10 minutes while you look around, then restarts when you come back; <b>🔄 Refresh</b> restarts it fresh. Full plain-English guide: <b>ℹ️ Explanation</b> at the top of the panel.</p>
+<p><b>🧲 Gamma.</b> The 3-line map: 🟢 call wall on top, 🟡 gamma flip in the middle, 🔴 put wall at the bottom, ⚪ spot tracked separately — and whether you're in <b>positive or negative gamma</b>. Pick a symbol (QQQ, SPY, SPX, NVDA, GLD and more) or type <b>any ticker</b> in Custom, tap <b>↻ Auto fetch</b> or type your own levels and Save (saved per symbol). Underneath: the major strikes table — biggest call/put open interest and volume. Guide: <b>ℹ️ Explanation</b> in the Gamma tab.</p>
 <p><b>📊 Stats.</b> Win rate, expectancy, profit factor and your equity curve. Check weekly: keep what pays, cut what doesn't.</p>
 <p><b>🔌 Broker.</b> Tap the way you want orders journaled — manually, automatic through your broker, or <b>Email sync</b>. Gmail sync is <b>coming soon for new users</b> (waiting on Google approval); already connected keeps working, and fill emails from the last 30 days import themselves and pair buys with sells. Options that expire worthless count as a loss. Paste + CSV import work today for any broker.</p>
 <p><b>🔗 Share.</b> Top of the page — sends the journal link to a friend.</p>
@@ -442,8 +453,9 @@ Education and record-keeping only — not financial advice.<br>
 </div></div>
 
 <div class="overlay" id="introOverlay" role="dialog" aria-modal="true" aria-label="How to use the journal — short video"><div class="sheet intro-sheet">
-<h2>▶ How it works</h2><p class="muted" style="margin:4px 0 12px">About two minutes, with narration — every tab, editing, and the features. Skip any time — replay it from ❓ Help.</p>
+<h2>▶ Welcome — how it works</h2><p class="muted" style="margin:4px 0 12px">About three minutes, with narration — every tab, editing, and the features, including the new 🌊 live order flow and 🧲 Gamma map. Skip any time — replay it from ❓ Help.</p>
 <video id="introVideo" controls playsinline preload="none" aria-label="How to use The Strike Line MVP Trading Journal"></video>
+<p class="muted" style="text-align:left;margin:12px 0 4px"><b>New:</b> 🌊 Live order flow in Charts (buyers vs sellers, Delta, CVD, order book, big trades) · 🧲 Gamma tab (call wall, flip, put wall, regime, any ticker) · 🔓 chart screen lock.</p>
 <div class="row"><button class="btn" id="introStartBtn" type="button">Start journaling</button></div>
 <button class="btn ghost small intro-skip" id="introSkipBtn" type="button">Skip video</button>
 </div></div>
@@ -451,7 +463,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.6.1 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.6.2 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,introSeen:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -2592,7 +2604,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.6.1',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.6.2',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();

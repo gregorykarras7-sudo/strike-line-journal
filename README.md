@@ -1,3 +1,18 @@
+## v1.6.2 — Welcome, video + explanations cover order flow & gamma (Dec 24, 2026)
+New stuff added everywhere a new user looks: welcome/intro overlay now
+names 🌊 live order flow, 🧲 Gamma map and 🔓 chart lock (copy updated to
+3-minute tour); ❓ Help gained plain 🌊 Live order flow and 🧲 Gamma
+paragraphs (verdict/Delta/CVD/book/big trades/intervals/keeps-running;
+walls/flip/spot/regime/any-ticker/major strikes) and the Charts paragraph
+now explains Lock screen; order-flow ℹ️ Explanation gained an Instruments
+line; Gamma tab gained its own ℹ️ Explanation collapsible (3 lines, spot,
+positive/negative regime, symbols/custom, Auto fetch fallback, major
+strikes table). How-to video: two new narrated slides (live order flow,
+gamma map) inserted before the closing slide — 177.7s total, British male
+narration, re-embedded as how-to-video.js base64 (MD5-matched to
+how-to.mp4). Note: the older "Five tabs" slide still says five; the new
+slides + Help/welcome cover the sixth (Gamma) tab.
+
 ## v1.6.1 — CVD bars spread out, bottom numbers readable (Dec 24, 2026)
 Live order-flow footprint/CVD chart now shows only the last 8 bars, spread
 across the full width with wide gaps between bars. Delta under each bar is
