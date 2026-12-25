@@ -1,4 +1,4 @@
-const CACHE = "strikejournal-v1.5.2";
+const CACHE = "strikejournal-v1.5.3";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./og-card.svg", "./privacy.html", "./how-to-video.js"];
 self.addEventListener("install", (e) => {
   e.waitUntil(

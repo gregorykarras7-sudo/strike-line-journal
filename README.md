@@ -1,3 +1,6 @@
+## v1.5.3 — Collapsible groups (Dec 24, 2026)
+Grouped into collapsible sections: 📈 Live chart and 🌊 Live order flow in Charts; 🧲 Gamma map and 📋 Major strikes table as separate collapsible groups in the Gamma tab. Tap a heading to collapse/open.
+
 ## v1.5.2 — Gamma map tab (Dec 24, 2026)
 Own collapsible 🧲 Gamma tab: small 3-line chart — 🟢 call wall top, 🟡 gamma flip middle (dashed), 🔴 put wall bottom, dynamic strike prices at both ends, ⚪ spot line tracked separately, positive/negative gamma regime from spot vs flip. Loads saved Calendar gamma levels, editable + Save to today. Auto fetch tries CBOE delayed options chain and calculates walls/flip from gamma × open interest (next 45 days, ±25% of spot); honest fallback to typed morning-brief levels if feed blocks. Small collapsible major-strikes table (top 8 by total OI: call/put OI + volume, net GEX) fills from Auto fetch. Not verified against a paid gamma provider.
 
