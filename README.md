@@ -1,3 +1,6 @@
+## v1.6.6 — Donate button removed (Dec 24, 2026)
+Donate button and popup removed from the journal at Gregory's direction.
+
 ## v1.6.5 — Donate button (Dec 24, 2026)
 Small ❤️ Donate at the very bottom of the page, almost unnoticeable
 unless you're looking for it. Tap opens a thank-you popup: it helps
