@@ -412,10 +412,11 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 
 <div style="text-align:center;margin:18px 0 4px"><button type="button" class="social-btn" id="installHomeBtn">📲 Install on Home Screen</button></div>
 <div class="social-row"><a class="social-btn" href="https://youtube.com/@TheStrikeLine?src=journal" target="_blank" rel="noopener">▶️ YouTube</a><a class="social-btn" href="https://www.facebook.com/thestrikeline" target="_blank" rel="noopener">📘 Facebook</a><a class="social-btn" href="https://www.instagram.com/thestrikeline" target="_blank" rel="noopener">📸 Instagram @thestrikeline</a><a class="social-btn" href="https://x.com/TheStrikeLine" target="_blank" rel="noopener">𝕏 X @TheStrikeLine</a></div>
-<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.6%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.6%0A%0A">💬 Feedback</a></div>
+<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.7%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.7%0A%0A">💬 Feedback</a></div>
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.6.6</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.6.7</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<div style="text-align:center;margin:2px 0 10px"><button type="button" id="slDonateBtn" style="border:0;background:transparent;color:inherit;opacity:.55;font-size:12px;cursor:pointer;padding:6px 10px">❤️ Donate</button></div>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -474,7 +475,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.6.6 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.6.7 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,introSeen:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -2637,7 +2638,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.6.6',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.6.7',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
@@ -2666,6 +2667,41 @@ if('serviceWorker' in navigator){
   function done(){st.textContent='Copied ✓ Paste into an email to gregorykarras7@gmail.com';}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,function(){st.textContent='Copy failed — copy manually.';});
   else st.textContent='Copy not available — use Send feedback.';
+ });
+})();
+</script>
+<!-- Donate -->
+<style>
+.sl-donate-overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:99999;display:none;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box}
+.sl-donate-overlay.open{display:flex}
+.sl-donate-sheet{background:#172033;color:#f4f6fb;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px;padding:20px;box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center}
+.sl-donate-sheet h3{margin:0 36px 10px;font-size:20px}
+.sl-donate-sheet p{opacity:.88;font-size:14px;line-height:1.55;margin:0 0 12px}
+.sl-donate-close{float:right;border:0;background:rgba(255,255,255,.12);color:inherit;width:34px;height:34px;border-radius:50%;font-size:17px;cursor:pointer}
+.sl-donate-email{font-weight:900;font-size:16px;word-break:break-all;margin:14px 0}
+.sl-donate-copy{border:0;border-radius:12px;padding:13px 20px;background:#ffd166;color:#2a1e00;font-weight:900;font-size:15px;cursor:pointer}
+.sl-donate-status{min-height:20px;font-size:13px;margin-top:10px;color:#ffd97a}
+</style>
+<div class="sl-donate-overlay" id="slDonateOverlay" role="dialog" aria-modal="true" aria-label="Donate">
+<div class="sl-donate-sheet"><button class="sl-donate-close" id="slDonateClose" type="button">✕</button>
+<h3>❤️ Thank you</h3>
+<p>Thank you for using our app and supporting our mission for free data.</p>
+<p>Donations help keep this app free for everyone. Thank you so much for considering donating and supporting our app — it truly means a lot.</p>
+<div class="sl-donate-email">thestrikeline@gmail.com</div>
+<button class="sl-donate-copy" id="slDonateCopy" type="button">📋 Copy email</button>
+<div class="sl-donate-status" id="slDonateStatus"></div></div></div>
+<script>
+(function(){
+ var ov=document.getElementById('slDonateOverlay');
+ document.getElementById('slDonateBtn').addEventListener('click',function(){ov.classList.add('open');});
+ document.getElementById('slDonateClose').addEventListener('click',function(){ov.classList.remove('open');});
+ ov.addEventListener('click',function(e){if(e.target===ov)ov.classList.remove('open');});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')ov.classList.remove('open');});
+ document.getElementById('slDonateCopy').addEventListener('click',function(){
+  var st=document.getElementById('slDonateStatus');
+  function done(){st.textContent='Copied ✓ Thank you!';}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText('thestrikeline@gmail.com').then(done,function(){st.textContent='Copy failed — please copy the email above.';});
+  else st.textContent='Please copy the email above.';
  });
 })();
 </script>

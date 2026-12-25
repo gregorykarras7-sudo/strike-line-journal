@@ -1,3 +1,10 @@
+## v1.6.7 — Donate button, Strike Line email (Dec 24, 2026)
+Small ❤️ Donate at the very bottom of the page. Tap opens a polite
+thank-you popup: thank you for using our app and supporting our
+mission for free data; donations help keep this app free; thank you
+for considering donating and supporting our app. Donations email
+thestrikeline@gmail.com with a Copy email button.
+
 ## v1.6.6 — Donate button removed (Dec 24, 2026)
 Donate button and popup removed from the journal at Gregory's direction.
 
