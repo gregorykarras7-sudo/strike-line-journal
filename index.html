@@ -144,6 +144,7 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 <button data-tab="journal" aria-selected="true">📓 Journal</button>
 <button data-tab="calendar" aria-selected="false">🗓️ Calendar</button>
 <button data-tab="charts" aria-selected="false">📈 Charts</button>
+<button data-tab="gamma" aria-selected="false">🧲 Gamma</button>
 <button data-tab="stats" aria-selected="false">📊 Stats</button>
 <button data-tab="broker" aria-selected="false">🔌 Broker</button>
 </nav>
@@ -200,6 +201,25 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 <p class="muted">Delete this day removes only that day's entries. Your day notes stay. You can undo right after.</p></div>
 <div class="card" id="eventsCard"><h2>⚡ Market events — this month &amp; next</h2><div id="eventList"></div>
 <p class="muted">FOMC 2:00 p.m. ET. CPI and jobs 8:30 a.m. ET. Confirm dates before you trade an event.</p></div>
+</section>
+
+<section id="tab-gamma" class="hidden">
+<details class="cat" id="gammaSection" open><summary>🧲 Gamma map <span class="hint">Tap to collapse</span></summary>
+<div class="card"><h2>🧲 Gamma map</h2>
+<div id="gammaVerdict" style="font-size:20px;font-weight:900;margin:6px 0">Enter levels or tap Auto fetch</div>
+<canvas id="gammaCanvas" width="720" height="280" style="width:100%;background:#0b0e17;border-radius:12px"></canvas>
+<p class="muted" style="margin:6px 0">🟢 Call wall top · 🟡 Gamma flip middle · 🔴 Put wall bottom · ⚪ Spot tracks separately. Strike prices at both ends move with your levels.</p>
+<div class="grid3"><div><label>Symbol</label><select id="gammaSym"><option>QQQ</option><option>SPY</option></select></div>
+<div><label>🟢 Call wall</label><input id="gammaCall" inputmode="decimal" placeholder="700"></div>
+<div><label>🟡 Gamma flip</label><input id="gammaFlip" inputmode="decimal" placeholder="669"></div>
+<div><label>🔴 Put wall</label><input id="gammaPut" inputmode="decimal" placeholder="680"></div>
+<div><label>⚪ Spot</label><input id="gammaSpot" inputmode="decimal" placeholder="680"></div>
+<div><label>&nbsp;</label><button class="btn ghost" id="gammaSave" type="button" style="width:100%">💾 Save levels</button></div></div>
+<div class="row"><button class="btn" id="gammaAuto" type="button">↻ Auto fetch levels + spot</button></div>
+<details class="mini" id="gammaTableBox" open><summary>📋 Major strikes — OI &amp; volume</summary>
+<div id="gammaTable" style="overflow-x:auto"><p class="muted">Tap Auto fetch to load the biggest strikes by open interest.</p></div></details>
+<div id="gammaStatus" class="muted" role="status">Uses your saved Calendar gamma levels if you have them. Auto fetch tries CBOE delayed options data and calculates walls/flip from gamma × open interest; if the feed blocks it, type levels from your morning brief.</div>
+</div></details>
 </section>
 
 <section id="tab-stats" class="hidden">
@@ -355,10 +375,10 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 
 <div style="text-align:center;margin:18px 0 4px"><button type="button" class="social-btn" id="installHomeBtn">📲 Install on Home Screen</button></div>
 <div class="social-row"><a class="social-btn" href="https://youtube.com/@TheStrikeLine?src=journal" target="_blank" rel="noopener">▶️ YouTube</a><a class="social-btn" href="https://www.facebook.com/thestrikeline" target="_blank" rel="noopener">📘 Facebook</a><a class="social-btn" href="https://www.instagram.com/thestrikeline" target="_blank" rel="noopener">📸 Instagram @thestrikeline</a><a class="social-btn" href="https://x.com/TheStrikeLine" target="_blank" rel="noopener">𝕏 X @TheStrikeLine</a></div>
-<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.1%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.1%0A%0A">💬 Feedback</a></div>
+<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.2%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.5.2%0A%0A">💬 Feedback</a></div>
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.5.1</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.5.2</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -414,7 +434,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.5.1 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.5.2 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,introSeen:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -856,7 +876,7 @@ function renderEvents(){
 function renderAll(){
   var n=applyExpiries(state.trades,new Date());
   if(n>0){save();}
-  renderDash();renderTrades();renderCal();renderDay();renderStats();renderEvents();
+  renderDash();renderTrades();renderCal();renderDay();renderStats();renderEvents();if(window.renderGamma)renderGamma();
 }
 
 /* ---- Trade form ---- */
@@ -1174,11 +1194,124 @@ document.addEventListener('visibilitychange',function(){if(document.hidden&&runn
 draw();drawBookChart();
 })();
 
+/* ---- Gamma map: own collapsible tab, 3 lines + spot ---- */
+var gammaInit=false,gammaSource='';
+function gammaNum(id){var v=parseFloat($(id).value);return isFinite(v)&&v>0?v:null;}
+function gammaLatestSaved(){
+  var dates=Object.keys(state.days||{}).sort().reverse();
+  for(var i=0;i<dates.length;i++){var d=state.days[dates[i]];
+    if(d&&(d.callWall||d.putWall||d.flip))return{date:dates[i],call:parseFloat(d.callWall),put:parseFloat(d.putWall),flip:parseFloat(d.flip)};}
+  return null;
+}
+function renderGamma(){
+  if(!$('gammaCanvas'))return;
+  if(!gammaInit){gammaInit=true;var sv=gammaLatestSaved();
+    if(sv){if(isFinite(sv.call))$('gammaCall').value=sv.call;if(isFinite(sv.put))$('gammaPut').value=sv.put;
+      if(isFinite(sv.flip))$('gammaFlip').value=sv.flip;gammaSource='Saved levels · '+sv.date;}}
+  var call=gammaNum('gammaCall'),put=gammaNum('gammaPut'),flip=gammaNum('gammaFlip'),spot=gammaNum('gammaSpot');
+  var cv=$('gammaCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#0b0e17';ctx.fillRect(0,0,W,H);
+  var vals=[call,put,flip,spot].filter(function(v){return v!=null;});
+  if(vals.length<2){ctx.fillStyle='#aeb9d4';ctx.font='700 24px system-ui';ctx.textAlign='center';
+    ctx.fillText('Add call wall, flip and put wall',W/2,H/2);
+    $('gammaVerdict').textContent='🧲 Gamma map — levels needed';return;}
+  var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),pad=Math.max((mx-mn)*0.18,2);mn-=pad;mx+=pad;
+  var top=34,bottom=H-34,Y=function(v){return bottom-(v-mn)/(mx-mn)*(bottom-top);};
+  // regime shading around flip
+  if(flip!=null){ctx.fillStyle='rgba(46,229,157,.07)';ctx.fillRect(92,top,W-184,Math.max(0,Y(flip)-top));
+    ctx.fillStyle='rgba(255,77,94,.07)';ctx.fillRect(92,Y(flip),W-184,Math.max(0,bottom-Y(flip)));}
+  function line(v,color,label,emoji,dash,width){
+    if(v==null)return;var y=Y(v);ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width||5;
+    ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(92,y);ctx.lineTo(W-92,y);ctx.stroke();ctx.restore();
+    ctx.font='900 21px system-ui';ctx.fillStyle=color;ctx.textAlign='left';ctx.fillText(v.toFixed(v%1?1:0),8,y+7);
+    ctx.textAlign='right';ctx.fillText(v.toFixed(v%1?1:0),W-8,y+7);
+    ctx.textAlign='center';ctx.font='900 20px system-ui';
+    ctx.fillText(emoji+' '+label+' '+v.toFixed(v%1?1:0),W/2,y-10);}
+  line(call,'#2ee59d','Call wall','🟢',[],6);
+  line(flip,'#ffd166','Gamma flip','🟡',[12,7],5);
+  line(put,'#ff4d5e','Put wall','🔴',[],6);
+  if(spot!=null){var sy=Y(spot);ctx.save();ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.setLineDash([3,6]);
+    ctx.beginPath();ctx.moveTo(92,sy);ctx.lineTo(W-92,sy);ctx.stroke();ctx.restore();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(W/2,sy,8,0,7);ctx.fill();
+    ctx.font='900 20px system-ui';ctx.textAlign='center';ctx.fillText('⚪ Spot '+spot.toFixed(2),W/2,sy+30);}
+  var regime='Regime — add flip + spot',cls='';
+  if(flip!=null&&spot!=null){var pos=spot>=flip;
+    regime=(pos?'🟢 Positive gamma':'🔴 Negative gamma')+' · Spot '+spot.toFixed(2)+' '+(pos?'above':'below')+' flip '+flip.toFixed(flip%1?1:0);
+    cls=pos?'#2ee59d':'#ff4d5e';}
+  $('gammaVerdict').textContent=regime;$('gammaVerdict').style.color=cls||'';
+  if(gammaSource)$('gammaStatus').textContent=gammaSource+(spot!=null?' · Spot shown separately':' · Add spot or Auto fetch');
+}
+function gammaCompute(data,sym){
+  var spot=parseFloat(data.current_price||data.price||data.last);
+  var opts=data.options||[],by={},now=Date.now();
+  opts.forEach(function(o){
+    var code=String(o.option||o.symbol||'');
+    var m=code.match(/(\d{6})([CP])(\d{8})$/);if(!m)return;
+    var exp=new Date(2000+ +m[1].slice(0,2),+m[1].slice(2,4)-1,+m[1].slice(4,6)).getTime();
+    if(exp<now-864e5||exp>now+45*864e5)return;
+    var strike=parseInt(m[3],10)/1000,gamma=parseFloat(o.gamma),oi=parseFloat(o.open_interest||o.openInterest);
+    if(!isFinite(strike)||!isFinite(gamma)||!isFinite(oi))return;
+    if(spot&&Math.abs(strike-spot)>spot*0.25)return;
+    var gex=gamma*oi*100*(spot||strike)*(spot||strike)*0.01*(m[2]==='C'?1:-1);
+    var vol=parseFloat(o.volume)||0;if(!by[strike])by[strike]={call:0,put:0,net:0,callOI:0,putOI:0,callVol:0,putVol:0};
+    if(m[2]==='C'){by[strike].call+=gex;by[strike].callOI+=oi;by[strike].callVol+=vol;}else{by[strike].put+=gex;by[strike].putOI+=oi;by[strike].putVol+=vol;}by[strike].net+=gex;});
+  var strikes=Object.keys(by).map(Number).sort(function(a,b){return a-b;});
+  if(strikes.length<5)throw new Error('not enough chain data');
+  var call=strikes.reduce(function(a,k){return by[k].call>by[a].call?k:a;},strikes[0]);
+  var put=strikes.reduce(function(a,k){return by[k].put<by[a].put?k:a;},strikes[0]);
+  var cum=0,flip=null,prev=null,prevCum=0,cross=[];
+  for(var i=0;i<strikes.length;i++){cum+=by[strikes[i]].net;
+    if(prev!=null&&prevCum!==0&&cum!==0&&((prevCum<0&&cum>0)||(prevCum>0&&cum<0))){
+      cross.push(prev+(strikes[i]-prev)*(Math.abs(prevCum)/(Math.abs(prevCum)+Math.abs(cum)||1)));}
+    if(cum!==0){prev=strikes[i];prevCum=cum;}}
+  if(cross.length)flip=cross.reduce(function(a,x){return Math.abs(x-(spot||x))<Math.abs(a-(spot||a))?x:a;},cross[0]);
+  if(flip==null){var nc=[],pk=null,pv=0;for(var j=0;j<strikes.length;j++){var b0=by[strikes[j]].net;
+    if(b0===0)continue;
+    if(pk!=null&&((pv<0&&b0>0)||(pv>0&&b0<0)))
+      nc.push(pk+(strikes[j]-pk)*(Math.abs(pv)/(Math.abs(pv)+Math.abs(b0))));
+    pk=strikes[j];pv=b0;}
+    if(nc.length)flip=nc.reduce(function(a,x){return Math.abs(x-(spot||x))<Math.abs(a-(spot||a))?x:a;},nc[0]);}
+  if(flip==null)flip=strikes.reduce(function(a,k){return Math.abs(by[k].net)<Math.abs(by[a].net)?k:a;},strikes[0]);
+  var rows=strikes.map(function(k){var b=by[k];return{strike:k,callOI:b.callOI,callVol:b.callVol,putOI:b.putOI,putVol:b.putVol,net:b.net};})
+    .sort(function(a,b){return (b.callOI+b.putOI)-(a.callOI+a.putOI);}).slice(0,8)
+    .sort(function(a,b){return b.strike-a.strike;});
+  return{call:call,put:put,flip:Math.round(flip*10)/10,spot:isFinite(spot)?spot:null,rows:rows};
+}
+function gammaFmtN(n){return Math.round(n||0).toLocaleString();}
+function renderGammaTable(rows,call,put){
+  if(!rows||!rows.length)return;
+  $('gammaTable').innerHTML='<table style="font-size:13px;min-width:560px"><tr><th>Strike</th><th>🟢 Call OI</th><th>Call vol</th><th>🔴 Put OI</th><th>Put vol</th><th>Net GEX</th></tr>'+
+   rows.map(function(r){var tag=r.strike===call?' 🟢':r.strike===put?' 🔴':'';
+    return '<tr><td><b>'+r.strike+tag+'</b></td><td>'+gammaFmtN(r.callOI)+'</td><td>'+gammaFmtN(r.callVol)+'</td><td>'+gammaFmtN(r.putOI)+'</td><td>'+gammaFmtN(r.putVol)+'</td><td class="'+(r.net>0?'pos':r.net<0?'neg':'')+'">'+(r.net>=0?'+':'−')+'$'+gammaFmtN(Math.abs(r.net)/1000)+'k</td></tr>';}).join('')+'</table>'+
+   '<p class="muted" style="margin:4px 0">Top 8 strikes by total open interest, next 45 days. 🟢 = call wall · 🔴 = put wall.</p>';}
+['gammaCall','gammaPut','gammaFlip','gammaSpot'].forEach(function(id){
+  document.addEventListener('input',function(e){if(e.target&&e.target.id===id){gammaSource='Typed levels';renderGamma();}});});
+$('gammaSave').addEventListener('click',function(){
+  var today=todayStr(),old=state.days[today]||{};
+  state.days[today]={callWall:$('gammaCall').value.trim(),putWall:$('gammaPut').value.trim(),
+    flip:$('gammaFlip').value.trim(),notes:old.notes||''};
+  save();gammaSource='Saved levels · '+today;renderGamma();toast('Gamma levels saved ✓');});
+$('gammaAuto').addEventListener('click',function(){
+  var sym=$('gammaSym').value,btn=this;btn.disabled=true;btn.textContent='↻ Fetching…';
+  $('gammaStatus').textContent='Trying CBOE delayed '+sym+' options data…';
+  fetch('https://cdn-api.cboe.com/api/global/delayed_quotes/options/'+sym+'.json')
+    .then(function(r){if(!r.ok)throw new Error('feed '+r.status);return r.json();})
+    .then(function(j){var lv=gammaCompute(j.data||j,sym);
+      $('gammaCall').value=lv.call;$('gammaPut').value=lv.put;$('gammaFlip').value=lv.flip;
+      if(lv.spot)$('gammaSpot').value=lv.spot.toFixed(2);
+      gammaSource='Auto: CBOE delayed chain, gamma × open interest · '+new Date().toLocaleTimeString();
+      renderGamma();renderGammaTable(lv.rows,lv.call,lv.put);})
+    .catch(function(e){$('gammaStatus').textContent='Auto feed unavailable ('+e.message+'). Type levels from your morning brief, then Save — spot line tracks what you enter.';})
+    .then(function(){btn.disabled=false;btn.textContent='↻ Auto fetch levels + spot';});});
+$('gammaSection').addEventListener('toggle',function(){
+  this.querySelector('.hint').textContent=this.open?'Tap to collapse':'Tap to open';if(this.open)renderGamma();});
+
+
 /* Tabs */
 document.querySelectorAll('.tabs button').forEach(function(b){
   b.addEventListener('click',function(){
     document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false');});
-    ['journal','calendar','charts','stats','broker'].forEach(function(k){
+    ['journal','calendar','charts','gamma','stats','broker'].forEach(function(k){
       $('tab-'+k).classList.toggle('hidden',k!==b.dataset.tab);});
     if(b.dataset.tab==='stats'){state.lastReview=todayStr();save();}
     if(window.__unlockChartScreen)window.__unlockChartScreen();
@@ -2323,7 +2456,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.5.1',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.5.2',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();

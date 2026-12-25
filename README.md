@@ -1,3 +1,6 @@
+## v1.5.2 — Gamma map tab (Dec 24, 2026)
+Own collapsible 🧲 Gamma tab: small 3-line chart — 🟢 call wall top, 🟡 gamma flip middle (dashed), 🔴 put wall bottom, dynamic strike prices at both ends, ⚪ spot line tracked separately, positive/negative gamma regime from spot vs flip. Loads saved Calendar gamma levels, editable + Save to today. Auto fetch tries CBOE delayed options chain and calculates walls/flip from gamma × open interest (next 45 days, ±25% of spot); honest fallback to typed morning-brief levels if feed blocks. Small collapsible major-strikes table (top 8 by total OI: call/put OI + volume, net GEX) fills from Auto fetch. Not verified against a paid gamma provider.
+
 ## v1.5.1 — Easier order-flow tape (Dec 24, 2026)
 Plain verdict on top of Live order flow (🟢 Buyers winning / 🔴 Sellers winning / ⚖️ Even, from last-60-seconds volume), green/red Buyers vs Sellers % bar, Delta (1m) and CVD with ▲/▼ arrows. Big-trades tape labelled big-only (≥$5k) with size bars. Same live feed, updates in real time (throttled 250ms).
 
