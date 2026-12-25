@@ -1,3 +1,6 @@
+## v1.6.9 — How-to video USD/CAD bullet removed (Dec 25, 2026)
+Removed the late-appearing "USD + CAD kept separate" bullet from the final slide of the welcome how-to video (it popped in at ~2:47 after the earlier trim) and the matching written lines in Preferences/Help. Final slide now ends Install / Share / Export CSV / Support + Feedback. Video re-embedded as how-to-video.js.
+
 ## v1.6.8 — How-to video trim (Dec 25, 2026)
 Removed the "Canadian and US dollars are never mixed" line and the
 "USD + CAD kept separate" bullet from the welcome how-to video
