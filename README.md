@@ -1,3 +1,6 @@
+## v1.5.9 — Trades & Filters collapsed by default (Dec 24, 2026)
+Journal tab: 📓 Trades & Filters section now starts collapsed (tap to open); hint text follows open/closed state. Nothing removed.
+
 ## v1.5.8 — Order flow keeps running 5–10 minutes, Refresh + auto-restart (Dec 24, 2026)
 Once started, Live order flow no longer stops when you look around the app
 (other tabs) or step out of it: it keeps running while away, then
