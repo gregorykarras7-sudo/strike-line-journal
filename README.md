@@ -1,3 +1,8 @@
+## v1.6.8 — How-to video trim (Dec 25, 2026)
+Removed the "Canadian and US dollars are never mixed" line and the
+"USD + CAD kept separate" bullet from the welcome how-to video
+(174.5s). Everything else unchanged.
+
 ## v1.6.7 — Donate button, Strike Line email (Dec 24, 2026)
 Small ❤️ Donate at the very bottom of the page. Tap opens a polite
 thank-you popup: thank you for using our app and supporting our
