@@ -1,3 +1,6 @@
+## v1.4.8 — Gold + Nasdaq order flow (Dec 24, 2026)
+Live order flow now defaults to Nasdaq-100-style XYZ100 perp, plus GOLD perp (Hyperliquid trade.xyz public WS, real trades/book, 24/7) and Kraken tokenized QQQx/SPYx/PAXG/GLDx. Honest labels: perp/token flow, not CME NQ/COMEX/QQQ full tape (paid). Verified live sockets Dec 24, 2026 evening (XYZ100 ~27,981, GOLD ~3,638.7, Kraken QQQx/PAXG subs accepted).
+
 ## v1.4.7 — Live order flow (Dec 24, 2026)
 Charts tab: 🌊 Live order flow panel — Kraken public WebSocket (free, no key), BTC/ETH/SOL/XRP/DOGE. 1-minute footprint bars split buy/sell volume with delta, CVD line, order-book ladder, big-trade tape (≥$10k). Connects only on Start, stops when tab hidden. Crypto only: true QQQ/SPY order flow needs paid SIP/CME full tape; free stock feeds are partial, not faked.
 
