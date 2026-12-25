@@ -412,10 +412,59 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 
 <div style="text-align:center;margin:18px 0 4px"><button type="button" class="social-btn" id="installHomeBtn">📲 Install on Home Screen</button></div>
 <div class="social-row"><a class="social-btn" href="https://youtube.com/@TheStrikeLine?src=journal" target="_blank" rel="noopener">▶️ YouTube</a><a class="social-btn" href="https://www.facebook.com/thestrikeline" target="_blank" rel="noopener">📘 Facebook</a><a class="social-btn" href="https://www.instagram.com/thestrikeline" target="_blank" rel="noopener">📸 Instagram @thestrikeline</a><a class="social-btn" href="https://x.com/TheStrikeLine" target="_blank" rel="noopener">𝕏 X @TheStrikeLine</a></div>
-<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.4%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.4%0A%0A">💬 Feedback</a></div>
+<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.5%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.5%0A%0A">💬 Feedback</a></div>
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.6.4</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.6.5</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<!-- SL-DONATE -->
+<style>
+#slDonate{box-sizing:border-box;margin:14px auto 6px;padding:0;text-align:center;opacity:.72}
+#slDonate *{box-sizing:border-box}
+#slDonateBtn{appearance:none;border:1px solid rgba(128,128,128,.45);border-radius:999px;padding:5px 11px;background:transparent;color:inherit;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+#slDonateOverlay{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,5,18,.72)}
+#slDonateOverlay.sl-open{display:flex}
+#slDonateCard{box-sizing:border-box;width:min(430px,100%);max-height:90dvh;overflow:auto;padding:24px 20px;text-align:center;background:#101a30;border:2px solid rgba(255,209,102,.7);border-radius:22px;color:#eef2ff;font-family:inherit;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+#slDonateCard h2{margin:0 34px 12px;font-size:25px;line-height:1.2}
+#slDonateCard p{margin:10px 0;line-height:1.5}
+#slDonateCard .sl-donate-email{padding:13px 10px;border:1px dashed rgba(255,209,102,.7);border-radius:14px;background:rgba(255,209,102,.09);font-weight:900;color:#ffd166;overflow-wrap:anywhere;user-select:all}
+#slDonateClose{float:right;width:38px;height:38px;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(255,255,255,.08);color:#eef2ff;font-size:18px;font-weight:900;cursor:pointer}
+#slDonateCopy{width:100%;margin-top:14px;padding:14px;border:none;border-radius:14px;background:#ffd166;color:#231a00;font:inherit;font-size:16px;font-weight:900;cursor:pointer}
+#slDonateStatus{min-height:22px;font-size:14px;color:#b8f7c5}
+</style>
+<section id="slDonate" aria-label="Donate to The Strike Line">
+ <button id="slDonateBtn" type="button">❤️ Donate</button>
+</section>
+<div id="slDonateOverlay" role="dialog" aria-modal="true" aria-labelledby="slDonateTitle">
+ <div id="slDonateCard">
+  <button id="slDonateClose" type="button" aria-label="Close">✕</button>
+  <h2 id="slDonateTitle">❤️ Donate</h2>
+  <p><strong>Thank you for your support!</strong> It helps keep this journal free and supports local families in the developer&rsquo;s area.</p>
+  <p>Donations can be sent to:</p>
+  <p class="sl-donate-email">gregorykarras7@gmail.com</p>
+  <button id="slDonateCopy" type="button">Copy email</button>
+  <p id="slDonateStatus" aria-live="polite"></p>
+ </div>
+</div>
+<script>
+(function(){
+ var EMAIL='gregorykarras7@gmail.com';
+ var overlay=document.getElementById('slDonateOverlay');
+ if(!overlay)return;
+ function open(){overlay.classList.add('sl-open');var c=document.getElementById('slDonateClose');if(c)c.focus();}
+ function close(){overlay.classList.remove('sl-open');var b=document.getElementById('slDonateBtn');if(b)b.focus();}
+ document.getElementById('slDonateBtn').addEventListener('click',open);
+ document.getElementById('slDonateClose').addEventListener('click',close);
+ overlay.addEventListener('click',function(e){if(e.target===overlay)close();});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&overlay.classList.contains('sl-open'))close();});
+ document.getElementById('slDonateCopy').addEventListener('click',function(){
+  var st=document.getElementById('slDonateStatus');
+  function done(){st.textContent='Email copied ✓ Thank you!';}
+  function fallback(){var ta=document.createElement('textarea');ta.value=EMAIL;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){st.textContent='Copy this email: '+EMAIL;}ta.remove();}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(EMAIL).then(done,fallback);else fallback();
+ });
+})();
+</script>
+<!-- /SL-DONATE -->
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -474,7 +523,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.6.4 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.6.5 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,introSeen:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -2637,7 +2686,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.6.4',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.6.5',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();

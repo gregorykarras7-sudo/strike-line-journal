@@ -1,3 +1,10 @@
+## v1.6.5 — Donate button (Dec 24, 2026)
+Small ❤️ Donate at the very bottom of the page, almost unnoticeable
+unless you're looking for it. Tap opens a thank-you popup: it helps
+keep this journal free and supports local families in the developer's
+area. Donations email gregorykarras7@gmail.com with a Copy email
+button (same style as the PopMash games' Donate).
+
 ## v1.6.4 — TradingView chart size slider + full screen (Dec 24, 2026)
 📐 Chart size slider under the symbol row blows the TradingView chart up
 or shrinks it (55–150% of the default height, choice saved on device).
