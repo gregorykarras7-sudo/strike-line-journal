@@ -221,7 +221,17 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 <div class="filters" id="chartQuick"></div>
 <div id="tvChart"><p class="muted" style="padding:16px">Tap Charts to load the chart…</p></div>
 <p class="muted">Chart by TradingView (free widget). Data may be delayed — check your broker before trading.</p>
-</div></section>
+</div><div class="card" id="ofCard"><h2>🌊 Live order flow</h2>
+<p class="muted">Real tick-by-tick trades + order book (Kraken, free, no key). Green = buyers lifting, red = sellers hitting.</p>
+<div class="row"><select id="ofSym" style="flex:1;min-width:120px"><option>BTC/USD</option><option>ETH/USD</option><option>SOL/USD</option><option>XRP/USD</option><option>DOGE/USD</option></select>
+<button class="btn" id="ofBtn">▶ Start live</button></div>
+<div id="ofStats" class="muted" style="margin:8px 0">Tap Start live. Footprint bars = 1 minute each, split buy/sell volume, delta under each bar, CVD line on top.</div>
+<canvas id="ofCanvas" width="720" height="300" style="width:100%;background:#0b0e17;border-radius:12px"></canvas>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+<div><h3 style="margin:4px 0">📚 Order book</h3><div id="ofBook" class="muted">—</div></div>
+<div><h3 style="margin:4px 0">🐋 Big trades</h3><div id="ofTape" class="muted">—</div></div></div>
+<p class="muted">Crypto only for now: true QQQ/SPY order flow needs a paid full-tape (SIP/CME) feed — free stock feeds only show a small slice, so we don't fake it.</p></div>
+</section>
 
 <section id="tab-broker" class="hidden">
 <div class="card" id="importPreviewCard" style="display:none"><h2>👀 Review import</h2>
@@ -322,10 +332,10 @@ details.mini{margin:10px 0}details.mini>summary{list-style:none;cursor:pointer;f
 
 <div style="text-align:center;margin:18px 0 4px"><button type="button" class="social-btn" id="installHomeBtn">📲 Install on Home Screen</button></div>
 <div class="social-row"><a class="social-btn" href="https://youtube.com/@TheStrikeLine?src=journal" target="_blank" rel="noopener">▶️ YouTube</a><a class="social-btn" href="https://www.facebook.com/thestrikeline" target="_blank" rel="noopener">📘 Facebook</a><a class="social-btn" href="https://www.instagram.com/thestrikeline" target="_blank" rel="noopener">📸 Instagram @thestrikeline</a><a class="social-btn" href="https://x.com/TheStrikeLine" target="_blank" rel="noopener">𝕏 X @TheStrikeLine</a></div>
-<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.4.6%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.4.6%0A%0A">💬 Feedback</a></div>
+<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.4.7%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.4.7%0A%0A">💬 Feedback</a></div>
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.4.6</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.4.7</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -381,7 +391,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.4.6 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.4.7 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,introSeen:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -975,6 +985,67 @@ function loadChart(){
     chartSym=tvSymbol($('chartSymbol').value);state.settings.chartSymbol=$('chartSymbol').value.trim().toUpperCase();save();loadChart();});
   $('chartSymbol').addEventListener('keydown',function(e){
     if(e.key==='Enter'){chartSym=tvSymbol(this.value);state.settings.chartSymbol=this.value.trim().toUpperCase();save();loadChart();}});
+})();
+
+
+/* Live order flow — Kraken public WS, free, no key. Connects only on Start. */
+(function(){
+var ws=null,running=false,bars=[],cvd=0,lastPx=0,book={bids:[],asks:[]},tape=[];
+function fmt(n){return Math.abs(n)>=1000?(n/1000).toFixed(1)+'k':n.toFixed(Math.abs(n)<10?2:0);}
+function barFor(ts){var m=Math.floor(ts/60000);var b=bars[bars.length-1];
+ if(!b||b.m!==m){b={m:m,buy:0,sell:0,hi:0,lo:1e18,close:0,cvd:cvd};bars.push(b);if(bars.length>14)bars.shift();}
+ return b;}
+function draw(){var c=$('ofCanvas');if(!c)return;var x=c.getContext('2d'),W=c.width,H=c.height;
+ x.clearRect(0,0,W,H);if(!bars.length){x.fillStyle='#8b93a7';x.font='16px sans-serif';x.fillText('Waiting for trades…',20,40);return;}
+ var maxV=0.0001;bars.forEach(function(b){maxV=Math.max(maxV,b.buy+b.sell);});
+ var bw=Math.min(46,(W-30)/bars.length),base=H-46,top=54;
+ var cvds=bars.map(function(b){return b.cvd;}),cmin=Math.min.apply(null,cvds),cmax=Math.max.apply(null,cvds);if(cmax===cmin)cmax=cmin+1;
+ x.strokeStyle='#f5c542';x.lineWidth=2;x.beginPath();
+ bars.forEach(function(b,i){var px=16+i*bw+bw/2,py=top-8-(b.cvd-cmin)/(cmax-cmin)*34;i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();
+ x.fillStyle='#f5c542';x.font='12px sans-serif';x.fillText('CVD '+fmt(cvd),16,16);
+ bars.forEach(function(b,i){var px=16+i*bw,tot=b.buy+b.sell,h=Math.max(3,tot/maxV*(base-top));
+  var bh=tot?h*b.buy/tot:0,sh=h-bh;
+  x.fillStyle='#26a69a';x.fillRect(px+2,base-bh,bw-5,bh);
+  x.fillStyle='#ef5350';x.fillRect(px+2,base-bh-sh,bw-5,sh);
+  var d=b.buy-b.sell;x.fillStyle=d>=0?'#26a69a':'#ef5350';x.font='11px sans-serif';x.textAlign='center';
+  x.fillText((d>=0?'+':'')+fmt(d),px+bw/2,base+16);
+  x.fillStyle='#8b93a7';x.fillText(b.close?b.close.toLocaleString(undefined,{maximumFractionDigits:b.close<10?3:0}):'',px+bw/2,base+32);x.textAlign='left';});
+}
+function renderBook(){function rows(a,col){var mx=0.0001;a.forEach(function(r){mx=Math.max(mx,r.qty);});
+  return a.slice(0,8).map(function(r){return '<div style="position:relative;padding:1px 4px"><span style="position:absolute;right:0;top:0;bottom:0;width:'+Math.round(r.qty/mx*100)+'%;background:'+col+'33"></span><span style="position:relative">'+r.price.toLocaleString()+' · '+fmt(r.qty)+'</span></div>';}).join('');}
+ $('ofBook').innerHTML='<div style="color:#ef5350">'+rows(book.asks.slice().reverse(),'#ef5350')+'</div><div style="color:#26a69a">'+rows(book.bids,'#26a69a')+'</div>';}
+function onTrade(t){var px=+t.price,q=+t.qty;if(!px||!q)return;lastPx=px;
+ var b=barFor(Date.parse(t.timestamp)||Date.now());
+ if(t.side==='buy'){b.buy+=q;cvd+=q;}else{b.sell+=q;cvd-=q;}
+ b.hi=Math.max(b.hi,px);b.lo=Math.min(b.lo,px);b.close=px;b.cvd=cvd;
+ if(px*q>=10000){tape.unshift({side:t.side,px:px,usd:px*q});tape=tape.slice(0,8);
+  $('ofTape').innerHTML=tape.map(function(r){return '<div style="color:'+(r.side==='buy'?'#26a69a':'#ef5350')+'">'+(r.side==='buy'?'🟢 BUY ':'🔴 SELL ')+'$'+fmt(r.usd)+' @ '+r.px.toLocaleString()+'</div>';}).join('');}
+ var tot=b.buy+b.sell;
+ $('ofStats').innerHTML='<b>'+$('ofSym').value+'</b> $'+px.toLocaleString()+' · 1m delta <b style="color:'+(b.buy>=b.sell?'#26a69a':'#ef5350')+'">'+fmt(b.buy-b.sell)+'</b> · buyers '+(tot?Math.round(b.buy/tot*100):50)+'% · CVD '+fmt(cvd);
+ draw();}
+function stop(){running=false;if(ws){try{ws.close();}catch(e){}ws=null;}$('ofBtn').textContent='▶ Start live';}
+function start(){stop();bars=[];cvd=0;tape=[];book={bids:[],asks:[]};running=true;$('ofBtn').textContent='⏹ Stop';
+ $('ofStats').textContent='Connecting…';
+ ws=new WebSocket('wss://ws.kraken.com/v2');
+ ws.onopen=function(){var sym=$('ofSym').value;
+  ws.send(JSON.stringify({method:'subscribe',params:{channel:'trade',symbol:[sym]}}));
+  ws.send(JSON.stringify({method:'subscribe',params:{channel:'book',symbol:[sym],depth:10}}));};
+ ws.onmessage=function(ev){var m;try{m=JSON.parse(ev.data);}catch(e){return;}
+  if(m.channel==='trade'&&m.data)m.data.forEach(onTrade);
+  if(m.channel==='book'&&m.data&&m.data[0]){var d=m.data[0];
+   function merge(cur,upd,desc){if(m.type==='snapshot')return upd.slice(0,10);
+    var map={};cur.forEach(function(r){map[r.price]=r.qty;});
+    upd.forEach(function(r){if(r.qty>0)map[r.price]=r.qty;else delete map[r.price];});
+    return Object.keys(map).map(function(p){return{price:+p,qty:map[p]};})
+     .sort(function(a,b){return desc?b.price-a.price:a.price-b.price;}).slice(0,10);}
+   if(d.bids)book.bids=merge(book.bids,d.bids,true);
+   if(d.asks)book.asks=merge(book.asks,d.asks,false);renderBook();}};
+ ws.onerror=function(){$('ofStats').textContent='Connection error — tap Start live to retry.';};
+ ws.onclose=function(){if(running){running=false;$('ofBtn').textContent='▶ Start live';}};}
+$('ofBtn').addEventListener('click',function(){running?stop():start();});
+$('ofSym').addEventListener('change',function(){if(running)start();});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&running)stop();});
+draw();
 })();
 
 /* Tabs */
@@ -2125,7 +2196,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.4.6',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.4.7',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();

@@ -1,3 +1,6 @@
+## v1.4.7 — Live order flow (Dec 24, 2026)
+Charts tab: 🌊 Live order flow panel — Kraken public WebSocket (free, no key), BTC/ETH/SOL/XRP/DOGE. 1-minute footprint bars split buy/sell volume with delta, CVD line, order-book ladder, big-trade tape (≥$10k). Connects only on Start, stops when tab hidden. Crypto only: true QQQ/SPY order flow needs paid SIP/CME full tape; free stock feeds are partial, not faked.
+
 # The Strike Line MVP Trading Journal — v1.4.6
 
 Auto trading journal and market calendar for The Strike Line audience.
