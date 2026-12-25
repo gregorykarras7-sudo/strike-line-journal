@@ -1,3 +1,6 @@
+## v1.4.9 — Order book breakdown + simple line chart (Dec 24, 2026)
+Under the live order book: plain breakdown (bids vs asks total/%, verdict buyers/sellers stacked heavier or balanced, spread, biggest bid/ask walls) plus a simple cumulative-depth line chart (green bids below price, red asks above, gold mid line). Same live feed, redraws in real time (throttled 200ms) from the same book updates as the ladder.
+
 ## v1.4.8 — Gold + Nasdaq order flow (Dec 24, 2026)
 Live order flow now defaults to Nasdaq-100-style XYZ100 perp, plus GOLD perp (Hyperliquid trade.xyz public WS, real trades/book, 24/7) and Kraken tokenized QQQx/SPYx/PAXG/GLDx. Honest labels: perp/token flow, not CME NQ/COMEX/QQQ full tape (paid). Verified live sockets Dec 24, 2026 evening (XYZ100 ~27,981, GOLD ~3,638.7, Kraken QQQx/PAXG subs accepted).
 
