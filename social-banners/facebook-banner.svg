@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 924">
+<rect width="1640" height="924" fill="#0a1020"/>
+<rect x="98" y="462" width="73" height="203" rx="10" fill="#ff4d5e"/><rect x="130" y="389" width="8" height="350" fill="#ff4d5e"/><rect x="221" y="314" width="73" height="351" rx="10" fill="#2ee59d"/><rect x="253" y="241" width="8" height="498" fill="#2ee59d"/><rect x="344" y="167" width="73" height="498" rx="10" fill="#ff4d5e"/><rect x="376" y="94" width="8" height="645" fill="#ff4d5e"/><rect x="467" y="388" width="73" height="277" rx="10" fill="#2ee59d"/><rect x="499" y="315" width="8" height="424" fill="#2ee59d"/><rect x="590" y="240" width="73" height="425" rx="10" fill="#ff4d5e"/><rect x="622" y="167" width="8" height="572" fill="#ff4d5e"/><rect x="713" y="462" width="73" height="203" rx="10" fill="#2ee59d"/><rect x="745" y="389" width="8" height="350" fill="#2ee59d"/>
+<line x1="65" y1="720" x2="852" y2="314" stroke="#ffd166" stroke-width="15" stroke-linecap="round" stroke-dasharray="2 36"/>
+<text x="951" y="314" font-family="Arial,Helvetica,sans-serif" font-size="84" font-weight="900" fill="#eef2fb">THE STRIKE LINE</text>
+<text x="951" y="410" font-family="Arial,Helvetica,sans-serif" font-size="84" font-weight="900" fill="#2ee59d">MVP TRADING JOURNAL</text>
+<text x="951" y="477" font-family="Arial,Helvetica,sans-serif" font-size="43" fill="#aeb9d4">Auto trading journal, market calendar</text>
+<text x="951" y="532" font-family="Arial,Helvetica,sans-serif" font-size="43" fill="#aeb9d4">and live order flow</text>
+<text x="951" y="603" font-family="Arial,Helvetica,sans-serif" font-size="38" font-weight="bold" fill="#ffd166">Buyers vs sellers · Delta · CVD · order book</text>
+</svg>

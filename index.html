@@ -2,14 +2,14 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The Strike Line MVP Trading Journal</title>
-<meta name="description" content="The Strike Line MVP Trading Journal — Auto trading journal and market calendar. Log trades, see your calendar heatmap, track expectancy and never miss FOMC, CPI, jobs or OPEX. Free.">
+<meta name="description" content="The Strike Line MVP Trading Journal — Auto trading journal, market calendar and live order flow. Log trades, see your calendar heatmap, track expectancy, watch live order flow (buyers vs sellers, Delta, CVD, order book) and never miss FOMC, CPI, jobs or OPEX. Free.">
 <meta name="theme-color" content="#0a1020">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <meta property="og:title" content="The Strike Line MVP Trading Journal">
-<meta property="og:description" content="The Strike Line MVP Trading Journal — Auto trading journal and market calendar: log trades, calendar heatmap, expectancy stats, FOMC/CPI/OPEX calendar. Free.">
+<meta property="og:description" content="The Strike Line MVP Trading Journal — Auto trading journal, market calendar and live order flow: log trades, calendar heatmap, expectancy stats, live order flow data, FOMC/CPI/OPEX calendar. Free.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://strike-line-journal.pages.dev/"><meta property="og:image" content="https://strike-line-journal.pages.dev/og-card.svg">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="The Strike Line MVP Trading Journal"><meta name="twitter:description" content="The Strike Line MVP Trading Journal — Auto trading journal and market calendar: log trades, calendar heatmap, expectancy stats, FOMC/CPI/OPEX calendar. Free."><meta name="twitter:image" content="https://strike-line-journal.pages.dev/og-card.svg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="The Strike Line MVP Trading Journal"><meta name="twitter:description" content="The Strike Line MVP Trading Journal — Auto trading journal, market calendar and live order flow: log trades, calendar heatmap, expectancy stats, live order flow data, FOMC/CPI/OPEX calendar. Free."><meta name="twitter:image" content="https://strike-line-journal.pages.dev/og-card.svg">
 <style>
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#1b2a52 0,#0a1020 55%);color:#eef2fb;min-height:100vh}
@@ -131,7 +131,7 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 <div class="wrap">
 <header><img src="icon.svg" alt="The Strike Line MVP Trading Journal logo">
 <div><h1><span style="display:block">The Strike <span class="red">Line</span></span><span style="display:block">MVP <span class="grn">Trading Journal</span></span></h1>
-<div class="sub">Auto trading journal and market calendar</div></div><div class="head-actions"><button type="button" class="share-btn" data-share-journal aria-label="Share this journal">🔗 Share</button><button type="button" class="help-btn" id="helpBtn" aria-label="Help — how everything works" title="Help">?</button></div></header>
+<div class="sub">Auto trading journal, market calendar and live order flow</div></div><div class="head-actions"><button type="button" class="share-btn" data-share-journal aria-label="Share this journal">🔗 Share</button><button type="button" class="help-btn" id="helpBtn" aria-label="Help — how everything works" title="Help">?</button></div></header>
 
 <div class="card" id="dashCard">
 <div class="grid3" id="dashStats"></div>
@@ -401,10 +401,10 @@ body.chart-locked #tvChart,body.chart-locked #tvChart iframe{touch-action:auto}
 
 <div style="text-align:center;margin:18px 0 4px"><button type="button" class="social-btn" id="installHomeBtn">📲 Install on Home Screen</button></div>
 <div class="social-row"><a class="social-btn" href="https://youtube.com/@TheStrikeLine?src=journal" target="_blank" rel="noopener">▶️ YouTube</a><a class="social-btn" href="https://www.facebook.com/thestrikeline" target="_blank" rel="noopener">📘 Facebook</a><a class="social-btn" href="https://www.instagram.com/thestrikeline" target="_blank" rel="noopener">📸 Instagram @thestrikeline</a><a class="social-btn" href="https://x.com/TheStrikeLine" target="_blank" rel="noopener">𝕏 X @TheStrikeLine</a></div>
-<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.2%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.2%0A%0A">💬 Feedback</a></div>
+<div style="text-align:center;margin:10px 0 4px"><a class="feedback-btn" href="mailto:gregorykarras7@gmail.com?subject=%5BThe%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.3%5D%20Feedback&body=App%3A%20The%20Strike%20Line%20MVP%20Trading%20Journal%20v1.6.3%0A%0A">💬 Feedback</a></div>
 <footer>The Strike Line MVP Trading Journal · A Strike Line tool · Free in your browser<br>
 Education and record-keeping only — not financial advice.<br>
-<span id="ver">v1.6.2</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
+<span id="ver">v1.6.3</span> · <button type="button" class="share-link" data-share-journal>🔗 Share</button> · <a href="privacy.html">Privacy Policy</a> · <a href="#" data-support-feedback>Support &amp; Feedback</a></footer>
 </div>
 
 <div class="overlay" id="tradeOverlay"><div class="sheet">
@@ -463,7 +463,7 @@ Education and record-keeping only — not financial advice.<br>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
-/* The Strike Line MVP Trading Journal v1.6.2 — local-first trading journal + market calendar */
+/* The Strike Line MVP Trading Journal v1.6.3 — local-first trading journal + market calendar */
 var LS='strikejournal_v1';
 var state={trades:[],days:{},settings:{currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},demo:false,toured:false,introSeen:false,lastReview:''};
 try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state=Object.assign(state,p);state.settings=Object.assign({currency:'USD',accountSize:'',emailAutoSync:true,gmailAutoImport:true,gmailFirstSyncDone:false,gmailConnected:false,gmailLastSync:'',gmailEmail:'',chartPlacement:'charts',chartSymbol:'QQQ'},p.settings||{});}}}catch(e){}
@@ -2518,7 +2518,7 @@ gmailRender();
 
 /* Share */
 function shareJournal(){
-  var shareText='The Strike Line MVP Trading Journal — Auto trading journal and market calendar';
+  var shareText='The Strike Line MVP Trading Journal — Auto trading journal, market calendar and live order flow';
   var shareUrl='https://strike-line-journal.pages.dev/?src=share';
   if(navigator.share){
     navigator.share({title:'The Strike Line MVP Trading Journal',text:shareText,url:shareUrl}).catch(function(err){
@@ -2604,7 +2604,7 @@ if('serviceWorker' in navigator){
 <div class="sf-status" id="sfStatus"></div></div></div>
 <script>
 (function(){
- var APP='The Strike Line MVP Trading Journal',VER='v1.6.2',cat='Bug';
+ var APP='The Strike Line MVP Trading Journal',VER='v1.6.3',cat='Bug';
  var ov=document.getElementById('supportFeedbackOverlay');
  function build(){
   var msg=document.getElementById('sfMessage').value.trim();
